@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "347247620181",
+    "firebase_url": "https://eat-at-home-f2396-default-rtdb.firebaseio.com",
+    "project_id": "eat-at-home-f2396",
+    "storage_bucket": "eat-at-home-f2396.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:347247620181:android:f4d8aa269f5243e2a1e4dc",
+        "android_client_info": {
+          "package_name": "com.eatathomeuser"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "347247620181-4hbr3p4rvtlo3jhfjnrqetvbha0rh999.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC0KAwLgiB5EH5Iyu4t5lREDhk9Olp0Jbs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "347247620181-4hbr3p4rvtlo3jhfjnrqetvbha0rh999.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

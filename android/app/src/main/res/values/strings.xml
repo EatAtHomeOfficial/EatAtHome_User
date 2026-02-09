@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+<string name="app_name">Come Eat Home</string>
+
+<string name="facebook_app_id">1575435929828967</string>
+    <string name="facebook_client_token">3d7fb7135a462f84c846768f570a7913</string>
+<string name="fb_login_protocol_scheme">fb1575435929828967</string>
+    <string name="freshchatDisableFrame">ed9bcc5d03566412ab853497b6ef0189</string>
+
+    <string name="freshchat_file_provider_authority">com.eatathomeuser</string>
+</resources>

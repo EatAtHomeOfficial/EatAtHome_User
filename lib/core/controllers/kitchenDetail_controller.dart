@@ -1,0 +1,930 @@
+import 'package:flutter/material.dart';
+import 'package:gap/gap.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
+import 'package:logger/logger.dart';
+
+import '../data/models/couponList_model.dart' show Datum;
+import '../data/models/kitchen_detailBy_category.dart';
+import '../data/models/kitchen_detail_model.dart';
+
+import '../data/services/api_service.dart';
+import '../data/services/location_service.dart';
+import '../data/services/storage_service.dart';
+import '../utils/constants/app_color_constants.dart';
+import 'home_controller.dart';
+
+class KitchenController extends GetxController
+    with GetTickerProviderStateMixin {
+  TabController? tabController;
+  VoidCallback? _tabControllerListener;
+  var isVeg = true.obs;
+  var selectedTabIndex = 0.obs;
+  var kitchen = Rxn<KitchenDetail>();
+  var tabDataList = <Map<String, String>>[].obs;
+  var foodsByCategory = <String, List<The9>>{}.obs;
+  var quantities = <int, int>{}.obs; // foodId : quantity
+  var favorites = <int, bool>{}.obs; // foodId : isFavorite
+  var isLoading = <String, bool>{}.obs; // categoryId : isLoading
+  // CHANGE: Added isKitchenLoading to track kitchen details fetch
+  var isKitchenLoading = true.obs;
+  var isKitchenFavorite = false.obs;
+  final ApiService apiService = Get.find<ApiService>();
+  final HomeController _homeController = Get.find<HomeController>();
+  final LocationService _locationService = Get.find<LocationService>();
+  final StorageService storageService = Get.find<StorageService>();
+  var totalItems = 0.obs;
+  // CHANGE: Added isAddingToCart for loading state
+  var isAddingToCart = false.obs;
+
+  final Map<String, Map<String, String>> categoryMap = {
+    '8': {'name': 'Breakfast', 'timing': '07:15-11:00'},
+    '9': {'name': 'Lunch', 'timing': '11:30-16:00'},
+    '7': {'name': 'Snacks', 'timing': '16:00-19:00'},
+    '10': {'name': 'Dinner', 'timing': '18:30-22:00'},
+    '12': {'name': 'Curries & Sides', 'timing': '11:30-20:30'},
+  };
+
+  var coupons = <Datum>[].obs;
+  var isApplyingCoupon = false.obs;
+  var appliedCoupon = Rxn<Datum>();
+  var showGoToCart = false.obs;
+  var addedItemsCount =
+      0.obs; // Store count of items successfully added to cart
+  var isOutsideDeliveryRange = false.obs;
+  var _hasShownDeliveryRangePopup = false;
+  var isCurriesAndSidesSelected = false.obs; // Track if category 12 is selected
+  final String curriesAndSidesCategoryId =
+      '12'; // Category ID for Curries & Sides
+
+  // Get dynamic timing for Curries & Sides based on selected day
+  String getCurriesAndSidesTiming() {
+    final isPreOrder = _homeController.currentTabIndex.value == 1;
+    if (isPreOrder) {
+      final selectedDay = _homeController.selectedDay.value;
+      if (selectedDay == 'Today') {
+        return '11:30 - 19:30'; // 7:30 PM
+      } else {
+        return '11:30 - 20:30'; // 8:30 PM
+      }
+    }
+    return '11:30 - 20:30'; // Default timing
+  }
+
+  // Check if current time is after 7:30 PM (19:30) for Today
+  bool isAfterCurriesAndSidesEndTime() {
+    final isPreOrder = _homeController.currentTabIndex.value == 1;
+    if (!isPreOrder) return false;
+
+    final selectedDay = _homeController.selectedDay.value;
+    if (selectedDay != 'Today') return false;
+
+    final now = TimeOfDay.now();
+    // Check if current time is after 7:30 PM (19:30)
+    return now.hour > 19 || (now.hour == 19 && now.minute >= 30);
+  }
+
+  bool get shouldShowDeliveryRangePopup {
+    return isOutsideDeliveryRange.value && !_hasShownDeliveryRangePopup;
+  }
+
+  void markDeliveryRangePopupShown() {
+    _hasShownDeliveryRangePopup = true;
+  }
+
+  // Method to select Curries & Sides category
+  Future<void> selectCurriesAndSides() async {
+    // Check if it's preorder mode with "Today" selected and time is after 7:30 PM
+    if (isAfterCurriesAndSidesEndTime()) {
+      // Show popup and return without selecting
+      await _showCurriesAndSidesTimeRestrictionDialog();
+      return;
+    }
+
+    isCurriesAndSidesSelected.value = true;
+    // Load foods for category 12 if not already loaded
+    if (!foodsByCategory.containsKey(curriesAndSidesCategoryId) ||
+        isLoading[curriesAndSidesCategoryId] != true) {
+      await loadFoods(curriesAndSidesCategoryId, forceRefresh: true);
+    }
+    Logger().i('Curries & Sides (category 12) selected');
+  }
+
+  // Show dialog when Curries & Sides is clicked after 7:30 PM on Today
+  Future<void> _showCurriesAndSidesTimeRestrictionDialog() async {
+    await Get.dialog(
+      AlertDialog(
+        backgroundColor: AppColors.splashBackground,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        title: Text(
+          "Curries & Sides unavailable".tr,
+          style: GoogleFonts.poppins(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: AppColors.primaryColororange,
+          ),
+        ),
+        content: Text(
+          "Curries & Sides are only available until 7:30 PM for today's orders. Please select tomorrow to order Curries & Sides."
+              .tr,
+          style: GoogleFonts.poppins(
+            fontSize: 14,
+            fontWeight: FontWeight.w400,
+            color: AppColors.greyColor,
+          ),
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () => Get.back(),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primaryColororange,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            child: Text(
+              'OK'.tr,
+              style: GoogleFonts.poppins(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ],
+      ),
+      barrierDismissible: false,
+    );
+  }
+
+  // Method to deselect Curries & Sides and return to normal tab selection
+  Future<void> deselectCurriesAndSides() async {
+    isCurriesAndSidesSelected.value = false;
+    // Load foods for the previously selected tab
+    if (tabDataList.isNotEmpty && selectedTabIndex.value < tabDataList.length) {
+      final categoryId = tabDataList[selectedTabIndex.value]['categoryId']!;
+      await loadFoods(categoryId, forceRefresh: true);
+      Logger().i('Curries & Sides deselected, loading category: $categoryId');
+    } else {
+      Logger().i('Curries & Sides deselected, returning to normal tabs');
+    }
+  }
+
+  @override
+  void onInit() {
+    super.onInit();
+    final int kitchenId =
+        Get.arguments['kitchen_id'] ?? 293; // Default to 293 if not provided
+    fetchKitchenDetails(kitchenId).then((_) => loadCoupons(kitchenId));
+    ever(quantities, (_) {
+      totalItems.value = quantities.values.fold(0, (sum, qty) => sum + qty);
+    });
+  }
+
+  Future<void> loadCoupons(int kitchenId) async {
+    // final list = await Get.find<ApiService>().getCoupons(kitchenId);
+    final list = await apiService.getCoupons(kitchenId);
+    coupons.assignAll(list);
+  }
+
+  Future<void> applyCouponCode(Datum coupon) async {
+    if (isApplyingCoupon.value) return;
+
+    isApplyingCoupon.value = true;
+    final success = await apiService.applyCoupon(
+      kitchenId: Get.arguments['kitchen_id'] ?? 293,
+      couponCode: coupon.code!,
+    );
+
+    if (success) {
+      appliedCoupon.value = coupon;
+      Get.snackbar('Success', 'Coupon ${coupon.code} applied!');
+    } else {
+      appliedCoupon.value = null;
+    }
+    isApplyingCoupon.value = false;
+  }
+
+  Future<void> fetchKitchenDetails(int kitchenId) async {
+    final myLat = _locationService.currentPosition.value?.latitude ?? 13.084955;
+    final myLon =
+        _locationService.currentPosition.value?.longitude ?? 80.2101333;
+
+    final areaLat = _homeController.selectedAddress.value?['latitude'] ?? myLat;
+    final areaLon =
+        _homeController.selectedAddress.value?['longitude'] ?? myLon;
+
+    final enjoy = _homeController.currentTabIndex.value == 0 ? 1 : 2;
+    try {
+      // CHANGE: Set isKitchenLoading to true before fetching
+      isKitchenLoading.value = true;
+      kitchen.value = await apiService.getKitchenDetails(
+          myLat: myLat,
+          myLon: myLon,
+          areaLat: areaLat,
+          areaLon: areaLon,
+          enjoy: enjoy,
+          kitchenId: kitchenId);
+      if (kitchen.value != null) {
+        await processCategories();
+        // Check if kitchen is within delivery range
+        checkDeliveryRange();
+      }
+    } catch (e) {
+      Get.snackbar('Error', 'Failed to load kitchen details');
+      Logger().e(e.toString());
+    } finally {
+      // CHANGE: Set isKitchenLoading to false after fetch completes
+      isKitchenLoading.value = false;
+    }
+  }
+
+  void checkDeliveryRange() {
+    if (kitchen.value?.data == null) return;
+
+    final kitchenLat = kitchen.value!.data!.latitude;
+    final kitchenLon = kitchen.value!.data!.longitude;
+
+    if (kitchenLat == null || kitchenLon == null) {
+      isOutsideDeliveryRange.value = false;
+      return;
+    }
+
+    try {
+      double restaurantLat = double.parse(kitchenLat);
+      double restaurantLng = double.parse(kitchenLon);
+
+      // Use selected address coordinates if available, otherwise use current location
+      double userLat;
+      double userLng;
+      if (_homeController.selectedAddress.value != null &&
+          _homeController.selectedAddress.value!['latitude'] != null &&
+          _homeController.selectedAddress.value!['longitude'] != null) {
+        // Use selected address coordinates
+        userLat = _homeController.selectedAddress.value!['latitude'] is double
+            ? _homeController.selectedAddress.value!['latitude'] as double
+            : double.parse(
+                _homeController.selectedAddress.value!['latitude'].toString());
+        userLng = _homeController.selectedAddress.value!['longitude'] is double
+            ? _homeController.selectedAddress.value!['longitude'] as double
+            : double.parse(
+                _homeController.selectedAddress.value!['longitude'].toString());
+      } else {
+        // Fall back to current location
+        userLat = _locationService.currentPosition.value?.latitude ?? 13.084955;
+        userLng =
+            _locationService.currentPosition.value?.longitude ?? 80.2101333;
+      }
+      // final areaLat = _homeController.selectedAddress.value?['latitude'] ??
+      //     _locationService.currentPosition.value?.latitude ??
+      //     13.084955;
+      // final areaLon = _homeController.selectedAddress.value?['longitude'] ??
+      //     _locationService.currentPosition.value?.longitude ??
+      //     80.2101333;
+
+      final distance = calculateDistance(
+        userLat,
+        userLng,
+        restaurantLat,
+        restaurantLng,
+      );
+
+      // _calculateDistance(
+      //   areaLat,
+      //   areaLon,
+      //   double.parse(kitchenLat),
+      //   double.parse(kitchenLon),
+      // );
+
+      isOutsideDeliveryRange.value = distance * 1.4 > 8.0;
+      _hasShownDeliveryRangePopup = false; // Reset flag when checking range
+      Logger().i(
+          'Kitchen distance: ${distance.toStringAsFixed(2)} km, Outside range: ${isOutsideDeliveryRange.value}');
+    } catch (e) {
+      Logger().e('Error checking delivery range: $e');
+      isOutsideDeliveryRange.value = false;
+    }
+  }
+
+  // Use geolocator's distanceBetween which uses more accurate calculations
+  double calculateDistance(double lat1, double lon1, double lat2, double lon2) {
+    return Geolocator.distanceBetween(lat1, lon1, lat2, lon2) /
+        1000; // Convert meters to kilometers
+  }
+
+  Future<void> processCategories() async {
+    var categoryFormat = kitchen.value!.data!.categoryFormat;
+    categoryFormat
+        .sort((a, b) => int.parse(a.priority!) - int.parse(b.priority!));
+
+    List<Map<String, String>> tabData = [];
+    for (var cat in categoryFormat) {
+      if (cat.isAvailable == '1') {
+        var id = cat.categoryId!;
+        var info = categoryMap[id];
+        if (info != null) {
+          tabData.add({
+            'name': info['name']!,
+            'timing': info['timing']!,
+            'categoryId': id,
+          });
+        }
+      }
+    }
+
+    tabDataList.value = tabData;
+
+    // Guard: Return early if no categories are available
+    if (tabDataList.isEmpty) {
+      Logger().w('No available categories found for this kitchen');
+      return;
+    }
+
+    // Dispose existing tabController if it exists
+    if (tabController != null) {
+      try {
+        if (_tabControllerListener != null) {
+          tabController!.removeListener(_tabControllerListener!);
+        }
+        tabController!.dispose();
+      } catch (e) {
+        Logger().e('Error disposing tabController: $e');
+      }
+      tabController = null;
+      _tabControllerListener = null;
+    }
+
+    // Wait a frame to ensure previous controller is fully disposed
+    await Future.delayed(const Duration(milliseconds: 50));
+
+    tabController = TabController(length: tabDataList.length, vsync: this);
+    _tabControllerListener = () {
+      if (!tabController!.indexIsChanging &&
+          selectedTabIndex.value != tabController!.index) {
+        // Prevent tab change if Curries & Sides is selected
+        if (isCurriesAndSidesSelected.value) {
+          // Reset to previous index to prevent tab change
+          // tabController!.animateTo(selectedTabIndex.value);
+          // return;
+
+          deselectCurriesAndSides();
+        }
+        // Deselect Curries & Sides when a tab is manually selected
+        selectedTabIndex.value = tabController!.index;
+        loadFoods(tabDataList[selectedTabIndex.value]['categoryId']!,
+            forceRefresh: true);
+      }
+    };
+    tabController!.addListener(_tabControllerListener!);
+
+    int initialIndex = determineInitialTab();
+    selectedTabIndex.value = initialIndex;
+    tabController?.animateTo(initialIndex);
+    loadFoods(tabDataList[initialIndex]['categoryId']!, forceRefresh: true);
+  }
+
+  int determineInitialTab() {
+    TimeOfDay now = TimeOfDay.now();
+    int initialIndex = 0;
+    for (int i = 0; i < tabDataList.length; i++) {
+      var timing = tabDataList[i]['timing']!;
+      var parts = timing.split('-');
+      var start = parseTime(parts[0]);
+      var end = parseTime(parts[1]);
+      if (now.isAfter(start) && now.isBefore(end)) {
+        initialIndex = i;
+        break;
+      } else if (now.isAfter(end)) {
+        initialIndex = i + 1;
+      }
+    }
+    if (initialIndex >= tabDataList.length) initialIndex = 0;
+    return initialIndex;
+  }
+
+  TimeOfDay parseTime(String timeStr) {
+    var parts = timeStr.split(':');
+    return TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1]));
+  }
+
+  Future<void> loadFoods(String categoryId, {bool forceRefresh = false}) async {
+    if (!forceRefresh &&
+        foodsByCategory.containsKey(categoryId) &&
+        isLoading[categoryId] != true) return;
+
+    try {
+      isLoading[categoryId] = true;
+      isLoading.refresh();
+      final enjoy = _homeController.currentTabIndex.value == 0 ? 1 : 2;
+      final int kitchenId = Get.arguments['kitchen_id'] ?? 293;
+      // If kitchen is veg, always pass 1, otherwise use the toggle value
+      final vegParam =
+          (kitchen.value?.data?.isVeg == '1') ? 1 : (isVeg.value ? 1 : 0);
+      final kitchenDetailFromCategory = await apiService.getFoodsByCategory(
+          kitchenId, categoryId, vegParam, enjoy);
+      if (kitchenDetailFromCategory != null &&
+          kitchenDetailFromCategory.data != null) {
+        foodsByCategory[categoryId] = kitchenDetailFromCategory.data!.foods;
+      } else {
+        foodsByCategory[categoryId] = [];
+      }
+    } catch (e) {
+      Get.snackbar('Error', 'Failed to load foods for category $categoryId');
+      Logger()
+          .e('Error fetching foods for category $categoryId: ${e.toString()}');
+      foodsByCategory[categoryId] = [];
+    } finally {
+      isLoading[categoryId] = false;
+      isLoading.refresh();
+      foodsByCategory.refresh();
+    }
+  }
+
+  void toggleVegNonVeg(bool value) {
+    isVeg.value = value;
+    foodsByCategory.clear();
+    isLoading.clear();
+
+    // If Curries & Sides is selected, fetch category 12, otherwise fetch selected tab's category
+    if (isCurriesAndSidesSelected.value) {
+      loadFoods(curriesAndSidesCategoryId, forceRefresh: true);
+      Logger().i('Veg mode: $value, fetching Curries & Sides (category 12)');
+    } else {
+      loadFoods(tabDataList[selectedTabIndex.value]['categoryId']!,
+          forceRefresh: true);
+      Logger().i(
+          'Veg mode: $value, fetching category: ${tabDataList[selectedTabIndex.value]['categoryId']}');
+    }
+  }
+
+  List<The9> getFilteredItems(int tabIndex) {
+    // If Curries & Sides is selected, return only category 12 items
+    if (isCurriesAndSidesSelected.value) {
+      return foodsByCategory[curriesAndSidesCategoryId] ?? [];
+    }
+    // Otherwise, return items for the selected tab
+    var categoryId = tabDataList[tabIndex]['categoryId']!;
+    return foodsByCategory[categoryId] ?? [];
+  }
+
+  // CHANGE: Added method to check if current time is within tab's time slot
+  bool isTabActive(String timing) {
+    TimeOfDay now = TimeOfDay.now();
+    var parts = timing.split('-');
+    var start = parseTime(parts[0]);
+    var end = parseTime(parts[1]);
+    return now.isAfter(start) && now.isBefore(end);
+  }
+
+  // Check if a slot has passed for today (end time has passed)
+  bool hasSlotPassedForToday(String timing) {
+    TimeOfDay now = TimeOfDay.now();
+    var parts = timing.split('-');
+    var end = parseTime(parts[1]);
+    // Check if current time is after the end time (slot has completed)
+    return now.isAfter(end);
+  }
+
+  // Check if a slot is currently active (between start and end time)
+  bool isSlotCurrentlyActive(String timing) {
+    TimeOfDay now = TimeOfDay.now();
+    var parts = timing.split('-');
+    var start = parseTime(parts[0]);
+    var end = parseTime(parts[1]);
+    // Check if current time is between start and end
+    return now.isAfter(start) && now.isBefore(end);
+  }
+
+  // Check if a slot is in the future (start time hasn't arrived yet)
+  bool isSlotInFuture(String timing) {
+    TimeOfDay now = TimeOfDay.now();
+    var parts = timing.split('-');
+    var start = parseTime(parts[0]);
+    // Check if current time is before the start time
+    return now.isBefore(start);
+  }
+
+  Future<void> updateQuantity(
+      int foodId, bool increase, String categoryId) async {
+    // Disable quantity updates if outside delivery range
+    if (isOutsideDeliveryRange.value) {
+      return;
+    }
+
+    if (!increase) {
+      quantities[foodId] = (quantities[foodId] ?? 0) - 1;
+      if (quantities[foodId]! <= 0) quantities.remove(foodId);
+      quantities.refresh();
+      Logger()
+          .i('Quantity updated for foodId $foodId: ${quantities[foodId] ?? 0}');
+      return;
+    }
+
+    // Handle Curries & Sides (category 12) which may not be in tabDataList
+    Map<String, String>? tab;
+    if (categoryId == curriesAndSidesCategoryId) {
+      // Create a default tab entry for Curries & Sides
+      final timing = getCurriesAndSidesTiming();
+      tab = {
+        'name': 'Curries & Sides',
+        'timing': timing,
+        'categoryId': curriesAndSidesCategoryId,
+      };
+    } else {
+      // Look up in tabDataList for regular categories
+      tab = tabDataList
+          .firstWhereOrNull((tab) => tab['categoryId'] == categoryId);
+    }
+
+    if (tab == null) {
+      Get.snackbar('Error', 'Category not found');
+      Logger().e('Category not found: $categoryId');
+      return;
+    }
+
+    // Skip timing restrictions for 3+ Hrs tab (currentTabIndex == 1)
+    // Timing restrictions only apply to 60 mins delivery (currentTabIndex == 0)
+    final isPreOrderTab = _homeController.currentTabIndex.value == 1;
+
+    // Check if we're in preorder mode with "Today" selected
+    if (isPreOrderTab && _homeController.selectedDay.value == 'Today') {
+      final timing = tab['timing']!;
+      final tabName = tab['name']!;
+
+      // Only allow future slots (start time hasn't arrived yet) for "Today"
+      // If slot has started (current or past), show popup
+      if (!isSlotInFuture(timing)) {
+        // This slot is either currently active or has passed, show popup
+        final shouldSwitch = await _showSlotCompletedDialog(tabName, timing);
+        if (shouldSwitch == true) {
+          // Change to Tomorrow and reload
+          _homeController.changeDay('Tomorrow');
+          final int kitchenId = Get.arguments['kitchen_id'] ?? 293;
+          await fetchKitchenDetails(kitchenId);
+          return;
+        } else {
+          // User cancelled, don't add item
+          return;
+        }
+      }
+    }
+
+    if (!isPreOrderTab) {
+      // Apply timing restrictions only for 60 mins delivery tab
+      final timing = tab['timing']!;
+      final tabName = tab['name']!;
+      final parts = timing.split('-');
+      final startTime = parseTime(parts[0]);
+      final startTimeStr = DateFormat.jm()
+          .format(DateTime(2025, 1, 1, startTime.hour, startTime.minute));
+
+      if (!isTabActive(timing)) {
+        final now = DateTime.now();
+        final today = DateTime(now.year, now.month, now.day);
+        final startDateTime = DateTime(
+          now.year,
+          now.month,
+          now.day,
+          startTime.hour,
+          startTime.minute,
+        );
+        final isToday = startDateTime.isAfter(now) &&
+            startDateTime.isBefore(today.add(Duration(days: 1)));
+        final isFuture = startDateTime.isAfter(now);
+        final title = 'Item available from $startTimeStr.';
+        final subtitle = isFuture
+            ? isToday
+                ? 'Please select your $tabName items from $startTimeStr today.'
+                : 'Please select your $tabName items from $startTimeStr tomorrow.'
+            : 'Please check back during $tabName serving hours ${parts[0]}-${parts[1]} thanks!';
+
+        await Get.dialog(
+          AlertDialog(
+            backgroundColor: AppColors.splashBackground,
+            title: Text(
+              title,
+              style: GoogleFonts.poppins(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: AppColors.primaryColororange,
+              ),
+            ),
+            content: Text(
+              subtitle,
+              style: GoogleFonts.poppins(
+                fontSize: 14,
+                color: AppColors.greyColor,
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Get.back(),
+                child: Text(
+                  'OK',
+                  style: GoogleFonts.poppins(
+                    fontSize: 14,
+                    color: AppColors.primaryColororange,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+        return;
+      }
+    }
+
+    // Reset showGoToCart and addedItemsCount when user starts selecting items again
+    if (showGoToCart.value) {
+      showGoToCart.value = false;
+      addedItemsCount.value = 0;
+    }
+
+    quantities[foodId] = (quantities[foodId] ?? 0) + 1;
+    quantities.refresh();
+    Logger().i('Quantity updated for foodId $foodId: ${quantities[foodId]}');
+  }
+
+  // Show dialog when today's slot is completed
+  Future<bool?> _showSlotCompletedDialog(String tabName, String timing) async {
+    var parts = timing.split('-');
+
+    return await Get.dialog<bool>(
+      AlertDialog(
+        backgroundColor: AppColors.splashBackground,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        title: Text(
+          "Today's slot is completed".tr,
+          style: GoogleFonts.poppins(
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+            color: AppColors.primaryColororange,
+          ),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              "The $tabName slot (${parts[0]}-${parts[1]}) has already started or completed for today. Please order for tomorrow."
+                  .tr,
+              style: GoogleFonts.poppins(
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+                color: AppColors.greyColor,
+              ),
+            ),
+            const Gap(8),
+            Text(
+              "Only future slots are available for today's orders.".tr,
+              style: GoogleFonts.poppins(
+                fontSize: 12,
+                fontWeight: FontWeight.w400,
+                color: AppColors.greyColor,
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(result: false), // Cancel
+            child: Text(
+              'Cancel'.tr,
+              style: GoogleFonts.poppins(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.greyColor,
+              ),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => Get.back(result: true), // OK - switch to tomorrow
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primaryColororange,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
+            ),
+            child: Text(
+              'OK'.tr,
+              style: GoogleFonts.poppins(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ],
+      ),
+      barrierDismissible: false,
+    );
+  }
+
+  Future<void> addToCart() async {
+    if (quantities.isEmpty) {
+      Get.snackbar('Error', 'Cart is empty');
+      return;
+    }
+
+    isAddingToCart.value = true;
+    final enjoy = _homeController.currentTabIndex.value == 0 ? 1 : 2;
+    final dayDuration = _homeController.currentTabIndex.value == 1
+        ? (_homeController.selectedDay.value == 'Today' ? 1 : 2)
+        : null;
+    final int kitchenId = Get.arguments['kitchen_id'] ?? 293;
+    final String? currentKitchenId = storageService.getCurrentKitchenId();
+    int addedItems = 0;
+    List<int> failedFoodIds = [];
+
+    // Store quantities before any operations
+    final originalQuantities = Map<int, int>.from(quantities);
+
+    // Clear cart if adding from a different kitchen
+    if (currentKitchenId != null && currentKitchenId != kitchenId.toString()) {
+      final success = await apiService.removeAllCartItems();
+      if (!success) {
+        Get.snackbar(
+          'Error',
+          'Failed to clear previous cart items',
+          mainButton: TextButton(
+            onPressed: () => addToCart(),
+            child: Text(
+              'Retry',
+              style: GoogleFonts.poppins(
+                fontSize: 14,
+                color: AppColors.primaryColororange,
+              ),
+            ),
+          ),
+        );
+        isAddingToCart.value = false;
+        Logger().e('Failed to clear cart for new kitchen $kitchenId');
+        return;
+      }
+      Logger().i('Cleared cart for new kitchen $kitchenId');
+    }
+
+    // Update current kitchen ID
+    await storageService.setCurrentKitchenId(kitchenId.toString());
+
+    // Add new items to cart
+    for (var entry in originalQuantities.entries) {
+      final foodId = entry.key;
+      final quantity = entry.value;
+      String? categoryName;
+
+      // Prioritize checking the active category
+      String? activeCategoryId;
+      if (isCurriesAndSidesSelected.value) {
+        activeCategoryId = curriesAndSidesCategoryId;
+      } else if (tabDataList.isNotEmpty &&
+          selectedTabIndex.value < tabDataList.length) {
+        activeCategoryId = tabDataList[selectedTabIndex.value]['categoryId'];
+      }
+
+      // Check active category first
+      if (activeCategoryId != null &&
+          foodsByCategory.containsKey(activeCategoryId)) {
+        final food = foodsByCategory[activeCategoryId]
+            ?.firstWhereOrNull((f) => f.id == foodId);
+        if (food != null) {
+          // Send ID '12' for Curries & Sides, otherwise send name
+          categoryName = activeCategoryId == '12'
+              ? '12'
+              : categoryMap[activeCategoryId]?['name'];
+        }
+      }
+
+      // Fallback: search all other loaded categories if not found in active category
+      if (categoryName == null) {
+        for (var categoryId in foodsByCategory.keys) {
+          // Skip active category as we already checked it
+          if (categoryId == activeCategoryId) continue;
+
+          final food = foodsByCategory[categoryId]
+              ?.firstWhereOrNull((f) => f.id == foodId);
+          if (food != null) {
+            // Send ID '12' for Curries & Sides, otherwise send name
+            categoryName =
+                categoryId == '12' ? '12' : categoryMap[categoryId]?['name'];
+            break;
+          }
+        }
+      }
+
+      final cartItem = {
+        'id': null,
+        'quantity': quantity,
+        'food_id': foodId.toString(),
+        'user_id': storageService.getUserId()?.toString() ?? '',
+        'coupon_id': '16',
+        'food_category_type': categoryName ?? 'Unknown',
+        'extras': [],
+        'api_token': storageService.getUserToken() ?? '',
+        'reset': '0',
+        'enjoy': enjoy,
+        if (dayDuration != null) 'day_duration': dayDuration,
+      };
+      Logger().d('Sending cart item: $cartItem');
+
+      final success = await apiService.addCartItem(cartItem);
+      if (success) {
+        addedItems++;
+        quantities.remove(foodId); // Remove only successful items
+      } else {
+        failedFoodIds.add(foodId);
+      }
+    }
+
+    isAddingToCart.value = false;
+    quantities.refresh();
+
+    if (failedFoodIds.isEmpty) {
+      // Store the count of successfully added items
+      addedItemsCount.value = addedItems;
+
+      Get.snackbar('${"Success".tr}',
+          '$addedItems ${"item".tr}${addedItems == 1 ? '' : 's'} ${"added to cart".tr}');
+      showGoToCart.value = true;
+    } else {
+      Get.snackbar(
+        'Error',
+        'Failed to add ${failedFoodIds.length} item${failedFoodIds.length == 1 ? '' : 's'} (ID${failedFoodIds.length == 1 ? '' : 's'}: ${failedFoodIds.join(', ')})',
+        snackPosition: SnackPosition.TOP,
+        duration: Duration(seconds: 5),
+        mainButton: TextButton(
+          onPressed: () => addToCart(),
+          child: Text(
+            'Retry',
+            style: GoogleFonts.poppins(
+              fontSize: 14,
+              color: AppColors.primaryColororange,
+            ),
+          ),
+        ),
+      );
+      Logger().e('Failed to add cart items: $failedFoodIds');
+    }
+  }
+
+  // CHANGE: Modified toggleFavorite to call API for food
+  Future<void> toggleFavorite(int foodId) async {
+    final isCurrentlyFavorite = favorites[foodId] ?? false;
+    favorites[foodId] = !isCurrentlyFavorite;
+    favorites.refresh();
+    Logger().i('Favorite toggled for foodId $foodId: ${favorites[foodId]}');
+
+    // Call API to favorite/unfavorite food
+    final success = await apiService.favoriteFood(foodId);
+    if (!success) {
+      // Revert on failure
+      favorites[foodId] = isCurrentlyFavorite;
+      favorites.refresh();
+      Get.snackbar('Error', 'Failed to update favorite status for food');
+      Logger().e('Failed to update favorite for foodId $foodId');
+    }
+  }
+
+  // CHANGE: Added method to favorite kitchen
+  Future<void> favoriteKitchen(int kitchenId) async {
+    final wasFavorite = isKitchenFavorite.value;
+    isKitchenFavorite.value = !wasFavorite;
+    final success = await apiService.favoriteKitchen(kitchenId);
+    if (success) {
+      Get.snackbar('Success', 'Kitchen added to favorites');
+      Logger().i('Kitchen $kitchenId favorited');
+    } else {
+      isKitchenFavorite.value = wasFavorite;
+      Get.snackbar('Error', 'Failed to favorite kitchen');
+      Logger().e('Failed to favorite kitchen $kitchenId');
+    }
+  }
+
+  @override
+  void onClose() {
+    showGoToCart.value = false;
+    addedItemsCount.value = 0;
+    if (tabController != null) {
+      if (_tabControllerListener != null) {
+        tabController!.removeListener(_tabControllerListener!);
+      }
+      tabController!.dispose();
+      tabController = null;
+      _tabControllerListener = null;
+    }
+    super.onClose();
+  }
+}
+
+extension TimeOfDayExtension on TimeOfDay {
+  bool isAfter(TimeOfDay other) {
+    return hour > other.hour || (hour == other.hour && minute > other.minute);
+  }
+
+  bool isBefore(TimeOfDay other) {
+    return hour < other.hour || (hour == other.hour && minute < other.minute);
+  }
+}

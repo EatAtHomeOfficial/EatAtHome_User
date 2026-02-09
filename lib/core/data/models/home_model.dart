@@ -1,0 +1,304 @@
+class GetHome {
+  GetHome({
+    required this.trending,
+    required this.popular,
+    required this.nearbyText,
+    required this.banner,
+  });
+
+  final Trending? trending;
+
+  final Popular? popular;
+
+  final String? nearbyText;
+  final Banner? banner;
+
+  factory GetHome.fromJson(Map<String, dynamic> json) {
+    return GetHome(
+      trending:
+          json["trending"] == null ? null : Trending.fromJson(json["trending"]),
+      popular:
+          json["popular"] == null ? null : Popular.fromJson(json["popular"]),
+      nearbyText: json["nearby_text"],
+      banner: json["banner"] == null ? null : Banner.fromJson(json["banner"]),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        "trending": trending?.toJson(),
+        "popular": popular?.toJson(),
+        "nearby_text": nearbyText,
+        "banner": banner?.toJson(),
+      };
+}
+
+class Banner {
+  Banner({
+    required this.url,
+  });
+
+  final String? url;
+
+  factory Banner.fromJson(Map<String, dynamic> json) {
+    return Banner(
+      url: json["url"],
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        "url": url,
+      };
+}
+
+class Popular {
+  Popular({
+    required this.data,
+  });
+
+  final List<RestaurantElement> data;
+
+  factory Popular.fromJson(Map<String, dynamic> json) {
+    return Popular(
+      data: json["data"] == null
+          ? []
+          : List<RestaurantElement>.from(
+              json["data"]!.map((x) => RestaurantElement.fromJson(x))),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        "data": data.map((x) => x.toJson()).toList(),
+      };
+}
+
+class RestaurantElement {
+  RestaurantElement({
+    required this.id,
+    required this.name,
+    required this.description,
+    required this.address,
+    required this.latitude,
+    required this.longitude,
+    required this.city,
+    required this.isOpen,
+    required this.isVeg,
+    required this.customRate,
+    required this.rate,
+    required this.media,
+    required this.preprationTime,
+  });
+
+  final int? id;
+  final String? name;
+  final String? description;
+  final String? address;
+  final String? latitude;
+  final String? longitude;
+  final String? city;
+
+  final String? isOpen;
+  final String? isVeg;
+  final String? customRate;
+  final String? rate;
+  final String? preprationTime;
+  final List<Media> media;
+
+  factory RestaurantElement.fromJson(Map<String, dynamic> json) {
+    return RestaurantElement(
+      id: json["id"],
+      name: json["name"],
+      description: json["description"],
+      address: json["address"],
+      latitude: json["latitude"],
+      longitude: json["longitude"],
+      city: json["city"],
+      isOpen: json["is_open"],
+      isVeg: json["is_veg"],
+      customRate: json["custom_rate"],
+      preprationTime: json["prepration_time"],
+      rate: json["rate"],
+      media: json["media"] == null
+          ? []
+          : List<Media>.from(json["media"]!.map((x) => Media.fromJson(x))),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        "id": id,
+        "name": name,
+        "description": description,
+        "address": address,
+        "latitude": latitude,
+        "longitude": longitude,
+        "city": city,
+        "is_open": isOpen,
+        "is_veg": isVeg,
+        "custom_rate": customRate,
+        "rate": rate,
+        "media": media.map((x) => x.toJson()).toList(),
+      };
+}
+
+class Media {
+  Media({
+    required this.url,
+    required this.thumb,
+    required this.icon,
+  });
+
+  final String? url;
+  final String? thumb;
+  final String? icon;
+
+  factory Media.fromJson(Map<String, dynamic> json) {
+    return Media(
+      url: json["url"],
+      thumb: json["thumb"],
+      icon: json["icon"],
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        "url": url,
+        "thumb": thumb,
+        "icon": icon,
+      };
+}
+
+class Trending {
+  Trending({
+    required this.data,
+  });
+
+  final List<TrendingDatum> data;
+
+  factory Trending.fromJson(Map<String, dynamic> json) {
+    return Trending(
+      data: json["data"] == null
+          ? []
+          : List<TrendingDatum>.from(
+              json["data"]!.map((x) => TrendingDatum.fromJson(x))),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        "data": data.map((x) => x.toJson()).toList(),
+      };
+}
+
+class TrendingDatum {
+  TrendingDatum({
+    required this.id,
+    required this.type,
+    required this.name,
+    required this.price,
+    required this.discountPrice,
+    required this.description,
+    required this.packageItemsCount,
+    required this.deliverable,
+    required this.restaurantId,
+    required this.cuisineId,
+    required this.categoryId,
+    required this.foodPreparationTime,
+    required this.preorderPreprationTime,
+    required this.isSignatureFood,
+    required this.isVeg,
+    required this.isAvailable,
+    required this.latitude,
+    required this.longitude,
+    required this.restaurant,
+    required this.media,
+  });
+
+  // final String? distance;
+  // final String? area;
+  // final String? foodCount;
+  final int? id;
+  final String? type;
+  // final String? dates;
+  // final List<String> foodType;
+  final String? name;
+  // final String? standards;
+  final dynamic price;
+  final String? discountPrice;
+  final String? description;
+  // final String? ingredients;
+  final int? packageItemsCount;
+  // final int? weight;
+  // final String? unit;
+  // final bool? featured;
+  final bool? deliverable;
+  final int? restaurantId;
+  final String? cuisineId;
+  final String? categoryId;
+  // final List<SeparateItem> separateItem;
+  // final String? timeSlots;
+  final String? foodPreparationTime;
+  final String? preorderPreprationTime;
+  // final String? everyday;
+  // final String? daywise;
+  // final String? days;
+  final String? isSignatureFood;
+  final String? isVeg;
+  final String? isAvailable;
+  // final DateTime? createdAt;
+  // final DateTime? updatedAt;
+  final String? latitude;
+  final String? longitude;
+  // final List<dynamic> customFields;
+  // final bool? hasMedia;
+  final RestaurantElement? restaurant;
+  final List<Media> media;
+
+  factory TrendingDatum.fromJson(Map<String, dynamic> json) {
+    return TrendingDatum(
+      id: json["id"],
+      type: json["type"],
+      name: json["name"],
+      price: json["price"],
+      discountPrice: json["discount_price"],
+      description: json["description"],
+      packageItemsCount: json["package_items_count"],
+      deliverable: json["deliverable"],
+      restaurantId: json["restaurant_id"],
+      cuisineId: json["cuisine_id"],
+      categoryId: json["category_id"],
+      foodPreparationTime: json["food_preparation_time"],
+      preorderPreprationTime: json["preorder_prepration_time"],
+      isSignatureFood: json["is_signature_food"],
+      isVeg: json["is_veg"],
+      isAvailable: json["is_available"],
+      latitude: json["latitude"],
+      longitude: json["longitude"],
+      restaurant: json["restaurant"] == null
+          ? null
+          : RestaurantElement.fromJson(json["restaurant"]),
+      media: json["media"] == null
+          ? []
+          : List<Media>.from(json["media"]!.map((x) => Media.fromJson(x))),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        "id": id,
+        "type": type,
+        "name": name,
+        "price": price,
+        "discount_price": discountPrice,
+        "description": description,
+        "package_items_count": packageItemsCount,
+        "deliverable": deliverable,
+        "restaurant_id": restaurantId,
+        "cuisine_id": cuisineId,
+        "category_id": categoryId,
+        "food_preparation_time": foodPreparationTime,
+        "preorder_prepration_time": preorderPreprationTime,
+        "is_signature_food": isSignatureFood,
+        "is_veg": isVeg,
+        "is_available": isAvailable,
+        "latitude": latitude,
+        "longitude": longitude,
+        "restaurant": restaurant?.toJson(),
+        "media": media.map((x) => x.toJson()).toList(),
+      };
+}

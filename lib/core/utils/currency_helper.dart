@@ -1,0 +1,51 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import '../controllers/language_controller.dart';
+
+class CurrencyHelper {
+  /// Get currency symbol widget based on current language
+  /// Returns riyal (ر.س) for Arabic, rupee symbol image for others
+  static Widget getCurrencySymbol({
+    double? height,
+    double? width,
+    Color? color,
+  }) {
+    final languageController = Get.find<LanguageController>();
+    final isArabic =
+        languageController.currentLocale.value.languageCode == 'ar';
+
+    if (isArabic) {
+      // Return riyal text for Arabic
+      return Text(
+        'ر.س',
+        style: TextStyle(
+          fontSize: height ?? 12,
+          fontWeight: FontWeight.w600,
+          color: color ?? Colors.black,
+        ),
+      );
+    } else {
+      // Return rupee symbol image for other languages
+      return Image.asset(
+        "assets/img/subscription/rupee_symbol.png",
+        color: color,
+        height: height ?? 12,
+        width: width ?? 12,
+      );
+    }
+  }
+
+  /// Get currency symbol as string
+  static String getCurrencySymbolText() {
+    final languageController = Get.find<LanguageController>();
+    final isArabic =
+        languageController.currentLocale.value.languageCode == 'ar';
+    return isArabic ? 'ر.س' : '₹';
+  }
+
+  /// Check if current language is Arabic
+  static bool isArabic() {
+    final languageController = Get.find<LanguageController>();
+    return languageController.currentLocale.value.languageCode == 'ar';
+  }
+}
