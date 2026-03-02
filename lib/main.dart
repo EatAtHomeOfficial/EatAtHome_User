@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
@@ -39,6 +40,10 @@ final FirebaseAnalyticsObserver _firebaseObserver =
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // configure webview platform before using it
+  if (Platform.isAndroid) {
+    AndroidWebViewPlatform.registerWith();
+  }
   // Force portrait orientation
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
@@ -86,10 +91,7 @@ void main() async {
     fileSelectionEnabled: true,
   );
 
-  APIConfig.environmentBuild = Environments.UAT;
-
-  // Initialize bindings before running app
-  InitialBinding().dependencies();
+  APIConfig.environmentBuild = Environments.PRO;
 
   // Initialize Facebook App Events
   final facebookAppEvents = FacebookAppEventsService();
@@ -100,6 +102,9 @@ void main() async {
 
   // Log app open
   await facebookAppEvents.logAppOpen();
+
+  // Initialize bindings before runApp so LanguageController etc. are available when MyApp builds
+  InitialBinding().dependencies();
 
   runApp(const MyApp());
 }
@@ -175,6 +180,7 @@ class _MyAppState extends State<MyApp> {
           // getPages: AppPages.routes,
           defaultTransition: Transition.fadeIn,
           transitionDuration: const Duration(milliseconds: 300),
+          initialBinding: InitialBinding(),
           initialRoute: AppRoutes.splash,
           getPages: AppRoutes
               .routes, // Assuming you have a Splash screen to show initially

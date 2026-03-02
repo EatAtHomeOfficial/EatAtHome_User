@@ -14,6 +14,8 @@ import '../config/app_config.dart';
 import '../data/models/cart_model.dart';
 import '../data/services/api_service.dart';
 import '../data/services/storage_service.dart';
+import '../routes/app_router.dart';
+import '../utils/constants/app_color_constants.dart';
 import 'dashboard_controller.dart';
 import 'home_controller.dart';
 
@@ -29,6 +31,11 @@ class CartController extends GetxController {
   final RxString deliveryDistance = ''.obs;
   final RxString couponId = ''.obs;
   final RxDouble deliveryCharge = 0.0.obs;
+  // store the original delivery charge received from backend so we can
+  // re‑compute it when subtotal/distance change.  using `deliveryCharge`
+  // directly in the calculation meant that once we cleared it the value
+  // never came back even if the condition became true again.
+  final RxDouble baseDeliveryCharge = 0.0.obs;
   final RxDouble porterDeliveryCharge = 0.0.obs;
   final RxDouble couponAmount = 0.0.obs;
   final RxString averagePreparationTime = '30'.obs;
@@ -106,7 +113,10 @@ class CartController extends GetxController {
               int.parse(cart.data!.deliveryAddressId ?? '0') ??
                   _homeController.selectedAddressId.value;
           deliveryDistance.value = cart.data!.deliveryDistance ?? '0';
-          deliveryCharge.value = cart.data!.deliveryCharge ?? 0.0;
+          final fetchedCharge = cart.data!.porterDeliveryCharge ?? 0.0;
+          //  cart.data!.deliveryCharge ?? 0.0;
+          deliveryCharge.value = fetchedCharge;
+          // baseDeliveryCharge.value = fetchedCharge;
           porterDeliveryCharge.value = cart.data!.porterDeliveryCharge ?? 0.0;
           couponAmount.value = cart.data!.coupon?.couponAmount ?? 0.0;
           couponId.value = cart.data!.coupon?.couponId?.toString() ?? '';
@@ -215,29 +225,87 @@ class CartController extends GetxController {
         cartItems.isNotEmpty ? cartItems[0].food?.restaurant : null;
     kitchenChargeAmount.value =
         restaurant != null && restaurant.kitchenCharge != null
-            ? subtotal.value * (restaurant.kitchenCharge! / 100)
+            ? (subtotal.value + deliveryCharge.value) *
+                (restaurant.kitchenCharge! / 100)
             : 0.0;
     taxAmount.value = restaurant != null && restaurant.defaultTax != null
-        ? subtotal.value * (restaurant.defaultTax! / 100)
+        ? (subtotal.value + deliveryCharge.value) *
+            (restaurant.defaultTax! / 100)
         : 0.0;
 
-    // Apply delivery charge if distance > 10 km or subtotal < 200
-    final distance = _parseDeliveryDistance(deliveryDistance.value);
-    deliveryCharge.value =
-        (distance > 08 || subtotal.value < 200) && deliveryCharge.value > 0
-            ? deliveryCharge.value
-            : 0.0;
+    // Apply delivery charge if distance > 10 km or subtotal < 200.
+    // Use the original value stored in `baseDeliveryCharge` so that the
+    // charge can be reinstated when the condition toggles.  also fix the
+    // literal (`08` is not valid) and parse against distance properly.
+    // final distance = _parseDeliveryDistance(deliveryDistance.value);
+    // deliveryCharge.value = ((distance > 8.0 || subtotal.value < 200) &&
+    //         baseDeliveryCharge.value > 0)
+    //     ? baseDeliveryCharge.value
+    //     : 0.0;
 
     total.value = subtotal.value +
         taxAmount.value +
         kitchenChargeAmount.value +
-        deliveryCharge.value -
+        porterDeliveryCharge.value -
         couponAmount.value;
   }
 
   void changePreOrderTime(String time) {
     selectedPreOrderTime.value = time;
     logger.i('Selected pre-order time: $time');
+  }
+
+  /// Apply a coupon code to the cart.
+  ///
+  /// Calls the API then reloads the cart and shows feedback.
+  Future<void> applyCouponCode(String code) async {
+    if (code.isEmpty) {
+      Get.snackbar('Error', 'Please enter a coupon code');
+      return;
+    }
+    //cartItems[0]!.food!.restaurant!.id!, code
+    final success = await apiService.applyCoupon(
+        kitchenId: cartItems[0]!.food!.restaurant!.id!, couponCode: code);
+    if (success) {
+      Get.snackbar('Success', 'Coupon applied');
+      // refresh cart details to update totals/coupon fields
+      await fetchCart();
+    } else {
+      Get.snackbar('Error', 'Invalid coupon code');
+    }
+  }
+
+  /// Remove any coupon currently applied to the cart.
+  Future<void> removeCoupon() async {
+    final confirmed = await Get.dialog<bool>(
+          AlertDialog(
+            title: Text('Remove Coupon'.tr),
+            content: Text('Are you sure you want to remove the coupon?'.tr),
+            backgroundColor: Colors.white,
+            actions: [
+              TextButton(
+                onPressed: () => Get.back(result: false),
+                child: Text('Cancel'.tr, style: TextStyle(color: Colors.grey)),
+              ),
+              TextButton(
+                onPressed: () => Get.back(result: true),
+                child: Text(
+                  'Yes'.tr,
+                  style: TextStyle(color: AppColors.primary),
+                ),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+    if (!confirmed) return;
+    final success = await apiService.removeCartCoupon();
+    if (success) {
+      Get.snackbar('Success', 'Coupon removed');
+      await fetchCart();
+    } else {
+      Get.snackbar('Error', 'Failed to remove coupon');
+    }
   }
 
   // Initiate payment
@@ -319,7 +387,7 @@ class CartController extends GetxController {
 
       if (APIConfig.countryCode == 'IN') {
         final cashfreePayload = {
-          "order_amount": total.value,
+          "order_amount": total.value.round(),
           "order_id": orderId,
           "order_currency": "INR",
           "customer_details": {
@@ -455,21 +523,77 @@ class CartController extends GetxController {
     logger.i('Cart updated, notifying listeners');
   }
 
+  // void _showSuccessPopup(BuildContext context) {
+  //   showDialog(
+  //     context: context,
+  //     builder: (context) => AlertDialog(
+  //       title: Text(
+  //         'Payment Successful',
+  //         style: TextStyle(fontWeight: FontWeight.bold),
+  //       ),
+  //       content: Text('Your order has been placed successfully.'),
+  //       actions: [
+  //         TextButton(
+  //           onPressed: () => Navigator.pop(context),
+  //           child: Text('OK'),
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
   void _showSuccessPopup(BuildContext context) {
     showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (context) => AlertDialog(
-        title: Text(
-          'Payment Successful',
-          style: TextStyle(fontWeight: FontWeight.bold),
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.check_circle, color: Colors.green, size: 60),
+            const SizedBox(height: 16),
+            Text(
+              'Payment Successful',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Colors.black,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Your order has been placed successfully.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 14, color: Colors.grey[600]),
+            ),
+            const SizedBox(height: 24),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                  // Get.offAllNamed(AppRoutes.introduction);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primaryColororange,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: Text(
+                  'Continue',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
-        content: Text('Your order has been placed successfully.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text('OK'),
-          ),
-        ],
       ),
     );
   }

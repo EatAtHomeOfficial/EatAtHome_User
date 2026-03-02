@@ -94,7 +94,6 @@ class CartScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const Gap(10),
                     GestureDetector(
                       onTap: () => controller.deliveryAddressId.value == null ||
                               controller.deliveryAddressId.value == 0
@@ -541,7 +540,42 @@ class CartScreen extends StatelessWidget {
                               ),
                             ),
                           ],
-                          const Gap(10),
+                          // const Gap(03),
+                          // coupon entry or removal control
+                          Obx(() {
+                            if (controller.couponAmount.value == 0) {
+                              return Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton(
+                                  onPressed: () =>
+                                      _showCouponDialog(context, controller),
+                                  child: Text(
+                                    'Apply Coupon'.tr,
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                                ),
+                              );
+                            } else {
+                              return Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton(
+                                  onPressed: () => controller.removeCoupon(),
+                                  child: Text(
+                                    'Remove Coupon'.tr,
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.red,
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }
+                          }),
                           // Delivery Instructions TextField
                           Container(
                             padding: const EdgeInsets.all(16.0),
@@ -651,8 +685,8 @@ class CartScreen extends StatelessWidget {
                                     //     .format(controller.subtotal.value)
                                     ),
                                 _buildOrderItem(
-                                    "${'Delivery Fees'.tr} | ${controller.deliveryDistance.value} ${' Km'.tr}",
-                                    controller.deliveryCharge.value
+                                    "${'Delivery Fees'.tr} | ${controller.deliveryDistance.value} ",
+                                    controller.porterDeliveryCharge.value
                                         .round()
                                         .toString()
                                     // NumberFormat.currency(
@@ -820,6 +854,58 @@ class CartScreen extends StatelessWidget {
       Get.find<CartController>(tag: 'cart').fetchCart();
     });
     //  Get.find<CartController>(tag: 'cart').fetchCart();
+  }
+
+  Future<void> _showCouponDialog(
+      BuildContext context, CartController controller) async {
+    final TextEditingController _codeController = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Apply Coupon'.tr),
+        content: TextField(
+          controller: _codeController,
+          decoration: InputDecoration(
+            hintText: 'Enter coupon code'.tr,
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text('Cancel'.tr, style: TextStyle(color: Colors.grey)),
+          ),
+          InkWell(
+            onTap: () {
+              Navigator.pop(context);
+              controller.applyCouponCode(_codeController.text.trim());
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(8.0),
+              ),
+              child: Text(
+                'Apply'.tr,
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          )
+          // ElevatedButton(
+
+          //   onPressed: () {
+          // Navigator.pop(context);
+          // controller.applyCouponCode(_codeController.text.trim());
+          //   },
+          //   child: Text('Apply'.tr),
+          // ),
+        ],
+      ),
+    );
   }
 
   Widget _buildOrderItem(String title, String price) {

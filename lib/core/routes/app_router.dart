@@ -1,5 +1,7 @@
 import 'package:get/get.dart';
 
+import '../controllers/auth_controller.dart';
+
 import '../../features/address/view/address_selection_screen.dart';
 import '../../features/auth/views/initial_profileUpdate_screen.dart';
 import '../../features/auth/views/login_screen.dart';
@@ -26,6 +28,7 @@ import '../../features/subscription/subscriptionMeal_screen.dart';
 import '../../features/subscription/subscriptionType_screen.dart';
 import '../../features/subscription/subscription_cart.dart';
 import '../../features/subscription/subscription_myorders.dart';
+import '../controllers/dashboard_controller.dart';
 import '../controllers/myorder_detail_controller.dart';
 import '../controllers/myorders_controller.dart';
 
@@ -62,7 +65,13 @@ class AppRoutes {
       name: splash,
       page: () => Splash(),
     ),
-    GetPage(name: dashboard, page: () => DashboardScreen()),
+    GetPage(
+      name: dashboard,
+      page: () => DashboardScreen(),
+      binding: BindingsBuilder(() {
+        Get.lazyPut<DashboardController>(() => DashboardController());
+      }),
+    ),
     GetPage(name: introduction, page: () => const IntroductionScreen()),
     GetPage(name: onboarding, page: () => const OnboardingScreen()),
     GetPage(name: kitchenList, page: () => KitchenListScreen()),
@@ -72,18 +81,38 @@ class AppRoutes {
     GetPage(
       name: login,
       page: () => LoginScreen(),
+      binding: BindingsBuilder(() {
+        if (!Get.isRegistered<AuthController>()) {
+          Get.put(AuthController());
+        }
+      }),
     ),
     GetPage(
       name: otp,
       page: () => OtpScreen(),
+      binding: BindingsBuilder(() {
+        if (!Get.isRegistered<AuthController>()) {
+          Get.put(AuthController());
+        }
+      }),
     ), //RegisterScreen
     GetPage(
       name: register,
       page: () => RegisterScreen(),
+      binding: BindingsBuilder(() {
+        if (!Get.isRegistered<AuthController>()) {
+          Get.put(AuthController());
+        }
+      }),
     ),
     GetPage(
       name: initialProfile,
       page: () => InitialProfileUpdate(),
+      binding: BindingsBuilder(() {
+        if (!Get.isRegistered<AuthController>()) {
+          Get.put(AuthController());
+        }
+      }),
     ),
     GetPage(name: privacyPolicy, page: () => PrivacyPolicy()),
     GetPage(name: refundPolicy, page: () => RefundPolicy()),

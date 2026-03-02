@@ -40,8 +40,6 @@ class HomeController extends GetxController
   final RxInt userId = 0.obs; // Replace with dynamic user ID
   RxString? userName = "".obs;
   Worker? _locationWorker;
-  bool _hasShownBannerInSession =
-      false; // Flag to track if banner shown in current session
 
   // Cache for distance calculations to avoid unnecessary recalculations
   final Map<String, String> _distanceCache = {};
@@ -210,6 +208,7 @@ class HomeController extends GetxController
       // Replace "Spots" with "Kitchens" in nearbyText
       final rawNearbyText = response.nearbyText ?? 'Nearby Snacks Spots';
       nearbyText.value = rawNearbyText.replaceAll('Spots', 'Kitchens');
+      bannerUrl.value = response.banner!;
       Logger().i('Nearby text: ${nearbyText.value}');
 
       // Store banner URL for popup
@@ -285,10 +284,9 @@ class HomeController extends GetxController
   void selectAddress(Map<String, dynamic> address) {
     selectedAddress.value = address;
     // FIXED: Safely handle null id
-    selectedAddressId.value =
-        address.containsKey('id') && address['id'] != null
-            ? address['id'] as int
-            : null;
+    selectedAddressId.value = address.containsKey('id') && address['id'] != null
+        ? address['id'] as int
+        : null;
     _updateLocalityFromAddress(address);
     logger.i(
         'Selected address: ${address['fullAddress']}, ID: ${selectedAddressId.value}, Lat: ${address['latitude']}, Lon: ${address['longitude']}');
@@ -694,22 +692,24 @@ class HomeController extends GetxController
     logger.i('Default location set: $address | $locality');
   }
 
-  // Check and show banner popup if not shown in this session
+  // Check and show banner popup if not shown before (storage-based)
   void checkAndShowBannerPopup() {
-    Future.delayed(const Duration(milliseconds: 500), () {
-      showBannerPopup();
-    });
-    // if (!_hasShownBannerInSession && bannerUrl.value.isNotEmpty) {
-    //   // Show popup after a short delay to ensure UI is ready
-    //   Future.delayed(const Duration(milliseconds: 500), () {
-    //     showBannerPopup();
-    //   });
-    // }
+    // Check if banner popup has been shown before using storage
+    if (!_apiService.storageService.getHasShownBannerPopup()) {
+      // Show popup after a short delay to ensure UI is ready
+      Future.delayed(const Duration(milliseconds: 500), () {
+        showBannerPopup();
+      });
+    }
   }
 
-  // Show banner popup dialog
+  // Show banner popup dialog only for the first time
   void showBannerPopup() {
-    // if (bannerUrl.value.isEmpty) return;
+    // Double check that banner hasn't been shown before
+    if (_apiService.storageService.getHasShownBannerPopup()) {
+      logger.i('Banner popup already shown, skipping');
+      return;
+    }
 
     Get.dialog(
       Dialog(
@@ -732,6 +732,7 @@ class HomeController extends GetxController
                   ClipRRect(
                     borderRadius: const BorderRadius.vertical(
                       top: Radius.circular(16),
+                      bottom: Radius.circular(16),
                     ),
                     child: CachedNetworkImage(
                       imageUrl: bannerUrl.value,
@@ -756,33 +757,6 @@ class HomeController extends GetxController
                       ),
                     ),
                   ),
-                  // Close button
-                  // Padding(
-                  //   padding: const EdgeInsets.all(16.0),
-                  //   child: ElevatedButton(
-                  //     onPressed: () {
-                  //       // Mark popup as shown
-                  //       _apiService.storageService
-                  //           .saveHasShownBannerPopup(true);
-                  //       Get.back();
-                  //     },
-                  //     style: ElevatedButton.styleFrom(
-                  //       backgroundColor: AppColors.primaryColororange,
-                  //       foregroundColor: Colors.white,
-                  //       minimumSize: const Size(double.infinity, 50),
-                  //       shape: RoundedRectangleBorder(
-                  //         borderRadius: BorderRadius.circular(8),
-                  //       ),
-                  //     ),
-                  //     child: Text(
-                  //       'Close',
-                  //       style: GoogleFonts.poppins(
-                  //         fontSize: 16,
-                  //         fontWeight: FontWeight.w600,
-                  //       ),
-                  //     ),
-                  //   ),
-                  // ),
                 ],
               ),
             ),
@@ -791,21 +765,37 @@ class HomeController extends GetxController
               top: -20,
               right: -20,
               child: IconButton(
-                icon: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.5),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.close,
-                    color: Colors.white,
-                    size: 20,
+                icon: InkWell(
+                  onTap: () {
+                    _apiService.storageService.saveHasShownBannerPopup(true);
+                    logger.i('Banner popup marked as shown in storage');
+                    Get.back();
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withOpacity(0.5),
+                      shape: BoxShape.circle,
+                    ),
+                    child: InkWell(
+                      onTap: () {
+                        _apiService.storageService
+                            .saveHasShownBannerPopup(true);
+                        logger.i('Banner popup marked as shown in storage');
+                        Get.back();
+                      },
+                      child: const Icon(
+                        Icons.close,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ),
                   ),
                 ),
                 onPressed: () {
-                  // Mark popup as shown for this session
-                  _hasShownBannerInSession = false;
+                  // Mark banner popup as shown in storage (only show once)
+                  _apiService.storageService.saveHasShownBannerPopup(true);
+                  logger.i('Banner popup marked as shown in storage');
                   Get.back();
                 },
               ),

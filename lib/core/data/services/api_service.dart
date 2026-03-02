@@ -649,6 +649,16 @@ class ApiService extends GetxService {
       );
       Logger().i(response.realUri);
       Logger().d('Get cart response: ${response.statusMessage}');
+
+      // Check if the response contains a success flag (regardless of status code)
+      if (response.data is Map<String, dynamic> &&
+          response.data['success'] == false) {
+        final message = response.data['message'] ?? 'An error occurred';
+        Logger().w('Cart fetch failed: $message');
+        Get.snackbar('Error', message);
+        return null;
+      }
+
       if (response.statusCode == 200) {
         return response.data;
       }
@@ -658,6 +668,21 @@ class ApiService extends GetxService {
     } catch (e) {
       Logger().e('Error fetching cart: $e');
       return null;
+    }
+  }
+
+  /// Remove any coupon applied to the current cart.
+  ///
+  /// The endpoint doesn't require a body; the authorization token
+  /// is handled by the Dio interceptor.
+  Future<bool> removeCartCoupon() async {
+    try {
+      final resp = await _dio.post('/remove-coupon');
+      return resp.statusCode == 200 && resp.data['success'] == true;
+    } catch (e) {
+      Logger().e('Error removing cart coupon: $e');
+      Get.snackbar('Error', 'Failed to remove coupon');
+      return false;
     }
   }
 

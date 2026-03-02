@@ -14,6 +14,7 @@ import '../data/services/api_service.dart';
 import '../data/services/location_service.dart';
 import '../data/services/storage_service.dart';
 import '../utils/constants/app_color_constants.dart';
+import 'dashboard_controller.dart';
 import 'home_controller.dart';
 
 class KitchenController extends GetxController
@@ -39,6 +40,8 @@ class KitchenController extends GetxController
   // CHANGE: Added isAddingToCart for loading state
   var isAddingToCart = false.obs;
 
+  RxInt order_preorder = 0.obs;
+
   final Map<String, Map<String, String>> categoryMap = {
     '8': {'name': 'Breakfast', 'timing': '07:15-11:00'},
     '9': {'name': 'Lunch', 'timing': '11:30-16:00'},
@@ -58,6 +61,8 @@ class KitchenController extends GetxController
   var isCurriesAndSidesSelected = false.obs; // Track if category 12 is selected
   final String curriesAndSidesCategoryId =
       '12'; // Category ID for Curries & Sides
+
+  final isfromlist = Get.arguments['isfromlist'] ?? false;
 
   // Get dynamic timing for Curries & Sides based on selected day
   String getCurriesAndSidesTiming() {
@@ -217,6 +222,7 @@ class KitchenController extends GetxController
         _homeController.selectedAddress.value?['longitude'] ?? myLon;
 
     final enjoy = _homeController.currentTabIndex.value == 0 ? 1 : 2;
+    order_preorder.value = enjoy;
     try {
       // CHANGE: Set isKitchenLoading to true before fetching
       isKitchenLoading.value = true;
@@ -723,10 +729,24 @@ class KitchenController extends GetxController
     );
   }
 
-  Future<void> addToCart() async {
+  Future<void> navigateToCart() async {
+    final dashboardController = Get.find<DashboardController>();
+    if (isfromlist) {
+      Get.back();
+    }
+    Get.back();
+
+    dashboardController.changeIndex(2);
+  }
+
+  /// Adds all selected items to the cart.
+  ///
+  /// Returns `true` if every item was successfully added. The caller can
+  /// react (e.g. navigate to cart) only on success.
+  Future<bool> addToCart() async {
     if (quantities.isEmpty) {
       Get.snackbar('Error', 'Cart is empty');
-      return;
+      return false;
     }
 
     isAddingToCart.value = true;
@@ -762,7 +782,7 @@ class KitchenController extends GetxController
         );
         isAddingToCart.value = false;
         Logger().e('Failed to clear cart for new kitchen $kitchenId');
-        return;
+        return false;
       }
       Logger().i('Cleared cart for new kitchen $kitchenId');
     }
@@ -834,6 +854,7 @@ class KitchenController extends GetxController
       if (success) {
         addedItems++;
         quantities.remove(foodId); // Remove only successful items
+        navigateToCart();
       } else {
         failedFoodIds.add(foodId);
       }
@@ -849,6 +870,7 @@ class KitchenController extends GetxController
       Get.snackbar('${"Success".tr}',
           '$addedItems ${"item".tr}${addedItems == 1 ? '' : 's'} ${"added to cart".tr}');
       showGoToCart.value = true;
+      return true;
     } else {
       Get.snackbar(
         'Error',
@@ -867,6 +889,7 @@ class KitchenController extends GetxController
         ),
       );
       Logger().e('Failed to add cart items: $failedFoodIds');
+      return false;
     }
   }
 

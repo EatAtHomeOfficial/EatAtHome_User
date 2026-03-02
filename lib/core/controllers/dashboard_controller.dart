@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'package:logger/logger.dart';
 
 import 'cart_controller.dart';
+import 'home_controller.dart';
 import 'subscription_controller.dart';
 import '../routes/app_router.dart';
 
@@ -40,7 +41,19 @@ class DashboardController extends GetxController {
   }
 
   void changeIndex(int index) {
-    if (currentIndex.value == index) return; // avoid duplicate push
+    if (currentIndex.value == index) {
+      // When already on home tab, still refresh home data
+      if (index == 1) {
+        try {
+          final homeController = Get.find<HomeController>();
+          homeController.fetchKitchens();
+          homeController.fetchBanners();
+        } catch (e) {
+          Logger().e('HomeController not found: $e');
+        }
+      }
+      return; // avoid duplicate push
+    }
     currentIndex.value = index;
     if (index == 0 || index == 2) {
       isBottomBarVisible.value = true;
@@ -68,6 +81,17 @@ class DashboardController extends GetxController {
             tag: 'subscription');
         Get.find<SubscriptionController>(tag: 'subscription')
             .fetchSubscriptionPlans();
+      }
+    }
+
+    if (index == 1) {
+      // Reload home data every time user opens the home tab
+      try {
+        final homeController = Get.find<HomeController>();
+        homeController.fetchKitchens();
+        homeController.fetchBanners();
+      } catch (e) {
+        Logger().e('HomeController not found when switching to home: $e');
       }
     }
 

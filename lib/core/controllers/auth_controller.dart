@@ -128,6 +128,8 @@ class AuthController extends GetxController {
 
       if (response != null) {
         final otpResponse = OtpResponse.fromJson(response);
+        Logger().i(
+            "OTP Response success: ${otpResponse.success}, type: $type, apiToken: ${otpResponse.data?.apiToken}");
         if (otpResponse.success == true && otpResponse.data?.apiToken != null) {
           // await storageService.setUserToken(otpResponse.data!.apiToken!);
           storageService.saveUserToken(otpResponse.data!.apiToken!);
@@ -148,11 +150,15 @@ class AuthController extends GetxController {
           // Get.offAllNamed(AppRoutes.addAddress)!.then((value){
           //   Logger().d("Returned from address screen");
           // });
-          if (type == "Registration") {
+          Logger().i(
+              "type===>$type, Comparing with 'Registration': ${type == "Registration"}");
+          if (type.trim() == "Registration") {
+            Logger().i("Navigating to initial profile");
             Get.offAllNamed(AppRoutes.initialProfile, arguments: {
               "mobile_number": phone,
             });
           } else {
+            Logger().i("Navigating to introduction");
             Get.offAllNamed(AppRoutes.introduction);
             // Get.offAllNamed(AppRoutes.dashboard,arguments: {
             //   "initialTabIndex" : 1
@@ -160,6 +166,8 @@ class AuthController extends GetxController {
           }
         } else {
           Get.snackbar('Error', otpResponse.message ?? 'Failed to verify OTP');
+          Logger().e(
+              "OTP verification failed: success=${otpResponse.success}, apiToken=${otpResponse.data?.apiToken}");
         }
       }
     } catch (e) {
@@ -215,10 +223,12 @@ class AuthController extends GetxController {
 
       if (response != null) {
         Logger().d(response);
-        Get.toNamed(AppRoutes.otp, arguments: {
+        final args = {
           "mobile_number": registerPhoneController.text,
           "type": "Registration",
-        });
+        };
+        Logger().i("Register successful, navigating to OTP with args: $args");
+        Get.toNamed(AppRoutes.otp, arguments: args);
       }
     } catch (e) {
       Logger().e('Register error: ${e.toString()}');

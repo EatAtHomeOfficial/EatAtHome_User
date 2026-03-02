@@ -533,8 +533,15 @@ class _MyOrderScreenState extends State<MyOrderScreen> {
                               const Gap(20),
                               GestureDetector(
                                 onTap: () {
-                                  Get.snackbar('Info',
-                                      'Track order #${order.id} clicked');
+                                  // Navigate to order details screen and open
+                                  // the "Track Order" tab by default.
+                                  Get.toNamed(
+                                    AppRoutes.orderDetail,
+                                    parameters: {
+                                      'orderId': order.id.toString(),
+                                      'initialTab': '1',
+                                    },
+                                  );
                                 },
                                 child: Text(
                                   'Track Order',

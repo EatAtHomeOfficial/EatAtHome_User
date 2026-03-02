@@ -11,7 +11,7 @@ class GetHome {
   final Popular? popular;
 
   final String? nearbyText;
-  final Banner? banner;
+  final String? banner;
 
   factory GetHome.fromJson(Map<String, dynamic> json) {
     return GetHome(
@@ -20,7 +20,9 @@ class GetHome {
       popular:
           json["popular"] == null ? null : Popular.fromJson(json["popular"]),
       nearbyText: json["nearby_text"],
-      banner: json["banner"] == null ? null : Banner.fromJson(json["banner"]),
+      banner: json["banner_image_url"] == null
+          ? null
+          : json["banner_image_url"] as String,
     );
   }
 
@@ -28,7 +30,7 @@ class GetHome {
         "trending": trending?.toJson(),
         "popular": popular?.toJson(),
         "nearby_text": nearbyText,
-        "banner": banner?.toJson(),
+        "banner": banner,
       };
 }
 

@@ -91,7 +91,7 @@ class KitchenDetailScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     // final KitchenController controller = Get.find<KitchenController>();
     final int kitchenId = Get.arguments['kitchen_id'] ?? 293;
-    final isfromlist = Get.arguments['isfromlist'] ?? false;
+
     final controller = Get.put(
       KitchenController(),
       tag: 'kitchen_$kitchenId',
@@ -161,44 +161,12 @@ class KitchenDetailScreen extends StatelessWidget {
                   ),
                 ),
                 ElevatedButton(
-                  onPressed:
-
-                      // controller.isAddingToCart.value
-                      //     ? null
-                      //     :
-                      () async {
-                    await controller.addToCart().then((value) {
-                      var dashboardController = Get.find<DashboardController>();
-                      if (isfromlist) {
-                        Get.back();
-                      }
-                      Get.back();
-                      dashboardController.changeIndex(2);
-                      // if (isItemsAdded) {
-                      //   // Navigate to cart
-                      //   var dashboardController =
-                      //       Get.find<DashboardController>();
-                      //   if (isfromlist) {
-                      //     Get.back();
-                      //   }
-                      //   Get.back();
-                      //   dashboardController.changeIndex(2);
-                      // }
-                    });
-
-                    // if (isItemsAdded) {
-                    //   // Navigate to cart
-                    //   var dashboardController =
-                    //       Get.find<DashboardController>();
-                    //   if (isfromlist) {
-                    //     Get.back();
-                    //   }
-                    //   Get.back();
-                    //   dashboardController.changeIndex(2);
-                    // }
-                    // else {
-                    //   // Add items to cart
-                    //   controller.addToCart();
+                  onPressed: () async {
+                    // attempt to add items and navigate immediately on success
+                    // final success =
+                    await controller.addToCart();
+                    // if (success) {
+                    //   await navigateToCart();
                     // }
                   },
                   style: ElevatedButton.styleFrom(
@@ -479,43 +447,43 @@ class KitchenDetailScreen extends StatelessWidget {
                                           ),
                                         ),
 
-                                        InkWell(
-                                          onTap: controller
-                                                      .isApplyingCoupon.value ||
-                                                  isApplied
-                                              ? null
-                                              : () => controller
-                                                  .applyCouponCode(coupon),
-                                          child: Card(
-                                            elevation: 10,
-                                            child: Container(
-                                              padding: EdgeInsets.symmetric(
-                                                  horizontal: 12, vertical: 6),
-                                              decoration: BoxDecoration(
-                                                color: isApplied
-                                                    ? AppColors.green1
-                                                    : AppColors
-                                                        .splashBackground,
-                                                borderRadius:
-                                                    BorderRadius.circular(6),
-                                              ),
-                                              child: Text(
-                                                isApplied
-                                                    ? 'Applied'.tr
-                                                    : 'Apply'.tr,
-                                                style: GoogleFonts.poppins(
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w600,
-                                                  color: isApplied
-                                                      ? AppColors
-                                                          .splashBackground
-                                                      : AppColors
-                                                          .primaryColororange,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
+                                        // InkWell(
+                                        //   onTap: controller
+                                        //               .isApplyingCoupon.value ||
+                                        //           isApplied
+                                        //       ? null
+                                        //       : () => controller
+                                        //           .applyCouponCode(coupon),
+                                        //   child: Card(
+                                        //     elevation: 10,
+                                        //     child: Container(
+                                        //       padding: EdgeInsets.symmetric(
+                                        //           horizontal: 12, vertical: 6),
+                                        //       decoration: BoxDecoration(
+                                        //         color: isApplied
+                                        //             ? AppColors.green1
+                                        //             : AppColors
+                                        //                 .splashBackground,
+                                        //         borderRadius:
+                                        //             BorderRadius.circular(6),
+                                        //       ),
+                                        //       child: Text(
+                                        //         isApplied
+                                        //             ? 'Applied'.tr
+                                        //             : 'Apply'.tr,
+                                        //         style: GoogleFonts.poppins(
+                                        //           fontSize: 12,
+                                        //           fontWeight: FontWeight.w600,
+                                        //           color: isApplied
+                                        //               ? AppColors
+                                        //                   .splashBackground
+                                        //               : AppColors
+                                        //                   .primaryColororange,
+                                        //         ),
+                                        //       ),
+                                        //     ),
+                                        //   ),
+                                        // ),
                                       ],
                                     ),
                                   );
@@ -546,18 +514,26 @@ class KitchenDetailScreen extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            HalfColoredIcon(
-                              icon: Icons.timer,
-                              size: 20,
-                              color: AppColors.primary,
+                            Visibility(
+                              visible: controller.order_preorder.value == 1,
+                              child: HalfColoredIcon(
+                                icon: Icons.timer,
+                                size: 20,
+                                color: AppColors.primary,
+                              ),
                             ),
-                            const Gap(5),
-                            Text(
-                              kitchenData.preprationTime ?? '',
-                              style: GoogleFonts.poppins(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.blackColor,
+                            Visibility(
+                                visible: controller.order_preorder.value == 1,
+                                child: const Gap(5)),
+                            Visibility(
+                              visible: controller.order_preorder.value == 1,
+                              child: Text(
+                                kitchenData.preprationTime ?? '',
+                                style: GoogleFonts.poppins(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.blackColor,
+                                ),
                               ),
                             ),
                             Gap(5),
@@ -891,7 +867,8 @@ class KitchenDetailScreen extends StatelessWidget {
                       maxCrossAxisExtent: 200,
                       crossAxisSpacing: 10,
                       mainAxisSpacing: 10,
-                      childAspectRatio: 0.7,
+                      mainAxisExtent: 240,
+                      // childAspectRatio: 0.7,
                     ),
                     delegate: SliverChildBuilderDelegate(
                       (context, index) {
@@ -1005,7 +982,7 @@ class KitchenDetailScreen extends StatelessWidget {
                                               fontSize: 12,
                                               color: AppColors.greyColor,
                                             ),
-                                            maxLines: 2,
+                                            maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                         ),
@@ -1024,7 +1001,7 @@ class KitchenDetailScreen extends StatelessWidget {
                                                   color: AppColors.blackColor,
                                                 ),
                                                 Text(
-                                                  '${item.price ?? 0}',
+                                                  '${double.parse(item.price!).round()}',
                                                   style: GoogleFonts.poppins(
                                                     fontSize: 14,
                                                     fontWeight: FontWeight.w600,

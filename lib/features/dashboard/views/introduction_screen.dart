@@ -114,6 +114,7 @@ class IntroductionScreen extends StatelessWidget {
                             child: InkWell(
                                 onTap: () {
                                   // controller.changeTab(0);
+                                  storageService.saveHasShownBannerPopup(false);
                                   Get.toNamed(AppRoutes.dashboard,
                                       arguments: {'initialIndex': 0});
                                 },
@@ -124,6 +125,7 @@ class IntroductionScreen extends StatelessWidget {
                             mainAxisCellCount: 3,
                             child: InkWell(
                                 onTap: () {
+                                  storageService.saveHasShownBannerPopup(false);
                                   // controller.changeTab(1);
                                   Get.toNamed(AppRoutes.dashboard,
                                       arguments: {'initialIndex': 1});

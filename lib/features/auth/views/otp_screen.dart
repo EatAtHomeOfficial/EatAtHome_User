@@ -15,6 +15,8 @@ class OtpScreen extends StatelessWidget {
     final AuthController authController = Get.find<AuthController>();
     final String mobileNumber = Get.arguments?['mobile_number'] ?? '';
     final String type = Get.arguments?['type'] ?? 'Login';
+    debugPrint(
+        'OTP Screen - Arguments: mobile_number=$mobileNumber, type=$type');
     final focusedBorderColor = AppColors.primaryColororange;
     const fillColor = Color.fromRGBO(243, 246, 249, 0);
     final borderColor = AppColors.text_color1;

@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:timelines_plus/timelines_plus.dart';
@@ -10,6 +11,7 @@ import '../../../core/controllers/myorder_detail_controller.dart';
 import '../../../core/data/models/order_detail_model.dart';
 import '../../../core/utils/constants/app_color_constants.dart';
 import '../../../core/utils/currency_helper.dart';
+import '../../common/views/webview_screen.dart';
 
 class OrderDetailsScreen extends GetView<OrderDetailsController> {
   const OrderDetailsScreen({Key? key}) : super(key: key);
@@ -17,6 +19,10 @@ class OrderDetailsScreen extends GetView<OrderDetailsController> {
   @override
   Widget build(BuildContext context) {
     final orderId = int.parse(Get.parameters['orderId'] ?? '0');
+    // Set initial tab index if provided via parameters (e.g. from
+    // MyOrders screen when Track Order is tapped).
+    final initialTab = int.tryParse(Get.parameters['initialTab'] ?? '0') ?? 0;
+    controller.selectedTabIndex.value = initialTab;
     controller.fetchOrderDetails(orderId);
 
     return Scaffold(
@@ -37,6 +43,27 @@ class OrderDetailsScreen extends GetView<OrderDetailsController> {
           icon: Icon(Icons.arrow_back, color: AppColors.primary),
           onPressed: () => Get.back(),
         ),
+        actions: [
+          GestureDetector(
+            onTap: () {
+              final orderId = int.parse(Get.parameters['orderId'] ?? '0');
+              final url =
+                  'https://eatathome.in/app/order/tracking-webview/$orderId';
+              Get.to(() => WebviewScreen(url: url));
+            },
+            child: Container(
+                decoration: BoxDecoration(
+                  color: AppColors.splashBackground,
+                  borderRadius: BorderRadius.circular(8),
+                  border:
+                      Border.all(color: AppColors.primaryColororange, width: 1),
+                ),
+                height: 40,
+                width: 60,
+                child: SvgPicture.asset('assets/img/order_detail_map.svg')),
+          ),
+          Gap(10)
+        ],
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
@@ -522,21 +549,88 @@ class OrderDetailsScreen extends GetView<OrderDetailsController> {
 
   Widget _buildTrackOrderTab(OrderDetail order) {
     final statusList = [
-      'Received',
-      'Accepted',
-      'Preparing',
-      'Ready for Pickup',
-      'Delivery Partner Assigned',
-      'On the Way',
-      'Delivered',
-      'Declined',
-      'Cancelled',
+      {
+        "id": 1,
+        "status": "Received",
+        "priority": "1",
+        "created_at": "2019-08-30 11:09:28",
+        "updated_at": "2019-10-15 12:33:14",
+        "custom_fields": []
+      },
+      {
+        "id": 7,
+        "status": "Accepted",
+        "priority": "2",
+        "created_at": "2023-12-29 10:57:01",
+        "updated_at": "2023-12-29 10:57:04",
+        "custom_fields": []
+      },
+      {
+        "id": 2,
+        "status": "Preparing",
+        "priority": "3",
+        "created_at": "2019-10-15 12:33:50",
+        "updated_at": "2019-10-15 12:33:50",
+        "custom_fields": []
+      },
+      {
+        "id": 3,
+        "status": "Ready for Pickup",
+        "priority": "4",
+        "created_at": "2019-10-15 12:34:30",
+        "updated_at": "2019-10-15 12:34:30",
+        "custom_fields": []
+      },
+      {
+        "id": 8,
+        "status": "Delivery partner Assigned",
+        "priority": "5",
+        "created_at": "2024-03-20 10:26:45",
+        "updated_at": "2024-03-20 10:26:45",
+        "custom_fields": []
+      },
+      {
+        "id": 4,
+        "status": "On the Way",
+        "priority": "6",
+        "created_at": "2019-10-15 12:34:13",
+        "updated_at": "2019-10-15 12:34:13",
+        "custom_fields": []
+      },
+      {
+        "id": 5,
+        "status": "Delivered",
+        "priority": "7",
+        "created_at": "2019-10-15 12:34:30",
+        "updated_at": "2019-10-15 12:34:30",
+        "custom_fields": []
+      },
+      {
+        "id": 6,
+        "status": "Declined",
+        "priority": "8",
+        "created_at": "2023-12-29 10:52:08",
+        "updated_at": "2023-12-29 10:52:13",
+        "custom_fields": []
+      },
+      {
+        "id": 10,
+        "status": "Cancel",
+        "priority": "9",
+        "created_at": "2024-07-22 07:54:15",
+        "updated_at": "2024-07-22 07:54:15",
+        "custom_fields": []
+      }
     ];
+
     final currentStatus = order.data!.orderStatus?.status ?? 'Received';
     final orderStatusTrack = order.data!.orderStatusTrack;
-    final completedStatuses =
-        orderStatusTrack!.map((e) => e['status'].toString()).toList();
-    final currentStatusIndex = statusList.indexOf(currentStatus);
+    // Extract completed status IDs from orderStatusTrack
+    final completedStatusIds = orderStatusTrack!
+        .map((e) => int.tryParse(e['status'].toString()) ?? 0)
+        .toList();
+    final currentStatusIndex =
+        statusList.indexWhere((status) => status['status'] == currentStatus);
     return LayoutBuilder(
       builder: (context, constraints) {
         final itemHeight = constraints.maxHeight / statusList.length;
@@ -561,10 +655,10 @@ class OrderDetailsScreen extends GetView<OrderDetailsController> {
                 itemCount: statusList.length,
                 itemExtent: itemHeight, // Fixed height for each item
                 contentsBuilder: (context, index) {
-                  final isCompleted = index <= currentStatusIndex ||
-                      completedStatuses.contains((index + 1).toString());
+                  final statusId = statusList[index]['id'] as int;
+                  final isCompleted = completedStatusIds.contains(statusId);
                   final statusTime = orderStatusTrack.firstWhereOrNull(
-                    (e) => e['status'] == (index + 1).toString(),
+                    (e) => int.tryParse(e['status'].toString()) == statusId,
                   )?['status_time'] as String?;
                   return Padding(
                     padding: const EdgeInsets.symmetric(
@@ -574,7 +668,7 @@ class OrderDetailsScreen extends GetView<OrderDetailsController> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          statusList[index],
+                          statusList[index]['status'] as String,
                           style: GoogleFonts.poppins(
                             fontSize: 18, // Larger text
                             fontWeight:
@@ -597,8 +691,8 @@ class OrderDetailsScreen extends GetView<OrderDetailsController> {
                   );
                 },
                 indicatorBuilder: (context, index) {
-                  final isCompleted = index <= currentStatusIndex ||
-                      completedStatuses.contains((index + 1).toString());
+                  final statusId = statusList[index]['id'] as int;
+                  final isCompleted = completedStatusIds.contains(statusId);
                   return DotIndicator(
                     color: isCompleted
                         ? AppColors.primaryColororange
@@ -613,8 +707,8 @@ class OrderDetailsScreen extends GetView<OrderDetailsController> {
                   );
                 },
                 connectorBuilder: (context, index, type) {
-                  final isCompleted = index < currentStatusIndex ||
-                      completedStatuses.contains((index + 1).toString());
+                  final statusId = statusList[index]['id'] as int;
+                  final isCompleted = completedStatusIds.contains(statusId);
                   return SolidLineConnector(
                     color: isCompleted
                         ? AppColors.primaryColororange
@@ -696,20 +790,5 @@ class OrderDetailsScreen extends GetView<OrderDetailsController> {
     //     ),
     //   ),
     // );
-  }
-
-  IconData _getStatusIcon(int index) {
-    const icons = [
-      Icons.receipt, // Received
-      Icons.check_circle, // Accepted
-      Icons.kitchen, // Preparing
-      Icons.backpack, // Ready for Pickup
-      Icons.delivery_dining, // Delivery Partner Assigned
-      Icons.local_shipping, // On the Way
-      Icons.done_all, // Delivered
-      Icons.cancel, // Declined
-      Icons.close, // Cancelled
-    ];
-    return icons[index];
   }
 }
