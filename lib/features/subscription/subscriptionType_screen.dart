@@ -19,7 +19,7 @@ class SubscriptionTypeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     controller.fetchSubscriptionPlans();
-    controller.fetchBanners();
+    // controller.fetchBanners();
     final width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -145,7 +145,7 @@ class SubscriptionTypeScreen extends StatelessWidget {
                   },
                   scaleAmount: 0.98,
                   child: Obx(
-                    () => controller.isLoadingBanner.value
+                    () => controller.isLoadingPlans.value
                         ? Shimmer.fromColors(
                             child: Container(
                               width: width,
@@ -157,47 +157,18 @@ class SubscriptionTypeScreen extends StatelessWidget {
                         : ScaleInAnimation(
                             delay: const Duration(milliseconds: 500),
                             beginScale: 0.95,
-                            child: CarouselSlider(
-                              options: CarouselOptions(
-                                height: 100,
-                                viewportFraction: 1.0,
-                                autoPlay: true,
-                                enlargeCenterPage: true,
-                                onPageChanged: (index, reason) {
-                                  controller.changeCarouselIndex(index);
-                                },
+                            child: Container(
+                              margin:
+                                  const EdgeInsets.symmetric(horizontal: 0.0),
+                              height: 120,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                image: DecorationImage(
+                                  image: CachedNetworkImageProvider(
+                                      controller.banner.value),
+                                  fit: BoxFit.fill,
+                                ),
                               ),
-                              items: controller.banners.map((image) {
-                                return Builder(
-                                  builder: (BuildContext context) {
-                                    return InkWell(
-                                      onTap: () {
-                                        // PayTabsUtils.initiatePayTabsPayment(
-                                        //   amount: 100.0,
-                                        //   orderId:
-                                        //       'ORDER_${DateTime.now().millisecondsSinceEpoch}',
-                                        //   description:
-                                        //       'Food order from Eat At Home',
-                                        //   context: context,
-                                        // );
-                                      },
-                                      child: Container(
-                                        margin: const EdgeInsets.symmetric(
-                                            horizontal: 0.0),
-                                        decoration: BoxDecoration(
-                                          borderRadius:
-                                              BorderRadius.circular(12),
-                                          image: DecorationImage(
-                                            image: CachedNetworkImageProvider(
-                                                image),
-                                            fit: BoxFit.fill,
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                );
-                              }).toList(),
                             ),
                           ),
                   ),
@@ -232,63 +203,6 @@ class SubscriptionTypeScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  // child: Obx(
-                  //   () => controller.isLoadingBanner.value
-                  //       ? Shimmer.fromColors(
-                  //           child: Container(
-                  //             width: width,
-                  //             height: 200,
-                  //           ),
-                  //           baseColor: Colors.grey[300]!,
-                  //           highlightColor: Colors.grey[100]!,
-                  //         )
-                  //       : ScaleInAnimation(
-                  //           delay: const Duration(milliseconds: 500),
-                  //           beginScale: 0.95,
-                  //           child: CarouselSlider(
-                  //             options: CarouselOptions(
-                  //               height: 100,
-                  //               viewportFraction: 1.0,
-                  //               autoPlay: true,
-                  //               enlargeCenterPage: true,
-                  //               onPageChanged: (index, reason) {
-                  //                 controller.changeCarouselIndex(index);
-                  //               },
-                  //             ),
-                  //             items: controller.banners.map((image) {
-                  //               return Builder(
-                  //                 builder: (BuildContext context) {
-                  //                   return InkWell(
-                  //                     onTap: () {
-                  //                       // PayTabsUtils.initiatePayTabsPayment(
-                  //                       //   amount: 100.0,
-                  //                       //   orderId:
-                  //                       //       'ORDER_${DateTime.now().millisecondsSinceEpoch}',
-                  //                       //   description:
-                  //                       //       'Food order from Eat At Home',
-                  //                       //   context: context,
-                  //                       // );
-                  //                     },
-                  //                     child: Container(
-                  //                       margin: const EdgeInsets.symmetric(
-                  //                           horizontal: 0.0),
-                  //                       decoration: BoxDecoration(
-                  //                         borderRadius:
-                  //                             BorderRadius.circular(12),
-                  //                         image: DecorationImage(
-                  //                           image: CachedNetworkImageProvider(
-                  //                               image),
-                  //                           fit: BoxFit.fill,
-                  //                         ),
-                  //                       ),
-                  //                     ),
-                  //                   );
-                  //                 },
-                  //               );
-                  //             }).toList(),
-                  //           ),
-                  //         ),
-                  // ),
                 ),
               ),
             ),

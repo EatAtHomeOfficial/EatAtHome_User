@@ -364,7 +364,7 @@ class KitchenDetailScreen extends StatelessWidget {
                           //   ),
                           // ),
                           SizedBox(
-                            height: 70,
+                            height: 50,
                             child: ListView.separated(
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 20),
@@ -382,7 +382,7 @@ class KitchenDetailScreen extends StatelessWidget {
                                       'Coupon ${coupon.code} isApplied: $isApplied');
 
                                   return Container(
-                                    width: 260,
+                                    width: 160,
                                     padding: const EdgeInsets.all(08),
                                     decoration: BoxDecoration(
                                       color: AppColors.splashBackground,
@@ -412,7 +412,7 @@ class KitchenDetailScreen extends StatelessWidget {
                                           child: Icon(
                                             Icons.local_offer,
                                             color: AppColors.primaryColororange,
-                                            size: 20,
+                                            size: 10,
                                           ),
                                         ),
                                         const Gap(10),
@@ -429,7 +429,7 @@ class KitchenDetailScreen extends StatelessWidget {
                                                 coupon.code ?? '',
                                                 style: GoogleFonts.poppins(
                                                   fontWeight: FontWeight.bold,
-                                                  fontSize: 16,
+                                                  fontSize: 12,
                                                   color: AppColors
                                                       .splashBackground,
                                                 ),
@@ -437,7 +437,7 @@ class KitchenDetailScreen extends StatelessWidget {
                                               Text(
                                                 '${coupon.discount}% off • Min ₹${coupon.minOrder}',
                                                 style: GoogleFonts.poppins(
-                                                    fontSize: 12,
+                                                    fontSize: 10,
                                                     color: AppColors
                                                         .splashBackground,
                                                     fontWeight:

@@ -130,7 +130,8 @@ class KitchenListScreen extends StatelessWidget {
                                     : '',
                                 kitchenName: kitchen.name ?? '',
                                 kitchenRatings: kitchen.rate ?? '',
-                                kitchenDistance:
+                                kitchenDistance: '',
+                                kitchenDistanceFuture:
                                     homeController.calculateDisplayDistance(
                                         kitchen.latitude!, kitchen.longitude!),
                                 isClosed:

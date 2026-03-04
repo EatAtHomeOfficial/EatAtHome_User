@@ -35,6 +35,11 @@ class KitchenController extends GetxController
   final ApiService apiService = Get.find<ApiService>();
   final HomeController _homeController = Get.find<HomeController>();
   final LocationService _locationService = Get.find<LocationService>();
+  // caches for distance computations similar to HomeController
+  final Map<String, double> _distanceValueCache = {};
+  // track in-flight requests to avoid duplicates
+  final Map<String, Future<double>> _inFlightRequests = {};
+  String? _lastUserLocationKey; // used to invalidate cache when origin moves
   final StorageService storageService = Get.find<StorageService>();
   var totalItems = 0.obs;
   // CHANGE: Added isAddingToCart for loading state
@@ -236,7 +241,7 @@ class KitchenController extends GetxController
       if (kitchen.value != null) {
         await processCategories();
         // Check if kitchen is within delivery range
-        checkDeliveryRange();
+        await checkDeliveryRange();
       }
     } catch (e) {
       Get.snackbar('Error', 'Failed to load kitchen details');
@@ -247,7 +252,10 @@ class KitchenController extends GetxController
     }
   }
 
-  void checkDeliveryRange() {
+  /// Determine whether the kitchen is outside delivery range by
+  /// computing the current distance.  This method now uses the same
+  /// matrix/caching logic as the home controller and is asynchronous.
+  Future<void> checkDeliveryRange() async {
     if (kitchen.value?.data == null) return;
 
     final kitchenLat = kitchen.value!.data!.latitude;
@@ -262,13 +270,11 @@ class KitchenController extends GetxController
       double restaurantLat = double.parse(kitchenLat);
       double restaurantLng = double.parse(kitchenLon);
 
-      // Use selected address coordinates if available, otherwise use current location
       double userLat;
       double userLng;
       if (_homeController.selectedAddress.value != null &&
           _homeController.selectedAddress.value!['latitude'] != null &&
           _homeController.selectedAddress.value!['longitude'] != null) {
-        // Use selected address coordinates
         userLat = _homeController.selectedAddress.value!['latitude'] is double
             ? _homeController.selectedAddress.value!['latitude'] as double
             : double.parse(
@@ -278,34 +284,29 @@ class KitchenController extends GetxController
             : double.parse(
                 _homeController.selectedAddress.value!['longitude'].toString());
       } else {
-        // Fall back to current location
         userLat = _locationService.currentPosition.value?.latitude ?? 13.084955;
         userLng =
             _locationService.currentPosition.value?.longitude ?? 80.2101333;
       }
-      // final areaLat = _homeController.selectedAddress.value?['latitude'] ??
-      //     _locationService.currentPosition.value?.latitude ??
-      //     13.084955;
-      // final areaLon = _homeController.selectedAddress.value?['longitude'] ??
-      //     _locationService.currentPosition.value?.longitude ??
-      //     80.2101333;
 
-      final distance = calculateDistance(
-        userLat,
-        userLng,
-        restaurantLat,
-        restaurantLng,
-      );
+      // Clear caches if user location changed
+      final userLocationKey =
+          '${userLat.toStringAsFixed(4)},${userLng.toStringAsFixed(4)}';
+      if (_lastUserLocationKey != null &&
+          _lastUserLocationKey != userLocationKey) {
+        _distanceValueCache.clear();
+        _inFlightRequests.clear();
+        Logger().i(
+            'User location changed in kitchen detail, cleared all distance caches');
+      }
+      _lastUserLocationKey = userLocationKey;
 
-      // _calculateDistance(
-      //   areaLat,
-      //   areaLon,
-      //   double.parse(kitchenLat),
-      //   double.parse(kitchenLon),
-      // );
+      // try to get numeric distance from cache/matrix
+      double distance =
+          await _getDistance(userLat, userLng, restaurantLat, restaurantLng);
 
-      isOutsideDeliveryRange.value = distance * 1.4 > 8.0;
-      _hasShownDeliveryRangePopup = false; // Reset flag when checking range
+      isOutsideDeliveryRange.value = distance > 8.0;
+      _hasShownDeliveryRangePopup = false;
       Logger().i(
           'Kitchen distance: ${distance.toStringAsFixed(2)} km, Outside range: ${isOutsideDeliveryRange.value}');
     } catch (e) {
@@ -314,10 +315,69 @@ class KitchenController extends GetxController
     }
   }
 
-  // Use geolocator's distanceBetween which uses more accurate calculations
+  // synchronous fallback using geolocator
   double calculateDistance(double lat1, double lon1, double lat2, double lon2) {
-    return Geolocator.distanceBetween(lat1, lon1, lat2, lon2) /
-        1000; // Convert meters to kilometers
+    return Geolocator.distanceBetween(lat1, lon1, lat2, lon2) / 1000; // km
+  }
+
+  /// Shared helper for matrix/cached distance with deduplication.
+  /// If multiple callers request the same origin/destination pair before the first
+  /// completes, they share the same Future to avoid duplicate API calls.
+  Future<double> _getDistance(double userLat, double userLng,
+      double restaurantLat, double restaurantLng) async {
+    // Normalize cache key with consistent precision
+    final cacheKey =
+        '${userLat.toStringAsFixed(4)},${userLng.toStringAsFixed(4)}:${restaurantLat.toStringAsFixed(4)},${restaurantLng.toStringAsFixed(4)}';
+
+    // Check numeric cache first
+    if (_distanceValueCache.containsKey(cacheKey)) {
+      return _distanceValueCache[cacheKey]!;
+    }
+
+    // Check if request is already in flight
+    if (_inFlightRequests.containsKey(cacheKey)) {
+      Logger().i('Reusing in-flight request for kitchen detail distance');
+      return _inFlightRequests[cacheKey]!;
+    }
+
+    // Create and track future
+    final future = () async {
+      double dist = -1;
+      try {
+        dist = await apiService.getDistanceFromMatrix(
+            userLat, userLng, restaurantLat, restaurantLng);
+        Logger().i('Distance Matrix returned: ${dist} km');
+      } catch (e) {
+        Logger().e('Matrix call failed: $e');
+      }
+      if (dist < 0) {
+        dist =
+            calculateDistance(userLat, userLng, restaurantLat, restaurantLng);
+        Logger().i('Using geolocator fallback: ${dist.toStringAsFixed(2)} km');
+      }
+      return dist;
+    }();
+
+    _inFlightRequests[cacheKey] = future;
+
+    try {
+      final dist = await future;
+      _distanceValueCache[cacheKey] = dist;
+
+      // Limit cache size
+      if (_distanceValueCache.length > 100) {
+        final keysToRemove = _distanceValueCache.keys
+            .take(_distanceValueCache.length - 100)
+            .toList();
+        for (var key in keysToRemove) {
+          _distanceValueCache.remove(key);
+        }
+      }
+
+      return dist;
+    } finally {
+      _inFlightRequests.remove(cacheKey);
+    }
   }
 
   Future<void> processCategories() async {

@@ -565,14 +565,14 @@ class OrderDetailsScreen extends GetView<OrderDetailsController> {
         "updated_at": "2023-12-29 10:57:04",
         "custom_fields": []
       },
-      {
-        "id": 2,
-        "status": "Preparing",
-        "priority": "3",
-        "created_at": "2019-10-15 12:33:50",
-        "updated_at": "2019-10-15 12:33:50",
-        "custom_fields": []
-      },
+      // {
+      //   "id": 2,
+      //   "status": "Preparing",
+      //   "priority": "3",
+      //   "created_at": "2019-10-15 12:33:50",
+      //   "updated_at": "2019-10-15 12:33:50",
+      //   "custom_fields": []
+      // },
       {
         "id": 3,
         "status": "Ready for Pickup",

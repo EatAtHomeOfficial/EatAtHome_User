@@ -10,6 +10,11 @@ class CustomGridContainer extends StatelessWidget {
   final String kitchenName;
   final String kitchenRatings;
   final String kitchenDistance;
+
+  /// if provided, [kitchenDistanceFuture] will be used instead of
+  /// [kitchenDistance] in the UI. This helps when distance calculation
+  /// is asynchronous (Distance Matrix API).
+  final Future<String>? kitchenDistanceFuture;
   final bool? isClosed;
   final String? heroTag;
 
@@ -19,6 +24,7 @@ class CustomGridContainer extends StatelessWidget {
       required this.kitchenName,
       required this.kitchenRatings,
       required this.kitchenDistance,
+      this.kitchenDistanceFuture,
       this.isClosed,
       this.heroTag})
       : super(key: key);
@@ -86,14 +92,37 @@ class CustomGridContainer extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
-                      Text(
-                        "${kitchenDistance}",
-                        style: GoogleFonts.poppins(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.textPrimary,
-                        ),
-                      ),
+                      kitchenDistanceFuture != null
+                          ? FutureBuilder<String>(
+                              future: kitchenDistanceFuture,
+                              builder: (context, snapshot) {
+                                String txt;
+                                if (snapshot.connectionState ==
+                                    ConnectionState.waiting) {
+                                  txt = '...';
+                                } else if (snapshot.hasError) {
+                                  txt = 'Error';
+                                } else {
+                                  txt = snapshot.data ?? '';
+                                }
+                                return Text(
+                                  txt,
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                );
+                              },
+                            )
+                          : Text(
+                              "${kitchenDistance}",
+                              style: GoogleFonts.poppins(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w500,
+                                color: AppColors.textPrimary,
+                              ),
+                            ),
                     ],
                   ),
                 ),

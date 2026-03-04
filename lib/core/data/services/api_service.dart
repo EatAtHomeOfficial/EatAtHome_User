@@ -3,9 +3,11 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+
 import 'package:get/get.dart' hide FormData;
 import 'package:logger/web.dart';
 
+import '../../../utils/constants/google_api_constants.dart';
 import '../../config/app_config.dart';
 
 import '../../utils/widgets/no_internet_widget.dart';
@@ -114,6 +116,35 @@ class ApiService extends GetxService {
         return handler.next(e);
       },
     ));
+  }
+
+  // NEW: Distance Matrix API helper
+  Future<double> getDistanceFromMatrix(double originLat, double originLng,
+      double destLat, double destLng) async {
+    try {
+      // construct request to Google Distance Matrix
+      final url = Uri.parse(
+          'https://maps.googleapis.com/maps/api/distancematrix/json?origins=$originLat,$originLng&destinations=$destLat,$destLng&key=$kGoogleApiKey&units=metric');
+      _logger.d('Distance matrix request: $url');
+      final response = await http.get(url);
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        if (data['rows'] != null && data['rows'].isNotEmpty) {
+          final row = data['rows'][0];
+          if (row['elements'] != null && row['elements'].isNotEmpty) {
+            final element = row['elements'][0];
+            if (element['status'] == 'OK' && element['distance'] != null) {
+              final meters = element['distance']['value'];
+              return meters / 1000.0; // convert to km
+            }
+          }
+        }
+      }
+    } catch (e) {
+      _logger.e('Error fetching distance from matrix: $e');
+    }
+    // fallback: return -1 to indicate failure
+    return -1;
   }
 
   // GET delivery addresses
@@ -1069,6 +1100,7 @@ class ApiService extends GetxService {
   Future<SubscriptionList> getSubscriptionPlans() async {
     try {
       final response = await _dio.get('/plan');
+      Logger().i("Subscription Plans Response: ${response.realUri}");
       Logger().i("Subscription Plans headers: ${response.headers}");
       Logger().i("Subscription Plans Response: ${response.data}");
 

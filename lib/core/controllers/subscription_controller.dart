@@ -76,12 +76,13 @@ class SubscriptionController extends GetxController
   late TabController tabController;
   final RxBool isLoadingBanner = true.obs;
   final ApiService _apiService = Get.find<ApiService>();
-  final List<String> banners = [];
+  final List<String> bannerss = [];
   final RxInt currentCarouselIndex = 0.obs;
   final Logger logger = Logger();
   final Rxn<SubscriptionList> subscriptionData = Rxn<SubscriptionList>();
   var isLoadingPlans = true.obs;
   final StorageService _storageService = Get.find<StorageService>();
+  RxString banner = "".obs;
 
   // ────── Cart Screen ──────
   final Rxn<SubscriptionPendingData> pendingSubscription =
@@ -134,21 +135,21 @@ class SubscriptionController extends GetxController
     currentCarouselIndex.value = index;
   }
 
-  Future<void> fetchBanners() async {
-    try {
-      isLoadingBanner.value = true;
-      final response = await _apiService.getOffers();
+  // Future<void> fetchBanners() async {
+  //   try {
+  //     isLoadingBanner.value = true;
+  //     final response = await _apiService.getOffers();
 
-      for (var res in response!.data) {
-        banners.add(res.media.first.url.toString());
-      }
-    } catch (e) {
-      logger.e('Error fetching banners: $e');
-      Get.snackbar('Error', 'Failed to load banners');
-    } finally {
-      isLoadingBanner.value = false;
-    }
-  }
+  //     for (var res in response!.data) {
+  //       banners.add(res.media.first.url.toString());
+  //     }
+  //   } catch (e) {
+  //     logger.e('Error fetching banners: $e');
+  //     Get.snackbar('Error', 'Failed to load banners');
+  //   } finally {
+  //     isLoadingBanner.value = false;
+  //   }
+  // }
 
   Future<void> fetchSubscriptionPlans() async {
     try {
@@ -163,6 +164,9 @@ class SubscriptionController extends GetxController
             .firstWhereOrNull((p) => p.planName == "Premium");
 
         isPremiumEnabled.value = premium?.isEnabled ?? false;
+      }
+      if (result.data!.planType!.isNotEmpty) {
+        banner.value = result.data!.banner ?? "";
       }
     } catch (e) {
       logger.e("Plan fetch error: $e");

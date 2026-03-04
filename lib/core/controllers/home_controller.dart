@@ -43,6 +43,10 @@ class HomeController extends GetxController
 
   // Cache for distance calculations to avoid unnecessary recalculations
   final Map<String, String> _distanceCache = {};
+  // raw numeric cache keyed by user & kitchen coordinates
+  final Map<String, double> _distanceValueCache = {};
+  // track in-flight distance matrix requests to avoid duplicates
+  final Map<String, Future<double>> _inFlightRequests = {};
   String? _lastUserLocationKey;
 
   HomeController({required this.initialTab});
@@ -271,8 +275,7 @@ class HomeController extends GetxController
         logger.e('Failed to fetch addresses: ${response.message}');
         setCurrentLocationAsDefault();
         fetchKitchens();
-        Get.snackbar(
-            'Error', "No addresses found" ?? 'Failed to fetch addresses');
+        Get.snackbar('Error', "No addresses found");
       }
     } catch (e) {
       logger.e('Error fetching addresses: $e');
@@ -290,9 +293,12 @@ class HomeController extends GetxController
     _updateLocalityFromAddress(address);
     logger.i(
         'Selected address: ${address['fullAddress']}, ID: ${selectedAddressId.value}, Lat: ${address['latitude']}, Lon: ${address['longitude']}');
-    // Clear distance cache when address changes
+    // When address changes, clear cache so new kitchens get their distances computed
     _distanceCache.clear();
+    _distanceValueCache.clear();
+    _inFlightRequests.clear();
     _lastUserLocationKey = null;
+    logger.i('Cleared distance caches due to address change');
     // Reload kitchens with new address coordinates
     fetchKitchens();
   }
@@ -581,13 +587,90 @@ class HomeController extends GetxController
     );
   }
 
-  // Use geolocator's distanceBetween which uses more accurate calculations
+  // synchronous fallback using geolocator's Haversine distance
   double calculateDistance(double lat1, double lon1, double lat2, double lon2) {
     return Geolocator.distanceBetween(lat1, lon1, lat2, lon2) /
         1000; // Convert meters to kilometers
   }
 
-  String calculateDisplayDistance(String kitchenLat, String kitchenLng) {
+  /// Return numeric distance (km) between two points.  First tries
+  /// Google Distance Matrix API via [ApiService], falling back to the
+  /// geolocator calculation if the network call fails.  Results are
+  /// cached in memory so the matrix is only hit once per unique coordinate pair.
+  /// In-flight requests are deduplicated—if multiple callers request the same
+  /// origin/destination pair before the first completes, they all share the
+  /// same Future to avoid duplicate API calls.
+  Future<double> _getDistance(double userLat, double userLng,
+      double restaurantLat, double restaurantLng,
+      [String? kitchenName]) async {
+    // Normalize cache key with consistent precision to avoid floating-point mismatches
+    final cacheKey =
+        '${userLat.toStringAsFixed(4)},${userLng.toStringAsFixed(4)}:${restaurantLat.toStringAsFixed(4)},${restaurantLng.toStringAsFixed(4)}';
+
+    // Check numeric cache first
+    if (_distanceValueCache.containsKey(cacheKey)) {
+      return _distanceValueCache[cacheKey]!;
+    }
+
+    // Check if request is already in flight for this pair
+    if (_inFlightRequests.containsKey(cacheKey)) {
+      logger.i('Reusing in-flight request for $cacheKey');
+      return _inFlightRequests[cacheKey]!;
+    }
+
+    // Create future for this request
+    final future = () async {
+      double dist = -1;
+      try {
+        dist = await _apiService.getDistanceFromMatrix(
+            userLat, userLng, restaurantLat, restaurantLng);
+        logger.i('Distance Matrix API returned: ${dist} km for $kitchenName');
+      } catch (e) {
+        logger.e('Matrix call failed: $e');
+      }
+      if (dist < 0) {
+        // matrix failed, use geolocator fallback
+        dist =
+            calculateDistance(userLat, userLng, restaurantLat, restaurantLng);
+        logger.i(
+            'Using geolocator fallback for $kitchenName: ${dist.toStringAsFixed(2)} km');
+      }
+      logger.i('Distance for $kitchenName: ${dist.toStringAsFixed(2)} km');
+      return dist;
+    }();
+
+    // Track this in-flight request
+    _inFlightRequests[cacheKey] = future;
+
+    try {
+      // Await the result and cache it
+      final dist = await future;
+      _distanceValueCache[cacheKey] = dist;
+
+      // Limit cache size to prevent memory issues
+      if (_distanceValueCache.length > 100) {
+        final keysToRemove = _distanceValueCache.keys
+            .take(_distanceValueCache.length - 100)
+            .toList();
+        for (var key in keysToRemove) {
+          _distanceValueCache.remove(key);
+        }
+      }
+
+      return dist;
+    } finally {
+      // Remove from in-flight tracking when complete
+      _inFlightRequests.remove(cacheKey);
+    }
+  }
+
+  /// Asynchronously calculate display string for distance.  Uses a
+  /// cached numeric computation to avoid network calls, and when not
+  /// already known will try Google's Distance Matrix API via the
+  /// [ApiService].  Falls back to the local geolocator calculation on
+  /// failure.
+  Future<String> calculateDisplayDistance(String kitchenLat, String kitchenLng,
+      [String? kitchenName]) async {
     try {
       double restaurantLat = double.parse(kitchenLat);
       double restaurantLng = double.parse(kitchenLng);
@@ -599,7 +682,6 @@ class HomeController extends GetxController
       if (selectedAddress.value != null &&
           selectedAddress.value!['latitude'] != null &&
           selectedAddress.value!['longitude'] != null) {
-        // Use selected address coordinates
         userLat = selectedAddress.value!['latitude'] is double
             ? selectedAddress.value!['latitude'] as double
             : double.parse(selectedAddress.value!['latitude'].toString());
@@ -607,53 +689,46 @@ class HomeController extends GetxController
             ? selectedAddress.value!['longitude'] as double
             : double.parse(selectedAddress.value!['longitude'].toString());
       } else {
-        // Fall back to current location
         userLat = _locationService.currentPosition.value?.latitude ?? 13.084955;
         userLng =
             _locationService.currentPosition.value?.longitude ?? 80.2101333;
       }
 
-      // Create cache key based on user location and kitchen location
       final userLocationKey =
           '${userLat.toStringAsFixed(4)}_${userLng.toStringAsFixed(4)}';
       final cacheKey = '${userLocationKey}_${kitchenLat}_${kitchenLng}';
 
-      // Check if user location changed - clear cache if it did
+      // If user location changed (address selection, GPS update, etc.),
+      // clear all caches and in-flight requests since kitchen list will be different
       if (_lastUserLocationKey != null &&
           _lastUserLocationKey != userLocationKey) {
         _distanceCache.clear();
-        logger.i('User location changed, cleared distance cache');
+        _distanceValueCache.clear();
+        _inFlightRequests.clear();
+        logger.i(
+            'User location changed from $_lastUserLocationKey to $userLocationKey, cleared all distance caches');
       }
       _lastUserLocationKey = userLocationKey;
 
-      // Check cache first to avoid unnecessary calculations
       if (_distanceCache.containsKey(cacheKey)) {
         return _distanceCache[cacheKey]!;
       }
 
-      // Calculate distance using geolocator (more accurate than Haversine)
-      double actualDistance = calculateDistance(
-        userLat,
-        userLng,
-        restaurantLat,
-        restaurantLng,
-      );
+      double actualDistance = await _getDistance(
+          userLat, userLng, restaurantLat, restaurantLng, kitchenName);
 
-      // Add 40% to the actual distance
-      double displayDistance = actualDistance * 1.4;
+      Logger().i(
+          'Calculated distance for $kitchenName: ${actualDistance} km (User: $userLat,$userLng, Kitchen: $restaurantLat,$restaurantLng)');
+      double displayDistance = actualDistance;
 
       String result;
-      // Check delivery range based on actual distance (before adding 40%)
       if (displayDistance <= 8) {
         result = "${displayDistance.toStringAsFixed(1)} km";
       } else {
         result = "Out of delivery range";
       }
 
-      // Cache the result
       _distanceCache[cacheKey] = result;
-
-      // Limit cache size to prevent memory issues (keep last 100 calculations)
       if (_distanceCache.length > 100) {
         final keysToRemove =
             _distanceCache.keys.take(_distanceCache.length - 100).toList();
@@ -670,8 +745,8 @@ class HomeController extends GetxController
   }
 
   void setCurrentLocationAsDefault() {
-    final address = _locationService.currentAddress.value ?? 'Current Location';
-    final locality = _locationService.currentLocality.value ?? 'Loading...';
+    final address = _locationService.currentAddress.value;
+    final locality = _locationService.currentLocality.value;
 
     selectedAddress.value = {
       'type': 'Current',
@@ -685,11 +760,12 @@ class HomeController extends GetxController
     selectedAddressId.value = null;
     selectedLocality.value = locality;
 
-    // Clear distance cache when location changes
+    // Clear all caches when location changes programmatically
     _distanceCache.clear();
+    _distanceValueCache.clear();
+    _inFlightRequests.clear();
     _lastUserLocationKey = null;
-
-    logger.i('Default location set: $address | $locality');
+    logger.i('Default location set: $address | $locality, caches cleared');
   }
 
   // Check and show banner popup if not shown before (storage-based)

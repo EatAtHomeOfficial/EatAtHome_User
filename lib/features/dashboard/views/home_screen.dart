@@ -161,10 +161,9 @@ class HomeScreen extends StatelessWidget {
                                                       ? controller
                                                           .selectedLocality
                                                           .value
-                                                      : (locationService
-                                                              .currentLocality
-                                                              .value ??
-                                                          'Loading...'),
+                                                      : locationService
+                                                          .currentLocality
+                                                          .value,
                                                   style: GoogleFonts.poppins(
                                                       color: AppColors
                                                           .splashBackground,
@@ -187,10 +186,8 @@ class HomeScreen extends StatelessWidget {
                                                       ? controller
                                                           .selectedAddress
                                                           .value!['fullAddress']
-                                                      : (locationService
-                                                              .currentAddress
-                                                              .value ??
-                                                          'Current Location'),
+                                                      : locationService
+                                                          .currentAddress.value,
                                                   style: GoogleFonts.poppins(
                                                       color: AppColors
                                                           .splashBackground
@@ -789,31 +786,31 @@ class HomeScreen extends StatelessWidget {
                           style: TextStyle(
                               fontSize: 16, fontWeight: FontWeight.w500),
                         ),
-                        trailing: InkWell(
-                          onTap: () {
-                            Get.toNamed(AppRoutes.kitchenList);
-                            // _openEndDrawer();
-                          },
-                          child: Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Container(
-                              padding: EdgeInsets.only(bottom: 1),
-                              decoration: BoxDecoration(
-                                  border: Border(
-                                      bottom: BorderSide(
-                                color: AppColors.primary,
-                                width: 1.0,
-                              ))),
-                              child: Text(
-                                "view_all".tr,
-                                style: TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.primary,
-                                    fontSize: 14),
-                              ),
-                            ),
-                          ),
-                        ),
+                        // trailing: InkWell(
+                        //   onTap: () {
+                        //     Get.toNamed(AppRoutes.kitchenList);
+                        //     // _openEndDrawer();
+                        //   },
+                        //   child: Padding(
+                        //     padding: const EdgeInsets.all(8.0),
+                        //     child: Container(
+                        //       padding: EdgeInsets.only(bottom: 1),
+                        //       decoration: BoxDecoration(
+                        //           border: Border(
+                        //               bottom: BorderSide(
+                        //         color: AppColors.primary,
+                        //         width: 1.0,
+                        //       ))),
+                        //       child: Text(
+                        //         "view_all".tr,
+                        //         style: TextStyle(
+                        //             fontWeight: FontWeight.w600,
+                        //             color: AppColors.primary,
+                        //             fontSize: 14),
+                        //       ),
+                        //     ),
+                        //   ),
+                        // ),
                       ),
                     ),
                   ),
@@ -1082,9 +1079,11 @@ class HomeScreen extends StatelessWidget {
         kitchenImg: kitchen.media.isNotEmpty ? kitchen.media.first.url! : "",
         kitchenName: kitchen.name ?? "",
         kitchenRatings: kitchen.rate ?? "",
-        kitchenDistance: controller.calculateDisplayDistance(
+        kitchenDistance: '',
+        kitchenDistanceFuture: controller.calculateDisplayDistance(
           kitchen.latitude!,
           kitchen.longitude!,
+          kitchen.name ?? "",
         ),
         heroTag: 'kitchen_image_${kitchen.id}',
       ),
