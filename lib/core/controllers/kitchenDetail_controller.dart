@@ -13,6 +13,7 @@ import '../data/models/kitchen_detail_model.dart';
 import '../data/services/api_service.dart';
 import '../data/services/location_service.dart';
 import '../data/services/storage_service.dart';
+import '../routes/app_router.dart';
 import '../utils/constants/app_color_constants.dart';
 import 'dashboard_controller.dart';
 import 'home_controller.dart';
@@ -791,10 +792,12 @@ class KitchenController extends GetxController
 
   Future<void> navigateToCart() async {
     final dashboardController = Get.find<DashboardController>();
-    if (isfromlist) {
-      Get.back();
+
+    // Ensure we return to the dashboard screen (if we're on a pushed detail route)
+    // before switching to the cart tab.
+    if (Get.currentRoute != AppRoutes.dashboard) {
+      Get.until((route) => route.settings.name == AppRoutes.dashboard);
     }
-    Get.back();
 
     dashboardController.changeIndex(2);
   }
@@ -874,7 +877,7 @@ class KitchenController extends GetxController
           // Send ID '12' for Curries & Sides, otherwise send name
           categoryName = activeCategoryId == '12'
               ? '12'
-              : categoryMap[activeCategoryId]?['name'];
+              : categoryMap[activeCategoryId]?['categoryId'];
         }
       }
 
@@ -888,8 +891,9 @@ class KitchenController extends GetxController
               ?.firstWhereOrNull((f) => f.id == foodId);
           if (food != null) {
             // Send ID '12' for Curries & Sides, otherwise send name
-            categoryName =
-                categoryId == '12' ? '12' : categoryMap[categoryId]?['name'];
+            categoryName = categoryId == '12'
+                ? '12'
+                : categoryMap[categoryId]?['categoryId'];
             break;
           }
         }
@@ -900,7 +904,7 @@ class KitchenController extends GetxController
         'quantity': quantity,
         'food_id': foodId.toString(),
         'user_id': storageService.getUserId()?.toString() ?? '',
-        'coupon_id': '16',
+        // 'coupon_id': '16',
         'food_category_type': categoryName ?? 'Unknown',
         'extras': [],
         'api_token': storageService.getUserToken() ?? '',
@@ -914,7 +918,6 @@ class KitchenController extends GetxController
       if (success) {
         addedItems++;
         quantities.remove(foodId); // Remove only successful items
-        navigateToCart();
       } else {
         failedFoodIds.add(foodId);
       }
@@ -930,6 +933,9 @@ class KitchenController extends GetxController
       Get.snackbar('${"Success".tr}',
           '$addedItems ${"item".tr}${addedItems == 1 ? '' : 's'} ${"added to cart".tr}');
       showGoToCart.value = true;
+
+      // Navigate to cart once after all items have been added successfully.
+      navigateToCart();
       return true;
     } else {
       Get.snackbar(

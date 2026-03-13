@@ -61,7 +61,7 @@ class SubscriptionTypeScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 10),
                 FadeInAnimation(
                   delay: const Duration(milliseconds: 150),
                   duration: const Duration(milliseconds: 600),
@@ -74,7 +74,7 @@ class SubscriptionTypeScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 50),
+                const SizedBox(height: 20),
                 SlideInAnimation(
                   delay: const Duration(milliseconds: 250),
                   beginOffset: const Offset(0.0, 0.1),
@@ -97,7 +97,7 @@ class SubscriptionTypeScreen extends StatelessWidget {
                           ),
                         ],
                       ),
-                      Gap(40),
+                      Gap(30),
                       Row(
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
@@ -160,7 +160,7 @@ class SubscriptionTypeScreen extends StatelessWidget {
                             child: Container(
                               margin:
                                   const EdgeInsets.symmetric(horizontal: 0.0),
-                              height: 120,
+                              height: 150,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(12),
                                 image: DecorationImage(
@@ -189,17 +189,21 @@ class SubscriptionTypeScreen extends StatelessWidget {
                     shareToWhatsApp("Hi i need a custom subscription plan",
                         phoneNumber: "7397739811");
                   },
-                  child: Container(
-                    height: 120,
-                    margin: const EdgeInsets.symmetric(horizontal: 0.0),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      image: DecorationImage(
-                        image: AssetImage(
-                            "assets/img/subscription/subscription_whatsapp.png"),
-                        // image: CachedNetworkImageProvider(
-                        //     image),
-                        fit: BoxFit.cover,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      height: 110,
+                      margin: const EdgeInsets.symmetric(horizontal: 0.0),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        color: AppColors.primaryColororange,
+                        image: DecorationImage(
+                          image: AssetImage(
+                              "assets/img/subscription/subscription_whatsapp.png"),
+                          // image: CachedNetworkImageProvider(
+                          //     image),
+                          fit: BoxFit.fill,
+                        ),
                       ),
                     ),
                   ),
