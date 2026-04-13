@@ -76,7 +76,7 @@ class SplashController extends GetxController {
 
       Logger().i('App initialized successfully');
     } catch (e) {
-      Get.snackbar('Error', 'Failed to initialize app: $e');
+      Get.snackbar('Error', ApiService.getErrorMessage(e));
     }
   }
 }

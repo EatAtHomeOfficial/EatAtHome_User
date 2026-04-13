@@ -9,6 +9,7 @@ class CustomTextFormField extends StatelessWidget {
   final String? Function(String?)? validator;
   final String? initialValue;
   final bool enabled;
+  final int? maxLength;
 
   const CustomTextFormField({
     Key? key,
@@ -19,7 +20,8 @@ class CustomTextFormField extends StatelessWidget {
     this.validator,
     this.initialValue,
     this.enabled = true,
-  }) : assert(
+    this.maxLength,
+  })  : assert(
           initialValue == null || controller == null,
           'Cannot provide both initialValue and controller',
         ),
@@ -33,6 +35,15 @@ class CustomTextFormField extends StatelessWidget {
       keyboardType: keyboardType,
       validator: validator,
       enabled: enabled,
+      maxLength: maxLength,
+      buildCounter: (
+        BuildContext context, {
+        required int currentLength,
+        required bool isFocused,
+        int? maxLength,
+      }) {
+        return null;
+      },
       decoration: InputDecoration(
         fillColor: Colors.white,
         filled: true,

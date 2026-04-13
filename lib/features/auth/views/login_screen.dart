@@ -77,6 +77,7 @@ class LoginScreen extends StatelessWidget {
                       keyboardType: TextInputType.phone,
                       validator: (value) =>
                           authController.validatePhoneNumber(value),
+                      maxLength: 10,
                     ),
                     Gap(60),
                     Obx(() => CustomButton(

@@ -108,7 +108,7 @@ class KitchenListController extends GetxController {
       }
       page.value++;
     } catch (e) {
-      Get.snackbar('Error', 'Failed to load kitchens: $e');
+      Get.snackbar('Error', ApiService.getErrorMessage(e));
       logger.e("Error==>$e");
     } finally {
       isLoading.value = false;

@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import 'package:logger/logger.dart';
 
+import '../data/services/storage_service.dart';
 import 'cart_controller.dart';
 import 'home_controller.dart';
 import 'subscription_controller.dart';
@@ -75,6 +76,8 @@ class DashboardController extends GetxController {
       try {
         Get.find<SubscriptionController>(tag: 'subscription')
             .fetchSubscriptionPlans();
+        // else
+        //   Get.toNamed(AppRoutes.login);
       } catch (e) {
         Logger().e('SubscriptionController not found, initializing: $e');
         Get.put<SubscriptionController>(SubscriptionController(),

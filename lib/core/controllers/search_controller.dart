@@ -135,7 +135,7 @@ class SearchControllers extends GetxController
         filteredFoods.clear();
       }
     } catch (e) {
-      Get.snackbar('Error', 'Error fetching search results: $e');
+      Get.snackbar('Error', ApiService.getErrorMessage(e));
       logger.e('Error fetching search results: $e');
       kitchens.clear();
       foods.clear();

@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 import '../../../core/controllers/dashboard_controller.dart';
 import '../../../core/utils/constants/app_color_constants.dart';
+import '../../auth/views/login_screen.dart';
 import '../../subscription/subscriptionType_screen.dart';
 import 'cart_screen.dart';
 import 'home_screen.dart';
@@ -16,9 +17,10 @@ class DashboardScreen extends StatelessWidget {
     final int initialIndex = controller.initialIndex;
 
     final AppColors appColors = Get.find();
-    const double bottomBarHeight = 60.0; // Match BottomAppBar height
+    const double bottomBarHeight = 75.0; // Match BottomAppBar height
 
     final List<Widget> pages = [
+      // if (controller.storageService.isLoggedIn())
       SubscriptionTypeScreen(), // index 0
       HomeScreen(
         initialIndex: initialIndex,
@@ -62,8 +64,9 @@ class DashboardScreen extends StatelessWidget {
                         height: bottomBarHeight,
                         color: Colors.white,
                         clipBehavior: Clip.antiAlias,
-                        child: SizedBox(
-                          height: kBottomNavigationBarHeight,
+                        child: Container(
+                          // color: Colors.amber,
+                          // height: 100,
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceAround,
                             children: [
@@ -81,6 +84,7 @@ class DashboardScreen extends StatelessWidget {
                                 onTap: () => controller.changeIndex(2),
                                 child: Image.asset(
                                   "assets/img/cart.png",
+                                  scale: 0.6,
                                   // height: 25, // Increased from 30
                                   // width: 25, // Increased from 30
                                 ),

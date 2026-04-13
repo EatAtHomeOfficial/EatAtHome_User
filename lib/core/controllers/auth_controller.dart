@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -24,6 +25,13 @@ class AuthController extends GetxController {
   final ConnectivityService connectivityService =
       Get.find<ConnectivityService>();
   var isLoading = false.obs;
+
+  void _showApiErrorSnackbar(Object error) {
+    if (error is DioException && error.response?.data != null) {
+      return;
+    }
+    Get.snackbar('Error', ApiService.getErrorMessage(error));
+  }
 
   //otp
   final TextEditingController pinController = TextEditingController();
@@ -97,7 +105,8 @@ class AuthController extends GetxController {
       }
     } catch (e) {
       Logger().e('Login error: ${e.toString()}');
-      Get.snackbar('Error', 'Failed to send OTP: ${e.toString()}');
+      _showApiErrorSnackbar(e);
+      // Get.snackbar('Error', 'Failed to send OTP: ${e.toString()}');
     } finally {
       isLoading.value = false;
     }
@@ -172,7 +181,8 @@ class AuthController extends GetxController {
       }
     } catch (e) {
       Logger().e('OTP verification error: ${e.toString()}');
-      Get.snackbar('Error', 'Failed to verify OTP: ${e.toString()}');
+      _showApiErrorSnackbar(e);
+      // Get.snackbar('Error', 'Failed to verify OTP: ${e.toString()}');
     } finally {
       isLoading.value = false;
     }
@@ -194,7 +204,8 @@ class AuthController extends GetxController {
       }
     } catch (e) {
       Logger().e('Resend OTP error: ${e.toString()}');
-      Get.snackbar('Error', 'Failed to resend OTP: ${e.toString()}');
+      _showApiErrorSnackbar(e);
+      // Get.snackbar('Error', 'Failed to resend OTP: ${e.toString()}');
     } finally {
       isLoading.value = false;
     }
@@ -232,7 +243,8 @@ class AuthController extends GetxController {
       }
     } catch (e) {
       Logger().e('Register error: ${e.toString()}');
-      Get.snackbar('Error', 'Failed to register: ${e.toString()}');
+      _showApiErrorSnackbar(e);
+      // Get.snackbar('Error', 'Failed to register: ${e.toString()}');
     } finally {
       isLoading.value = false;
     }
@@ -325,7 +337,8 @@ class AuthController extends GetxController {
       }
     } catch (e) {
       Logger().e('Profile update error: ${e.toString()}');
-      Get.snackbar('Error', 'Failed to update profile: ${e.toString()}');
+      _showApiErrorSnackbar(e);
+      // Get.snackbar('Error', 'Failed to update profile: ${e.toString()}');
     } finally {
       isLoading.value = false;
     }

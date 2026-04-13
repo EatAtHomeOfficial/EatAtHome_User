@@ -252,93 +252,93 @@ class HomeScreen extends StatelessWidget {
                             // Search Bar and Veg Toggle
                             Row(
                               children: [
-                                InkWell(
-                                  onTap: () {
-                                    Get.toNamed(AppRoutes.search);
-                                  },
-                                  child: Container(
-                                    height: 35,
-                                    width: width * 0.50,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(6.0),
-                                      color: Colors.white,
-                                      border: Border.all(
-                                        color: AppColors.splashBackground,
-                                        width: 0.5,
+                                Expanded(
+                                  child: InkWell(
+                                    onTap: () {
+                                      Get.toNamed(AppRoutes.search);
+                                    },
+                                    child: Container(
+                                      height: 35,
+                                      decoration: BoxDecoration(
+                                        borderRadius:
+                                            BorderRadius.circular(6.0),
+                                        color: Colors.white,
+                                        border: Border.all(
+                                          color: AppColors.splashBackground,
+                                          width: 0.5,
+                                        ),
                                       ),
-                                    ),
-                                    child: Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.center,
-                                      children: [
-                                        const SizedBox(width: 5),
-                                        Icon(
-                                          Icons.search,
-                                          color: AppColors.blackColor,
-                                        ),
-                                        // const SizedBox(width: 3),
-                                        Expanded(
-                                          child: Text(
-                                            'search_for_kitchens_or_foods'.tr,
-                                            style: GoogleFonts.poppins(
-                                              color: AppColors.blackColor
-                                                  .withOpacity(0.3),
-                                              fontWeight: FontWeight.w700,
-                                              fontSize: 11,
-                                            ),
-                                            overflow: TextOverflow.ellipsis,
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        children: [
+                                          const SizedBox(width: 5),
+                                          Icon(
+                                            Icons.search,
+                                            color: AppColors.blackColor,
                                           ),
-                                        ),
-                                      ],
+                                          const SizedBox(width: 5),
+                                          Expanded(
+                                            child: Text(
+                                              'search_for_kitchens_or_foods'.tr,
+                                              style: GoogleFonts.poppins(
+                                                color: AppColors.blackColor
+                                                    .withOpacity(0.3),
+                                                fontWeight: FontWeight.w700,
+                                                fontSize: 11,
+                                              ),
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
-                                Gap(15),
+                                const SizedBox(width: 12),
                                 Row(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Text(
-                                      "veg_mode".tr,
-                                      style: GoogleFonts.poppins(
-                                        fontSize: 14,
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w600,
+                                    Flexible(
+                                      child: Text(
+                                        "veg_mode".tr,
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 14,
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
-                                    SizedBox(width: 5),
-                                    Obx(() => SizedBox(
-                                          child: FlutterSwitch(
-                                            width: 60,
-                                            height: 25,
-                                            showOnOff: true,
-                                            activeTextColor: Colors.white,
-                                            inactiveTextColor: AppColors
-                                                .blackColor
-                                                .withOpacity(0.5),
-                                            activeColor: AppColors.green1,
-                                            inactiveColor:
-                                                AppColors.splashBackground,
-                                            value: controller.toggleValue.value,
-                                            activeText: "VEG".tr,
-                                            inactiveText: "VEG".tr,
-                                            valueFontSize: 12.0,
-                                            activeTextFontWeight:
-                                                FontWeight.w400,
-                                            inactiveTextFontWeight:
-                                                FontWeight.w400,
-                                            toggleSize: 15,
-                                            activeToggleColor: Colors.white,
-                                            inactiveToggleColor: AppColors
-                                                .blackColor
-                                                .withOpacity(0.5),
-                                            onToggle: (val) async {
-                                              controller.handleVegToggle(
-                                                  context, val);
-                                            },
-                                          ),
-                                        )),
-                                    SizedBox(width: 5),
+                                    const SizedBox(width: 8),
+                                    Obx(
+                                      () => FlutterSwitch(
+                                        width: 60,
+                                        height: 25,
+                                        showOnOff: true,
+                                        activeTextColor: Colors.white,
+                                        inactiveTextColor: AppColors.blackColor
+                                            .withOpacity(0.5),
+                                        activeColor: AppColors.green1,
+                                        inactiveColor:
+                                            AppColors.splashBackground,
+                                        value: controller.toggleValue.value,
+                                        activeText: "VEG".tr,
+                                        inactiveText: "VEG".tr,
+                                        valueFontSize: 12.0,
+                                        activeTextFontWeight: FontWeight.w400,
+                                        inactiveTextFontWeight: FontWeight.w400,
+                                        toggleSize: 15,
+                                        activeToggleColor: Colors.white,
+                                        inactiveToggleColor: AppColors
+                                            .blackColor
+                                            .withOpacity(0.5),
+                                        onToggle: (val) async {
+                                          controller.handleVegToggle(
+                                              context, val);
+                                        },
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ],
@@ -413,35 +413,17 @@ class HomeScreen extends StatelessWidget {
                                               : AppColors.primary,
                                         ),
                                         Gap(5),
-                                        Column(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.center,
-                                          children: [
-                                            Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.center,
-                                              children: [
-                                                Text(
-                                                  "3+ Hrs".tr,
-                                                  textAlign: TextAlign.center,
-                                                  style: GoogleFonts.poppins(
-                                                    color: controller
-                                                                .currentTabIndex
-                                                                .value ==
-                                                            1
-                                                        ? Colors.white
-                                                        : AppColors.primary,
-                                                    fontWeight: FontWeight.bold,
-                                                    fontSize: 18,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                            Text(
-                                              "#${"Exclusively Made for you".tr}",
-                                              style: GoogleFonts.poppins(
+                                        Expanded(
+                                          child: Column(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.center,
+                                            children: [
+                                              Text(
+                                                "3+ Hrs".tr,
+                                                textAlign: TextAlign.left,
+                                                style: GoogleFonts.poppins(
                                                   color: controller
                                                               .currentTabIndex
                                                               .value ==
@@ -449,9 +431,26 @@ class HomeScreen extends StatelessWidget {
                                                       ? Colors.white
                                                       : AppColors.primary,
                                                   fontWeight: FontWeight.bold,
-                                                  fontSize: 9),
-                                            ),
-                                          ],
+                                                  fontSize: 18,
+                                                ),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                              Text(
+                                                "#${"Exclusively Made for you".tr}",
+                                                style: GoogleFonts.poppins(
+                                                  color: controller
+                                                              .currentTabIndex
+                                                              .value ==
+                                                          1
+                                                      ? Colors.white
+                                                      : AppColors.primary,
+                                                  fontWeight: FontWeight.bold,
+                                                  fontSize: 9,
+                                                ),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ],
                                     ),

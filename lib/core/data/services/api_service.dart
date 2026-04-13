@@ -73,6 +73,13 @@ class ApiService extends GetxService {
         return handler.next(options);
       },
       onError: (DioException e, handler) async {
+        // Show message from response if available
+        if (e.response?.data != null) {
+          final message = ApiService.getErrorMessage(e);
+          if (message.isNotEmpty) {
+            Get.snackbar('Error', message);
+          }
+        }
         if (e.response?.statusCode == 401 &&
             !e.requestOptions.path.contains('cashfree.com')) {
           Get.snackbar("", 'Session expired. Please login again.');
@@ -116,6 +123,31 @@ class ApiService extends GetxService {
         return handler.next(e);
       },
     ));
+  }
+
+  static String getErrorMessage(Object? error) {
+    if (error is DioException) {
+      final data = error.response?.data;
+      if (data is Map<String, dynamic>) {
+        if (data['message'] != null) {
+          return data['message'].toString();
+        }
+        if (data['error'] != null) {
+          return data['error'].toString();
+        }
+      }
+      if (data is String && data.isNotEmpty) {
+        return data;
+      }
+      return error.message?.toString() ?? 'Something went wrong';
+    }
+
+    if (error is Exception) {
+      final message = error.toString();
+      return message.replaceFirst('Exception: ', '');
+    }
+
+    return error?.toString() ?? 'Something went wrong';
   }
 
   // NEW: Distance Matrix API helper
@@ -168,6 +200,7 @@ class ApiService extends GetxService {
   // POST add delivery address
   Future<address_model.Datum> addDeliveryAddress(
       Map<String, dynamic> addressData) async {
+    Logger().i('Adding delivery address with data: $addressData');
     try {
       final response = await _dio.post(
         '/delivery_addresses',
@@ -250,6 +283,9 @@ class ApiService extends GetxService {
       } else {
         throw Exception('Failed to send OTP: ${response.statusMessage}');
       }
+    } on DioException catch (e) {
+      Logger().e('Login error: ${e.toString()}');
+      rethrow;
     } catch (e) {
       Logger().e('Login error: ${e.toString()}');
       throw Exception('Failed to send OTP: ${e.toString()}');
@@ -273,6 +309,9 @@ class ApiService extends GetxService {
         throw Exception(
             'Failed to verify login OTP: ${response.statusMessage}');
       }
+    } on DioException catch (e) {
+      Logger().e('Login OTP verification error: ${e.toString()}');
+      rethrow;
     } catch (e) {
       Logger().e('Login OTP verification error: ${e.toString()}');
       throw Exception('Failed to verify login OTP: ${e.toString()}');
@@ -292,6 +331,9 @@ class ApiService extends GetxService {
       } else {
         throw Exception('Failed to resend OTP: ${response.statusMessage}');
       }
+    } on DioException catch (e) {
+      Logger().e('Resend OTP error: ${e.toString()}');
+      rethrow;
     } catch (e) {
       Logger().e('Resend OTP error: ${e.toString()}');
       throw Exception('Failed to resend OTP: ${e.toString()}');
@@ -314,6 +356,9 @@ class ApiService extends GetxService {
       } else {
         throw Exception('Failed to register: ${response.statusMessage}');
       }
+    } on DioException catch (e) {
+      Logger().e('Register error: ${e.toString()}');
+      rethrow;
     } catch (e) {
       Logger().e('Register error: ${e.toString()}');
       throw Exception('Failed to register: ${e.toString()}');
@@ -338,6 +383,9 @@ class ApiService extends GetxService {
         throw Exception(
             'Failed to verify registration OTP: ${response.statusMessage}');
       }
+    } on DioException catch (e) {
+      Logger().e('Registration OTP verification error: ${e.toString()}');
+      rethrow;
     } catch (e) {
       Logger().e('Registration OTP verification error: ${e.toString()}');
       throw Exception('Failed to verify registration OTP: ${e.toString()}');
@@ -387,6 +435,9 @@ class ApiService extends GetxService {
       } else {
         throw Exception('Failed to get profile: ${response.statusMessage}');
       }
+    } on DioException catch (e) {
+      Logger().e('Get profile error: ${e.toString()}');
+      rethrow;
     } catch (e) {
       Logger().e('Get profile error: ${e.toString()}');
       throw Exception('Failed to get profile: ${e.toString()}');
@@ -428,6 +479,9 @@ class ApiService extends GetxService {
       } else {
         throw Exception('Failed to update profile: ${response.statusMessage}');
       }
+    } on DioException catch (e) {
+      Logger().e('Profile update error: ${e.toString()}');
+      rethrow;
     } catch (e) {
       Logger().e('Profile update error: ${e.toString()}');
       throw Exception('Failed to update profile: ${e.toString()}');

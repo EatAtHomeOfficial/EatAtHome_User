@@ -6,7 +6,6 @@ import '../data/models/favourite_food_model.dart' as food_model;
 import '../data/services/api_service.dart';
 import 'kitchenDetail_controller.dart';
 
-
 class FavouritesController extends GetxController
     with GetSingleTickerProviderStateMixin {
   final ApiService apiService = Get.find<ApiService>();
@@ -61,7 +60,7 @@ class FavouritesController extends GetxController
         logger.e('Failed to fetch favorite foods');
       }
     } catch (e) {
-      Get.snackbar('Error', 'Failed to load favorites: $e');
+      Get.snackbar('Error', ApiService.getErrorMessage(e));
       logger.e('Error fetching favorites: $e');
     } finally {
       isLoading.value = false;
@@ -81,7 +80,8 @@ class FavouritesController extends GetxController
         filteredKitchens.value = favoriteKitchens;
       } else {
         filteredKitchens.value = favoriteKitchens
-            .where((kitchen) => kitchen.name?.toLowerCase().contains(query) ?? false)
+            .where((kitchen) =>
+                kitchen.name?.toLowerCase().contains(query) ?? false)
             .toList();
       }
     } else {
@@ -96,23 +96,30 @@ class FavouritesController extends GetxController
     }
   }
 
-   Future<void> removeFavorite(int favoriteId, {bool isKitchen = false, int? itemId}) async {
+  Future<void> removeFavorite(int favoriteId,
+      {bool isKitchen = false, int? itemId}) async {
     try {
       final success = await apiService.removeFavorite(favoriteId);
       if (success) {
         if (isKitchen) {
-          favoriteKitchens.removeWhere((kitchen) => kitchen.favoriteId == favoriteId);
-          filteredKitchens.removeWhere((kitchen) => kitchen.favoriteId == favoriteId);
+          favoriteKitchens
+              .removeWhere((kitchen) => kitchen.favoriteId == favoriteId);
+          filteredKitchens
+              .removeWhere((kitchen) => kitchen.favoriteId == favoriteId);
           // Sync with KitchenController if available
-          if (itemId != null && Get.isRegistered<KitchenController>(tag: 'kitchen_$itemId')) {
+          if (itemId != null &&
+              Get.isRegistered<KitchenController>(tag: 'kitchen_$itemId')) {
             try {
-              final kitchenController = Get.find<KitchenController>(tag: 'kitchen_$itemId');
+              final kitchenController =
+                  Get.find<KitchenController>(tag: 'kitchen_$itemId');
               if (kitchenController.kitchen.value?.data?.id == itemId) {
                 kitchenController.isKitchenFavorite.value = false;
-                logger.i('Synced isKitchenFavorite to false for kitchen $itemId');
+                logger
+                    .i('Synced isKitchenFavorite to false for kitchen $itemId');
               }
             } catch (e) {
-              logger.w('KitchenController for kitchen_$itemId not found, skipping sync: $e');
+              logger.w(
+                  'KitchenController for kitchen_$itemId not found, skipping sync: $e');
             }
           }
           logger.i('Kitchen favorite $favoriteId removed');
@@ -121,14 +128,17 @@ class FavouritesController extends GetxController
           favoriteFoods.removeWhere((food) => food.favoriteId == favoriteId);
           filteredFoods.removeWhere((food) => food.favoriteId == favoriteId);
           // Sync with KitchenController if available
-          if (itemId != null && Get.isRegistered<KitchenController>(tag: 'kitchen_$itemId')) {
+          if (itemId != null &&
+              Get.isRegistered<KitchenController>(tag: 'kitchen_$itemId')) {
             try {
-              final kitchenController = Get.find<KitchenController>(tag: 'kitchen_$itemId');
+              final kitchenController =
+                  Get.find<KitchenController>(tag: 'kitchen_$itemId');
               kitchenController.favorites[itemId] = false;
               kitchenController.favorites.refresh();
               logger.i('Synced favorites[$itemId] to false for food $itemId');
             } catch (e) {
-              logger.w('KitchenController for kitchen_$itemId not found, skipping sync: $e');
+              logger.w(
+                  'KitchenController for kitchen_$itemId not found, skipping sync: $e');
             }
           }
           logger.i('Food favorite $favoriteId removed');
@@ -139,10 +149,11 @@ class FavouritesController extends GetxController
         logger.e('Failed to remove favorite $favoriteId');
       }
     } catch (e) {
-      Get.snackbar('Error', 'Error removing favorite: $e');
+      Get.snackbar('Error', ApiService.getErrorMessage(e));
       logger.e('Error removing favorite $favoriteId: $e');
     }
   }
+
   @override
   void onClose() {
     tabController.dispose();

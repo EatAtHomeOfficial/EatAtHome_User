@@ -580,6 +580,13 @@ class SubscriptionMealScreen extends StatelessWidget {
               visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
               onChanged: (v) {
                 ctrl.selectedDuration.value = v!;
+                // Find the corresponding option and set the ID
+                final options =
+                    ctrl.subscriptionDetail.value?.data?.durationOptions ?? [];
+                final opt = options.firstWhereOrNull((o) => o.label == v);
+                if (opt != null) {
+                  ctrl.selectedDurationOptionId.value = opt.id;
+                }
                 // Auto-select date range when duration changes
                 ctrl.autoSelectDateRange();
               },

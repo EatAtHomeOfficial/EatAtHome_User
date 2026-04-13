@@ -838,43 +838,65 @@ class HomeController extends GetxController
             ),
             // Close icon in top right
             Positioned(
-              top: -20,
-              right: -20,
-              child: IconButton(
-                icon: InkWell(
+              top: 5,
+              right: 5,
+              child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.5),
+                  shape: BoxShape.circle,
+                ),
+                child: GestureDetector(
                   onTap: () {
                     _apiService.storageService.saveHasShownBannerPopup(true);
                     logger.i('Banner popup marked as shown in storage');
                     Get.back();
                   },
-                  child: Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.5),
-                      shape: BoxShape.circle,
-                    ),
-                    child: InkWell(
-                      onTap: () {
-                        _apiService.storageService
-                            .saveHasShownBannerPopup(true);
-                        logger.i('Banner popup marked as shown in storage');
-                        Get.back();
-                      },
-                      child: const Icon(
-                        Icons.close,
-                        color: Colors.white,
-                        size: 20,
-                      ),
-                    ),
+                  child: const Icon(
+                    Icons.close,
+                    color: Colors.white,
+                    size: 20,
                   ),
                 ),
-                onPressed: () {
-                  // Mark banner popup as shown in storage (only show once)
-                  _apiService.storageService.saveHasShownBannerPopup(true);
-                  logger.i('Banner popup marked as shown in storage');
-                  Get.back();
-                },
               ),
+              // child: IconButton(
+              //   icon: InkWell(
+              //     onTap: () {
+              //       _apiService.storageService.saveHasShownBannerPopup(true);
+              //       logger.i('Banner popup marked as shown in storage');
+              //       Get.back();
+              //     },
+              //     child: Container(
+              //       padding: const EdgeInsets.all(4),
+              //       decoration: BoxDecoration(
+              //         color: Colors.black.withOpacity(0.5),
+              //         shape: BoxShape.circle,
+              //       ),
+              //       child: GestureDetector(
+              //         onTap: () {
+              //           _apiService.storageService
+              //               .saveHasShownBannerPopup(true);
+              //           logger.i('Banner popup marked as shown in storage');
+              //           Get.back();
+              //         },
+              //         child: Container(
+              //           color: Colors.yellow,
+              //           child: const Icon(
+              //             Icons.close,
+              //             color: Colors.white,
+              //             size: 20,
+              //           ),
+              //         ),
+              //       ),
+              //     ),
+              //   ),
+              //   onPressed: () {
+              //     // Mark banner popup as shown in storage (only show once)
+              //     _apiService.storageService.saveHasShownBannerPopup(true);
+              //     logger.i('Banner popup marked as shown in storage');
+              //     Get.back();
+              //   },
+              // ),
             ),
           ],
         ),
