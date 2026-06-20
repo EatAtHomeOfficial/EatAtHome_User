@@ -155,7 +155,7 @@ class AuthController extends GetxController {
               "user_address": otpResponse.data!.customFields!.address!.value
             });
           }
-          Get.snackbar('${"Success".tr}', '${"OTP verified successfully".tr}');
+          // Get.snackbar('${"Success".tr}', '${"OTP verified successfully".tr}');
           // Get.offAllNamed(AppRoutes.addAddress)!.then((value){
           //   Logger().d("Returned from address screen");
           // });

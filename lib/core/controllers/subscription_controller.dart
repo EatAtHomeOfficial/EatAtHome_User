@@ -205,12 +205,14 @@ class SubscriptionController extends GetxController
         }
       }
 
-      // Set default duration
-      selectedDuration.value =
-          response.data!.durationOptions!.first.label.toString();
-
-      // Auto-select date range when duration is set
-      _autoSelectDateRange();
+      // Only set default duration if user hasn't selected one yet
+      if (selectedDuration.value.isEmpty) {
+        selectedDuration.value =
+            response.data!.durationOptions!.first.label.toString();
+        // Auto-select date range when duration is set for the first time
+        _autoSelectDateRange();
+      }
+      // If user has already made selections, preserve them and just update the response data
     } catch (e) {
       logger.e("❌ Meal Fetch Error: $e");
     } finally {
@@ -294,12 +296,10 @@ class SubscriptionController extends GetxController
   // Auto calculate end - Dynamic based on duration options
   DateTime calculateEndDate(DateTime start) {
     final options = subscriptionDetail.value?.data?.durationOptions;
-    DateTime baseEndDate;
+    int daysNeeded = 7; // default
+    bool isMonthly = false;
 
-    if (options == null || options.isEmpty) {
-      // Fallback to default calculation
-      baseEndDate = start.add(const Duration(days: 6));
-    } else {
+    if (options != null && options.isNotEmpty) {
       final selectedOption = options.firstWhereOrNull(
         (opt) =>
             opt.label?.toLowerCase() == selectedDuration.value.toLowerCase(),
@@ -308,48 +308,62 @@ class SubscriptionController extends GetxController
       if (selectedOption != null) {
         // Use maxDays if available, otherwise use value or label to determine
         if (selectedOption.maxDays != null && selectedOption.maxDays! > 0) {
-          baseEndDate = start.add(Duration(days: selectedOption.maxDays! - 1));
+          daysNeeded = selectedOption.maxDays!;
         } else {
           // Fallback: try to parse from value or label
           final label = selectedOption.label?.toLowerCase() ?? '';
           final value = selectedOption.value?.toLowerCase() ?? '';
 
           if (label.contains('monthly') || value.contains('monthly')) {
-            baseEndDate = DateTime(start.year, start.month + 1, start.day);
+            isMonthly = true;
           } else if (label.contains('weekly') || value.contains('weekly')) {
-            baseEndDate = start.add(const Duration(days: 6));
+            daysNeeded = 7;
           } else if (label.contains('day') || value.contains('day')) {
             // Try to extract number of days (e.g., "0-3 days" -> 3)
             final daysMatch = RegExp(r'(\d+)').firstMatch(label + value);
             if (daysMatch != null) {
               final days = int.tryParse(daysMatch.group(1) ?? '');
-              if (days != null && days > 0) {
-                baseEndDate = start.add(Duration(days: days - 1));
-              } else {
-                baseEndDate = start
-                    .add(const Duration(days: 2)); // Default for "0-3 days"
-              }
+              daysNeeded = (days != null && days > 0) ? days : 3;
             } else {
-              baseEndDate =
-                  start.add(const Duration(days: 2)); // Default for "0-3 days"
+              daysNeeded = 3; // Default for "0-3 days"
             }
-          } else {
-            baseEndDate =
-                start.add(const Duration(days: 6)); // Default fallback
           }
         }
-      } else {
-        baseEndDate = start.add(const Duration(days: 6)); // Default fallback
       }
     }
 
-    // If excludeWeekends is enabled, add 2 days for each weekend in the range
-    if (excludeWeekends.value) {
-      final weekendCount = _countWeekendsInRange(start, baseEndDate);
-      baseEndDate = baseEndDate.add(Duration(days: weekendCount * 2));
+    // Handle monthly case
+    if (isMonthly) {
+      if (!excludeWeekends.value) {
+        // Base end date: 30 calendar days from start
+        return start.add(const Duration(days: 29));
+      }
+      // For monthly with excludeWeekends, count 30 working days
+      daysNeeded = 30;
     }
 
-    return baseEndDate;
+    // Handle all cases with excludeWeekends (non-monthly or monthly)
+    if (excludeWeekends.value) {
+      // Count working days
+      DateTime current = start;
+      int workingDaysCount = 0;
+
+      while (workingDaysCount < daysNeeded) {
+        if (current.weekday != DateTime.saturday &&
+            current.weekday != DateTime.sunday) {
+          workingDaysCount++;
+          if (workingDaysCount == daysNeeded) {
+            return current;
+          }
+        }
+        current = current.add(const Duration(days: 1));
+      }
+
+      return current;
+    } else {
+      // Calendar days without excluding weekends
+      return start.add(Duration(days: daysNeeded - 1));
+    }
   }
 
   // ⭐ FIX: helper for calendar widget

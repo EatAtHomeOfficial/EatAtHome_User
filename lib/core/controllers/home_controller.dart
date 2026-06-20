@@ -13,7 +13,7 @@ import '../utils/constants/app_color_constants.dart';
 
 class HomeController extends GetxController
     with GetSingleTickerProviderStateMixin {
-  final int initialTab;
+  int initialTab;
   late TabController tabController;
   final RxInt currentTabIndex = 0.obs;
   final RxInt currentCarouselIndex = 0.obs;

@@ -366,8 +366,7 @@ class IntroductionScreen extends StatelessWidget {
       url =
           'https://play.google.com/store/apps/details?id=com.eatathomehost&pcampaignid=web_share';
     } else if (Platform.isIOS) {
-      url =
-          'https://apps.apple.com/in/app/eat-at-home-daily-delights/id6523418467';
+      url = 'https://apps.apple.com/in/app/eat-at-home-host/id6535681828';
     } else {
       // For other platforms, default to Android
       url =

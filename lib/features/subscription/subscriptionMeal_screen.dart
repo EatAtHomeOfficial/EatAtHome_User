@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:gap/gap.dart';
 import 'package:intl/intl.dart';
+import 'package:logger/logger.dart';
 
 import '../../core/controllers/home_controller.dart';
 import '../../core/controllers/subscription_controller.dart';
@@ -475,13 +476,39 @@ class SubscriptionMealScreen extends StatelessWidget {
             if (durationOptions.isEmpty) {
               return const SizedBox.shrink();
             }
-            return Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: durationOptions.map((option) {
-                return Flexible(
-                  child: _radio(option.label ?? '', option.label ?? ''),
-                );
-              }).toList(),
+            return Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: durationOptions.map((option) {
+                    return Flexible(
+                      child: _radio(option.label ?? '', option.label ?? ''),
+                    );
+                  }).toList(),
+                ),
+                const Gap(12),
+                // Duration Description Container
+                Container(
+                  width: double.infinity,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                        color: AppColors.primaryColororange, width: 1.5),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Center(
+                    child: Text(
+                      _getDurationText(ctrl.selectedDuration.value),
+                      style: GoogleFonts.poppins(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primaryColororange,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             );
           }),
 
@@ -600,4 +627,18 @@ class SubscriptionMealScreen extends StatelessWidget {
   }
 
   String _format(DateTime date) => DateFormat('dd MMM yyyy').format(date);
+
+  String _getDurationText(String selectedDuration) {
+    if (selectedDuration.isEmpty) {
+      return '';
+    }
+    if (selectedDuration.contains('0-3 days')) {
+      return '3 Days Trial';
+    } else if (selectedDuration.contains('Weekly')) {
+      return '7 Days';
+    } else if (selectedDuration.contains('Monthly')) {
+      return '30 Days';
+    }
+    return '';
+  }
 }

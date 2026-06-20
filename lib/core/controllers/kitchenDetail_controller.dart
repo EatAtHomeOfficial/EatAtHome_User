@@ -874,10 +874,8 @@ class KitchenController extends GetxController
         final food = foodsByCategory[activeCategoryId]
             ?.firstWhereOrNull((f) => f.id == foodId);
         if (food != null) {
-          // Send ID '12' for Curries & Sides, otherwise send name
-          categoryName = activeCategoryId == '12'
-              ? '12'
-              : categoryMap[activeCategoryId]?['categoryId'];
+          // Send the category ID directly
+          categoryName = activeCategoryId;
         }
       }
 
@@ -890,10 +888,8 @@ class KitchenController extends GetxController
           final food = foodsByCategory[categoryId]
               ?.firstWhereOrNull((f) => f.id == foodId);
           if (food != null) {
-            // Send ID '12' for Curries & Sides, otherwise send name
-            categoryName = categoryId == '12'
-                ? '12'
-                : categoryMap[categoryId]?['categoryId'];
+            // Send the category ID directly
+            categoryName = categoryId;
             break;
           }
         }

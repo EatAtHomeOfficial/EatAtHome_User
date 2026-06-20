@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:flutter_cashfree_pg_sdk/api/cfpayment/cfdropcheckoutpayment.dart';
 import 'package:flutter_cashfree_pg_sdk/api/cfpaymentcomponents/cfpaymentcomponent.dart';
@@ -9,13 +11,14 @@ import 'package:flutter_cashfree_pg_sdk/utils/cfexceptions.dart';
 import 'package:get/get.dart';
 import 'package:logger/logger.dart';
 import 'package:intl/intl.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../core/data/services/paytabs_service.dart';
 import '../config/app_config.dart';
 import '../data/models/cart_model.dart';
 import '../data/services/api_service.dart';
 import '../data/services/storage_service.dart';
-import '../routes/app_router.dart';
 import '../utils/constants/app_color_constants.dart';
+import '../utils/widgets/locationList_modal.dart';
 import 'dashboard_controller.dart';
 import 'home_controller.dart';
 
@@ -68,16 +71,6 @@ class CartController extends GetxController {
     });
   }
 
-  double _parseDeliveryDistance(String distance) {
-    try {
-      final numericPart = distance.replaceAll(' km', '');
-      return double.parse(numericPart);
-    } catch (e) {
-      logger.e('Error parsing delivery distance: $distance, $e');
-      return 0.0;
-    }
-  }
-
   Future<void> fetchCart() async {
     isLoading.value = true;
     try {
@@ -110,8 +103,7 @@ class CartController extends GetxController {
           deliveryAddressType.value = cart.data!.addressType ?? 'Home';
           // deliveryAddressId.value = cart.data!.deliveryAddressId?.toString() ?? '858'; // ADDED: Set deliveryAddressId
           deliveryAddressId.value =
-              int.parse(cart.data!.deliveryAddressId ?? '0') ??
-                  _homeController.selectedAddressId.value;
+              int.parse(cart.data!.deliveryAddressId ?? '0');
           deliveryDistance.value = cart.data!.deliveryDistance ?? '0';
           final fetchedCharge = cart.data!.porterDeliveryCharge ?? 0.0;
           //  cart.data!.deliveryCharge ?? 0.0;
@@ -121,7 +113,7 @@ class CartController extends GetxController {
           couponAmount.value = cart.data!.coupon?.couponAmount ?? 0.0;
           couponId.value = cart.data!.coupon?.couponId?.toString() ?? '';
           averagePreparationTime.value =
-              cart.data!.averagePreparationTime.toString() ?? '30';
+              cart.data!.averagePreparationTime.toString();
           isHrs.value = cart.data!.isHrs ?? 0; // Set is_hrs
           deliverySlots.assignAll(cart.data!.deliverySlots);
           deliverySlots.assignAll(cart.data!.deliverySlots.map((slot) {
@@ -134,6 +126,13 @@ class CartController extends GetxController {
               : 1;
           calculateTotals();
           logger.i('Cart fetched successfully: ${cartItems.length} items');
+
+          // Check if delivery address is missing
+          if (deliveryAddressId.value == null || deliveryAddressId.value == 0) {
+            Future.delayed(const Duration(milliseconds: 300), () {
+              _showAddAddressDialog();
+            });
+          }
         } else {
           logger.e('Cart fetch failed: ${cart.message}');
           Get.snackbar('Error', cart.message ?? 'Failed to fetch cart');
@@ -622,6 +621,73 @@ class CartController extends GetxController {
         ],
       ),
     );
+  }
+
+  /// Show dialog to prompt user to add a delivery address
+  void _showAddAddressDialog() {
+    // Get the current context from a global navigator state
+    // Using Get.context to access the current context
+    final BuildContext? context = Get.context;
+    if (context == null) {
+      logger.w('Cannot show address dialog: no context available');
+      return;
+    }
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text(
+          'Delivery Address',
+          style: GoogleFonts.poppins(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: AppColors.primary,
+          ),
+        ),
+        content: Text(
+          'Please add a delivery address to proceed',
+          style: GoogleFonts.poppins(
+            fontSize: 14,
+            color: Colors.grey[700],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              // Show address selection modal
+              _showAddressSelectionModal(context);
+            },
+            child: Text(
+              'OK',
+              style: GoogleFonts.poppins(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.primary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Show address selection modal and reload cart after selection
+  void _showAddressSelectionModal(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => const AddressSelectionModal(),
+    ).then((_) {
+      // Reload cart after address is selected
+      Future.delayed(const Duration(milliseconds: 500), () {
+        fetchCart();
+      });
+    });
   }
 
   @override

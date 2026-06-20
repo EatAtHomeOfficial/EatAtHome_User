@@ -94,6 +94,7 @@ class CartScreen extends StatelessWidget {
                         ],
                       ),
                     ),
+                    const Gap(15),
                     GestureDetector(
                       onTap: () => controller.deliveryAddressId.value == null ||
                               controller.deliveryAddressId.value == 0

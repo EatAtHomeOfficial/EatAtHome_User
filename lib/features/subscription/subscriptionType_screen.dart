@@ -1,10 +1,7 @@
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shimmer/shimmer.dart';
 import '../../core/controllers/subscription_controller.dart';
 import '../../core/routes/app_router.dart';
 import '../../core/utils/constants/app_color_constants.dart';
@@ -20,7 +17,6 @@ class SubscriptionTypeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     controller.fetchSubscriptionPlans();
     // controller.fetchBanners();
-    final width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: Stack(
@@ -130,52 +126,53 @@ class SubscriptionTypeScreen extends StatelessWidget {
             ),
           ),
 
-          // Bottom Banner
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 200.0),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: HoverAnimation(
-                  onTap: () {
-                    // // Handle contact us action
-                    // shareToWhatsApp("Hi i need a custom subscription plan",
-                    //     phoneNumber: "9384778907");
-                  },
-                  scaleAmount: 0.98,
-                  child: Obx(
-                    () => controller.isLoadingPlans.value
-                        ? Shimmer.fromColors(
-                            child: Container(
-                              width: width,
-                              height: 200,
-                            ),
-                            baseColor: Colors.grey[300]!,
-                            highlightColor: Colors.grey[100]!,
-                          )
-                        : ScaleInAnimation(
-                            delay: const Duration(milliseconds: 500),
-                            beginScale: 0.95,
-                            child: Container(
-                              margin:
-                                  const EdgeInsets.symmetric(horizontal: 0.0),
-                              height: 150,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                image: DecorationImage(
-                                  image: CachedNetworkImageProvider(
-                                      controller.banner.value),
-                                  fit: BoxFit.fill,
-                                ),
-                              ),
-                            ),
-                          ),
-                  ),
-                ),
-              ),
-            ),
-          ),
+          // // Bottom Banner
+          // Align(
+          //   alignment: Alignment.bottomCenter,
+          //   child: Padding(
+          //     padding: const EdgeInsets.only(bottom: 200.0),
+          //     child: Padding(
+          //       padding: const EdgeInsets.symmetric(horizontal: 16),
+          //       child: HoverAnimation(
+          //         onTap: () {
+          //           // // Handle contact us action
+          //           // shareToWhatsApp("Hi i need a custom subscription plan",
+          //           //     phoneNumber: "9384778907");
+          //         },
+          //         scaleAmount: 0.98,
+          //         child: Obx(
+          //           () => controller.isLoadingPlans.value
+          //               ? Shimmer.fromColors(
+          //                   child: Container(
+          //                     width: width,
+          //                     height: 200,
+          //                   ),
+          //                   baseColor: Colors.grey[300]!,
+          //                   highlightColor: Colors.grey[100]!,
+          //                 )
+          //               : ScaleInAnimation(
+          //                   delay: const Duration(milliseconds: 500),
+          //                   beginScale: 0.95,
+          //                   child: Container(
+          //                     margin:
+          //                         const EdgeInsets.symmetric(horizontal: 0.0),
+          //                     height: 150,
+          //                     decoration: BoxDecoration(
+          //                       borderRadius: BorderRadius.circular(12),
+          //                       image: DecorationImage(
+          //                         image: CachedNetworkImageProvider(
+          //                             controller.banner.value),
+          //                         fit: BoxFit.fill,
+          //                       ),
+          //                     ),
+          //                   ),
+          //                 ),
+          //         ),
+          //       ),
+          //     ),
+          //   ),
+          // ),
+
           Align(
             alignment: Alignment.bottomCenter,
             child: Padding(

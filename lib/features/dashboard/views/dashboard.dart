@@ -3,10 +3,26 @@ import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 import '../../../core/controllers/dashboard_controller.dart';
 import '../../../core/utils/constants/app_color_constants.dart';
-import '../../auth/views/login_screen.dart';
 import '../../subscription/subscriptionType_screen.dart';
 import 'cart_screen.dart';
 import 'home_screen.dart';
+
+class CircularNotchedClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    final Path path = Path();
+    path.addRect(Rect.fromLTWH(0, 0, size.width, size.height));
+    final double notchRadius = 35.0; // Adjust to match FAB size and margin
+    final double notchCenterX = size.width / 2;
+    path.addOval(
+        Rect.fromCircle(center: Offset(notchCenterX, 0), radius: notchRadius));
+    path.fillType = PathFillType.evenOdd;
+    return path;
+  }
+
+  @override
+  bool shouldReclip(CustomClipper<Path> oldClipper) => false;
+}
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({Key? key}) : super(key: key);
@@ -16,8 +32,10 @@ class DashboardScreen extends StatelessWidget {
     final DashboardController controller = Get.find<DashboardController>();
     final int initialIndex = controller.initialIndex;
 
-    final AppColors appColors = Get.find();
-    const double bottomBarHeight = 75.0; // Match BottomAppBar height
+    final double screenWidth = MediaQuery.of(context).size.width;
+    final double iconSize =
+        screenWidth * 0.07; // Responsive icon size based on screen width
+    const double bottomBarHeight = 60.0; // Match BottomAppBar height
 
     final List<Widget> pages = [
       // if (controller.storageService.isLoggedIn())
@@ -28,9 +46,13 @@ class DashboardScreen extends StatelessWidget {
       CartScreen(), // index 2
     ];
 
-    return WillPopScope(
-      onWillPop: () async {
-        return await controller.handleBackPress();
+    return PopScope(
+      canPop: false, // Prevents the app from closing immediately
+      onPopInvoked: (didPop) async {
+        if (didPop) {
+          return;
+        }
+        await controller.handleBackPress();
       },
       child: Obx(() => Scaffold(
             extendBody: true, // Allow body to extend behind BottomAppBar
@@ -57,40 +79,36 @@ class DashboardScreen extends StatelessWidget {
                   child: AnimatedOpacity(
                     opacity: controller.isBottomBarVisible.value ? 1.0 : 0.0,
                     duration: const Duration(milliseconds: 200),
-                    child: ClipRRect(
-                      child: BottomAppBar(
-                        shape: const CircularNotchedRectangle(),
-                        notchMargin: 4.0,
+                    child: ClipPath(
+                      clipper: CircularNotchedClipper(),
+                      child: Container(
                         height: bottomBarHeight,
                         color: Colors.white,
-                        clipBehavior: Clip.antiAlias,
-                        child: Container(
-                          // color: Colors.amber,
-                          // height: 100,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceAround,
-                            children: [
-                              InkWell(
-                                onTap: () => controller.changeIndex(0),
-                                child: Image.asset(
-                                  "assets/img/calender_bottom2.png",
-                                  scale: 0.6,
-                                ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          children: [
+                            InkWell(
+                              onTap: () => controller.changeIndex(0),
+                              child: Image.asset(
+                                "assets/img/calender_bottom2.png",
+                                height: iconSize,
+                                width: iconSize,
+                                fit: BoxFit.contain,
                               ),
-                              const SizedBox(
-                                  width:
-                                      56), // Increased from 48 for larger icons
-                              InkWell(
-                                onTap: () => controller.changeIndex(2),
-                                child: Image.asset(
-                                  "assets/img/cart.png",
-                                  scale: 0.6,
-                                  // height: 25, // Increased from 30
-                                  // width: 25, // Increased from 30
-                                ),
+                            ),
+                            const SizedBox(
+                                width:
+                                    56), // Space for the floating action button
+                            InkWell(
+                              onTap: () => controller.changeIndex(2),
+                              child: Image.asset(
+                                "assets/img/cart.png",
+                                height: iconSize,
+                                width: iconSize,
+                                fit: BoxFit.contain,
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     ),

@@ -49,8 +49,20 @@ class HomeScreen extends StatelessWidget {
     //  final controller = Get.find<HomeController>();
     Logger().i('Initial index received: $initialIndex');
 
-    HomeController controller =
-        Get.put(HomeController(initialTab: initialIndex), permanent: true);
+    // Check if controller already exists, if so update the tab index, otherwise create it
+    late HomeController controller;
+    if (Get.isRegistered<HomeController>()) {
+      controller = Get.find<HomeController>();
+      // Update the initial tab if it's different from current
+      if (controller.initialTab != initialIndex) {
+        controller.initialTab = initialIndex;
+        controller.setInitialIndex(initialIndex);
+      }
+    } else {
+      controller =
+          Get.put(HomeController(initialTab: initialIndex), permanent: true);
+    }
+
     final DashboardController dashboardController =
         Get.find<DashboardController>();
     final LocationService locationService = Get.find<LocationService>();

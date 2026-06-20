@@ -19,7 +19,8 @@ class SubscriptionCart extends StatefulWidget {
 }
 
 class _SubscriptionCartState extends State<SubscriptionCart> {
-  bool _populatedFromPending = false;
+  int? _lastPopulatedSubscriptionId;
+  String? _lastPopulatedUpdatedAt;
 
   @override
   void initState() {
@@ -30,7 +31,10 @@ class _SubscriptionCartState extends State<SubscriptionCart> {
       final ctrl = Get.find<SubscriptionController>();
       // fetch latest pending subscription and duration options
       ctrl.fetchPendingSubscription();
-      ctrl.fetchSubscriptionMeals();
+      // Only fetch meals if we don't already have subscription detail data
+      if (ctrl.subscriptionDetail.value == null) {
+        ctrl.fetchSubscriptionMeals();
+      }
     });
   }
 
@@ -106,13 +110,19 @@ class _SubscriptionCartState extends State<SubscriptionCart> {
           );
         }
 
-        // populate editable fields only once - deferred to after build
-        if (!_populatedFromPending) {
+        // populate editable fields whenever subscription data changes
+        // Track by both ID and updated_at timestamp to detect edits to the same subscription
+        final currentSubId = subscription.id;
+        final currentUpdatedAt = subscription.updatedAt;
+
+        if (currentSubId != _lastPopulatedSubscriptionId ||
+            currentUpdatedAt != _lastPopulatedUpdatedAt) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted && !_populatedFromPending) {
+            if (mounted) {
               ctrl.populateFromPendingSubscription(subscription);
               setState(() {
-                _populatedFromPending = true;
+                _lastPopulatedSubscriptionId = currentSubId;
+                _lastPopulatedUpdatedAt = currentUpdatedAt;
               });
             }
           });
