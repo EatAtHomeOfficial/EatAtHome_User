@@ -722,7 +722,7 @@ class HomeController extends GetxController
       double displayDistance = actualDistance;
 
       String result;
-      if (displayDistance <= 8) {
+      if (displayDistance <= 10) {
         result = "${displayDistance.toStringAsFixed(1)} km";
       } else {
         result = "Out of delivery range";

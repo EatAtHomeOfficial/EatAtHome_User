@@ -306,7 +306,7 @@ class KitchenController extends GetxController
       double distance =
           await _getDistance(userLat, userLng, restaurantLat, restaurantLng);
 
-      isOutsideDeliveryRange.value = distance > 8.0;
+      isOutsideDeliveryRange.value = distance > 10.0;
       _hasShownDeliveryRangePopup = false;
       Logger().i(
           'Kitchen distance: ${distance.toStringAsFixed(2)} km, Outside range: ${isOutsideDeliveryRange.value}');

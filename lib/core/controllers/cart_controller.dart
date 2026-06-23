@@ -124,7 +124,7 @@ class CartController extends GetxController {
           enjoy.value = cartItems.isNotEmpty
               ? int.tryParse(cartItems[0].enjoy ?? '1') ?? 1
               : 1;
-          calculateTotals();
+          await calculateTotals();
           logger.i('Cart fetched successfully: ${cartItems.length} items');
 
           // Check if delivery address is missing
@@ -181,7 +181,7 @@ class CartController extends GetxController {
           logger.i('Cart item updated: ID $cartId, Quantity $quantity');
         }
         cartItems.refresh();
-        calculateTotals();
+        await calculateTotals();
 
         // Navigate to dashboard home if cart becomes empty and was initially not empty
         if (cartItems.isEmpty && !_wasCartInitiallyEmpty) {
@@ -210,7 +210,7 @@ class CartController extends GetxController {
     await updateCartItem(cartId, 0);
   }
 
-  void calculateTotals() {
+  Future<void> calculateTotals() async {
     subtotal.value = 0.0;
     cartItems.forEach((item) {
       if (item.food != null &&
@@ -241,6 +241,24 @@ class CartController extends GetxController {
     //         baseDeliveryCharge.value > 0)
     //     ? baseDeliveryCharge.value
     //     : 0.0;
+
+    // Automatically remove coupon if subtotal drops below 200
+    if (couponId.value.isNotEmpty && subtotal.value < 200) {
+      logger.i(
+          'Coupon removed automatically: Subtotal (${subtotal.value.toStringAsFixed(2)}) is below 200');
+
+      // Call API to remove coupon
+      final success = await apiService.removeCartCoupon();
+      if (success) {
+        couponId.value = '';
+        couponAmount.value = 0.0;
+        Get.snackbar('Info', 'Coupon removed: Subtotal must be at least 200');
+        logger.i('Coupon removed via API successfully');
+      } else {
+        logger.e('Failed to remove coupon via API');
+        Get.snackbar('Error', 'Failed to remove coupon');
+      }
+    }
 
     total.value = subtotal.value +
         taxAmount.value +
@@ -516,9 +534,9 @@ class CartController extends GetxController {
     }
   }
 
-  void notifyCartUpdate() {
+  Future<void> notifyCartUpdate() async {
     cartItems.refresh();
-    calculateTotals();
+    await calculateTotals();
     logger.i('Cart updated, notifying listeners');
   }
 
