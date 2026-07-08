@@ -41,6 +41,9 @@ class SubscriptionController extends GetxController
   String breakfastPrice = "";
   String lunchPrice = "";
   String dinnerPrice = "";
+  String breakfastPriceNonVeg = "";
+  String lunchPriceNonVeg = "";
+  String dinnerPriceNonVeg = "";
   var breakfastCount = 0.obs;
   var lunchCount = 0.obs;
   var dinnerCount = 0.obs;
@@ -230,14 +233,17 @@ class SubscriptionController extends GetxController
         if (meal.type == "Breakfast") {
           breakfastMenus.assignAll(meal.menu!);
           breakfastPrice = meal.price ?? "";
+          breakfastPriceNonVeg = meal.priceNonVeg ?? meal.price ?? "";
         }
         if (meal.type == "Lunch") {
           lunchMenus.assignAll(meal.menu!);
           lunchPrice = meal.price ?? "";
+          lunchPriceNonVeg = meal.priceNonVeg ?? meal.price ?? "";
         }
         if (meal.type == "Dinner") {
           dinnerMenus.assignAll(meal.menu!);
           dinnerPrice = meal.price ?? "";
+          dinnerPriceNonVeg = meal.priceNonVeg ?? meal.price ?? "";
         }
       }
 

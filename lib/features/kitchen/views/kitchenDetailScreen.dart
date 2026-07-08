@@ -1494,7 +1494,7 @@ class KitchenDetailScreen extends StatelessWidget {
                               item.description ?? "",
                               style: GoogleFonts.poppins(
                                 fontSize: 12,
-                                color: AppColors.greyColor,
+                                color: AppColors.blackColor.withOpacity(0.7),
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,

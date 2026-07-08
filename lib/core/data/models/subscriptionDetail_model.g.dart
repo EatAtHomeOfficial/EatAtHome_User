@@ -61,6 +61,7 @@ Meal _$MealFromJson(Map<String, dynamic> json) => Meal(
           ?.map((e) => Menu.fromJson(e as Map<String, dynamic>))
           .toList(),
       price: _stringFromJson(json['price']),
+      priceNonVeg: json['price_non_veg'] as String?,
     );
 
 Map<String, dynamic> _$MealToJson(Meal instance) => <String, dynamic>{
@@ -68,6 +69,7 @@ Map<String, dynamic> _$MealToJson(Meal instance) => <String, dynamic>{
       'name': instance.name,
       'menu': instance.menu,
       'price': instance.price,
+      'price_non_veg': instance.priceNonVeg,
     };
 
 Menu _$MenuFromJson(Map<String, dynamic> json) => Menu(

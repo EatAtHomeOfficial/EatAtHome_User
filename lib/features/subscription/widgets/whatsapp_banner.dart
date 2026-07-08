@@ -34,7 +34,7 @@ class CustomOrderCard extends StatelessWidget {
                     text: const TextSpan(
                       children: [
                         TextSpan(
-                          text: "For Custom orders\nplease reach us in\n",
+                          text: "For custom orders\nreach us @\n",
                           style: TextStyle(
                             color: Colors.white,
                             fontSize: 17,

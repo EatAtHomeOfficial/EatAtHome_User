@@ -87,6 +87,7 @@ class Meal {
     required this.name,
     required this.menu,
     required this.price,
+    required this.priceNonVeg,
   });
 
   @JsonKey(fromJson: _stringFromJson)
@@ -97,6 +98,8 @@ class Meal {
   final List<Menu>? menu;
   @JsonKey(fromJson: _stringFromJson)
   final String? price;
+  @JsonKey(name: 'price_non_veg')
+  final String? priceNonVeg;
 
   factory Meal.fromJson(Map<String, dynamic> json) => _$MealFromJson(json);
 

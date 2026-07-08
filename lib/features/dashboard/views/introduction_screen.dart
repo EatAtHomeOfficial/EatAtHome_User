@@ -107,7 +107,7 @@ class IntroductionScreen extends StatelessWidget {
                       Text(
                         "Good food.",
                         style: GoogleFonts.poppins(
-                          fontSize: 25,
+                          fontSize: 20,
                           fontWeight: FontWeight.w800,
                           color: Colors.black,
                           height: 1.0,
@@ -117,7 +117,7 @@ class IntroductionScreen extends StatelessWidget {
                       Text(
                         "Made at home.",
                         style: GoogleFonts.poppins(
-                          fontSize: 25,
+                          fontSize: 20,
                           fontWeight: FontWeight.w800,
                           color: const Color(0xff5E7F18),
                           height: 1.0,
@@ -153,28 +153,28 @@ class IntroductionScreen extends StatelessWidget {
                         familyCount: "300+ families",
                         rating: 4.8,
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 10),
                       const MealSubscriptionCard(),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 10),
                       const ActionOptionsRow(),
-                      const SizedBox(height: 20),
-                      OfferBannerCard(
-                        imagePath: "assets/img/introduction/gift_box.png",
-                        title: "Get 20% OFF",
-                        subtitle: "on your first subscription",
-                        onTap: () {
-                          if (storageService.isLoggedIn())
-                            Get.toNamed(AppRoutes.subscriptionType);
-                          else
-                            Get.toNamed(AppRoutes.login);
-                        },
-                      ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 10),
+                      // OfferBannerCard(
+                      //   imagePath: "assets/img/introduction/gift_box.png",
+                      //   title: "Get 20% OFF",
+                      //   subtitle: "on your first subscription",
+                      //   onTap: () {
+                      //     if (storageService.isLoggedIn())
+                      //       Get.toNamed(AppRoutes.subscriptionType);
+                      //     else
+                      //       Get.toNamed(AppRoutes.login);
+                      //   },
+                      // ),
+                      // const SizedBox(height: 20),
                       const TrustBadgesRow(
                         items: [
                           TrustBadgeItem(
                             icon: Icons.eco_outlined,
-                            title: "No\nPreservatives",
+                            title: "Natural\nIngredients",
                           ),
                           TrustBadgeItem(
                             icon: Icons.verified_user_outlined,

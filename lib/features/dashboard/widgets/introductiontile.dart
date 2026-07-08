@@ -151,7 +151,7 @@ class ActionOptionsRow extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: ActionOptionCard(
-            title: "Become a Home Chef",
+            title: "Join as a Home Chef",
             titleColor: const Color(0xffF76B1C),
             description: "Share your cooking skills & earn",
             imagePath: "assets/img/introduction/home_chef.png",
