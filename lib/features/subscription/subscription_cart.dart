@@ -143,17 +143,20 @@ class _SubscriptionCartState extends State<SubscriptionCart> {
                       {
                         'title': '${'Breakfast'.tr}',
                         'qty': ctrl.breakfastCount,
+                        'vegSelected': ctrl.breakfastIsVeg,
                         'icon':
                             'assets/img/subscription/breakfast_background.jpg'
                       },
                       {
                         'title': '${'Lunch'.tr}',
                         'qty': ctrl.lunchCount,
+                        'vegSelected': ctrl.lunchIsVeg,
                         'icon': 'assets/img/subscription/lunch_background.jpg'
                       },
                       {
                         'title': '${'Dinner'.tr}',
                         'qty': ctrl.dinnerCount,
+                        'vegSelected': ctrl.dinnerIsVeg,
                         'icon': 'assets/img/subscription/dinner_background.jpg'
                       },
                     ]
@@ -164,6 +167,7 @@ class _SubscriptionCartState extends State<SubscriptionCart> {
                         .map((item) => _buildMealCardEditable(
                               title: item['title'] as String,
                               quantityRx: item['qty'] as RxInt,
+                              vegSelected: item['vegSelected'] as RxBool,
                               iconPath: item['icon'] as String,
                             ))
                         .toList(),
@@ -316,6 +320,7 @@ class _SubscriptionCartState extends State<SubscriptionCart> {
   Widget _buildMealCardEditable({
     required String title,
     required RxInt quantityRx,
+    required RxBool vegSelected,
     required String iconPath,
   }) {
     return Obx(
@@ -349,8 +354,15 @@ class _SubscriptionCartState extends State<SubscriptionCart> {
                   children: [
                     Row(
                       children: [
-                        Image.asset("assets/img/veg_icon.png",
-                            height: 20, width: 25),
+                        Obx(
+                          () => Image.asset(
+                            vegSelected.value
+                                ? "assets/img/veg_icon.png"
+                                : "assets/img/non_veg_icon.png",
+                            height: 20,
+                            width: 25,
+                          ),
+                        ),
                         const Gap(6),
                         Text(
                           title,

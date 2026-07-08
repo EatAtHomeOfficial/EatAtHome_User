@@ -55,12 +55,12 @@ Map<String, dynamic> _$DurationOptionToJson(DurationOption instance) =>
     };
 
 Meal _$MealFromJson(Map<String, dynamic> json) => Meal(
-      type: json['type'] as String?,
-      name: json['name'] as String?,
+      type: _stringFromJson(json['type']),
+      name: _stringFromJson(json['name']),
       menu: (json['menu'] as List<dynamic>?)
           ?.map((e) => Menu.fromJson(e as Map<String, dynamic>))
           .toList(),
-      price: json['price'] as String?,
+      price: _stringFromJson(json['price']),
     );
 
 Map<String, dynamic> _$MealToJson(Meal instance) => <String, dynamic>{
@@ -71,14 +71,16 @@ Map<String, dynamic> _$MealToJson(Meal instance) => <String, dynamic>{
     };
 
 Menu _$MenuFromJson(Map<String, dynamic> json) => Menu(
-      id: json['id'] as String?,
-      day: json['day'] as String?,
-      name: json['name'] as String?,
+      id: _stringFromJson(json['id']),
+      day: _stringFromJson(json['day']),
+      name: _stringFromJson(json['name']),
       image: json['image'],
-      isVeg: json['is_veg'] as bool?,
+      isVeg: _boolFromJson(json['is_veg']),
+      mainDish: _stringFromJson(json['main_dish']),
+      sideDish: _stringFromJson(json['side_dish']),
       calories: json['calories'],
-      daysnumber: json['daysnumber'] as String?,
-      chutneys: json['chutneys'] as String?,
+      daysnumber: _stringFromJson(json['daysnumber']),
+      chutneys: _stringFromJson(json['chutneys']),
     );
 
 Map<String, dynamic> _$MenuToJson(Menu instance) => <String, dynamic>{
@@ -86,6 +88,8 @@ Map<String, dynamic> _$MenuToJson(Menu instance) => <String, dynamic>{
       'day': instance.day,
       'name': instance.name,
       'image': instance.image,
+      'main_dish': instance.mainDish,
+      'side_dish': instance.sideDish,
       'daysnumber': instance.daysnumber,
       'chutneys': instance.chutneys,
       'is_veg': instance.isVeg,

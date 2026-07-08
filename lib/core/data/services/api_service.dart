@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:get/get.dart' hide FormData;
@@ -1124,7 +1123,9 @@ class ApiService extends GetxService {
     }
   }
 
-  Future<bool> applyCoupon({
+  /// Attempts to apply a coupon and returns a result map
+  /// { 'success': bool, 'message': String? }
+  Future<Map<String, dynamic>> applyCoupon({
     required int kitchenId,
     required String couponCode,
   }) async {
@@ -1141,13 +1142,17 @@ class ApiService extends GetxService {
         // options: Options(headers: {'Authorization': token}),
       );
 
-      // The API returns {"success":true,"message":"..."} on success
-      return resp.data['success'] == true;
+      // The API returns {"success":true,"message":"..."}
+      return {
+        'success': resp.data['success'] == true,
+        'message': resp.data['message'] as String?
+      };
     } on DioException catch (e) {
-      Get.snackbar('Error', e.response?.data['message'] ?? 'Apply failed',
-          backgroundColor: Colors.white);
       Logger().e(e);
-      return false;
+      return {
+        'success': false,
+        'message': e.response?.data['message'] ?? 'Apply failed'
+      };
     }
   }
 
@@ -1168,6 +1173,8 @@ class ApiService extends GetxService {
   Future<SubscriptionDetail?> getSubscriptionMeal(int planId) async {
     try {
       final response = await _dio.get("/subscriptionmeal/$planId");
+      Logger().d("Subscription detail Response: ${response.realUri}");
+
       Logger().i("Subscription detail Response: ${response.data}");
 
       return SubscriptionDetail.fromJson(response.data);
@@ -1225,7 +1232,7 @@ class ApiService extends GetxService {
     try {
       Logger().i("Fetching pending subscription for user: $userId");
       final response = await _dio.get("/subscription/pending/$userId");
-      Logger().i("Pending subscription response: ${response.data}");
+      Logger().i("Pending subscription response: ${response.realUri}");
 
       if (response.statusCode == 200) {
         return SubscriptionPendingResponse.fromJson(response.data);

@@ -112,24 +112,21 @@ class DashboardController extends GetxController {
     Logger().i(
         "Back pressed. Current index: ${currentIndex.value}, Stack = $tabStack");
 
-    /// If on home screen (index 1), always navigate back to introduction screen
-    if (currentIndex.value == 1) {
-      Logger().i("On home screen, navigating back to introduction");
-      Get.offNamed(AppRoutes.introduction);
-      return false; // do NOT exit app
-    }
-
-    /// Go back if more than one screen in history
+    /// Go back within tab history if more than one screen has been visited
     if (tabStack.length > 1) {
       tabStack.removeLast();
       int prev = tabStack.last;
 
       currentIndex.value = prev;
 
+      Logger()
+          .i("Popped tab stack. New current index: $prev, Stack = $tabStack");
       return false; // do NOT exit app
     }
 
-    /// Only one tab remains → exit app directly
-    return true; // Exit app
+    /// Stack exhausted (only the root tab remains) → go to introduction screen
+    Logger().i("Tab stack exhausted, navigating back to introduction");
+    Get.offNamed(AppRoutes.introduction);
+    return false; // do NOT exit app
   }
 }

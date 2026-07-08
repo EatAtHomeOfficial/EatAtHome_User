@@ -49,6 +49,10 @@ class SubscriptionController extends GetxController
   var showLunchMenu = false.obs;
   var showDinnerMenu = false.obs;
 
+  var breakfastIsVeg = true.obs;
+  var lunchIsVeg = true.obs;
+  var dinnerIsVeg = true.obs;
+
   var selectedDuration = ''.obs; // 0-3 days | Weekly | Monthly
   final RxnInt selectedDurationOptionId = RxnInt();
   var excludeWeekends = false.obs;
@@ -135,6 +139,30 @@ class SubscriptionController extends GetxController
     currentCarouselIndex.value = index;
   }
 
+  bool get isPremiumPlanSelected =>
+      selectedType.value.toLowerCase() == 'premium';
+
+  void selectPlanType(String type) {
+    selectedType.value = type;
+  }
+
+  int _getPlanIdForSelectedType() {
+    final plans = subscriptionData.value?.data?.planType;
+    if (plans == null || plans.isEmpty) return 1;
+
+    if (selectedType.value.toLowerCase() == 'premium') {
+      final premiumPlan =
+          plans.firstWhereOrNull((p) => p.planName?.toLowerCase() == 'premium');
+      if (premiumPlan?.planId != null) {
+        return premiumPlan!.planId!;
+      }
+    }
+
+    final standardPlan =
+        plans.firstWhereOrNull((p) => p.planName?.toLowerCase() == 'standard');
+    return standardPlan?.planId ?? plans.first.planId ?? 1;
+  }
+
   // Future<void> fetchBanners() async {
   //   try {
   //     isLoadingBanner.value = true;
@@ -180,7 +208,9 @@ class SubscriptionController extends GetxController
     try {
       isLoadingMeals.value = true;
 
-      final response = await _apiService.getSubscriptionMeal(1);
+      final response = await _apiService.getSubscriptionMeal(
+        _getPlanIdForSelectedType(),
+      );
 
       if (response == null || response.data == null) {
         Get.snackbar("Error", "Unable to load meals");
@@ -188,6 +218,12 @@ class SubscriptionController extends GetxController
       }
 
       subscriptionDetail.value = response;
+
+      if (isPremiumPlanSelected) {
+        breakfastIsVeg.value = true;
+        lunchIsVeg.value = true;
+        dinnerIsVeg.value = true;
+      }
 
       // extract meals
       for (var meal in response.data!.meals!) {
@@ -267,30 +303,6 @@ class SubscriptionController extends GetxController
     final start = selectedDateRange.value!.start;
     final end = calculateEndDate(start);
     selectedDateRange.value = DateTimeRange(start: start, end: end);
-  }
-
-  // Count weekends (Saturday + Sunday pairs) in a date range
-  int _countWeekendsInRange(DateTime start, DateTime end) {
-    int weekendCount = 0;
-    DateTime current = DateTime(start.year, start.month, start.day);
-    final endDate = DateTime(end.year, end.month, end.day);
-
-    while (current.isBefore(endDate) || current.isAtSameMomentAs(endDate)) {
-      // Check if current day is Saturday
-      if (current.weekday == DateTime.saturday) {
-        // Check if Sunday is also within the range
-        final sunday = current.add(const Duration(days: 1));
-        if (sunday.isBefore(endDate) || sunday.isAtSameMomentAs(endDate)) {
-          weekendCount++;
-          // Skip to Monday to avoid counting the same weekend twice
-          current = current.add(const Duration(days: 2));
-          continue;
-        }
-      }
-      current = current.add(const Duration(days: 1));
-    }
-
-    return weekendCount;
   }
 
   // Auto calculate end - Dynamic based on duration options
@@ -457,6 +469,16 @@ class SubscriptionController extends GetxController
     dinnerCount.value =
         int.tryParse(sub.dinnerQuantity ?? '0') ?? dinnerCount.value;
 
+    if (sub.isBreakfastVegNonVeg != null) {
+      breakfastIsVeg.value = sub.isBreakfastVegNonVeg!;
+    }
+    if (sub.isLunchVegNonVeg != null) {
+      lunchIsVeg.value = sub.isLunchVegNonVeg!;
+    }
+    if (sub.isDinnerVegNonVeg != null) {
+      dinnerIsVeg.value = sub.isDinnerVegNonVeg!;
+    }
+
     // duration option id if present
     if (sub.durationOptionId != null) {
       final parsedId = int.tryParse(sub.durationOptionId!);
@@ -552,7 +574,7 @@ class SubscriptionController extends GetxController
         DateTime(range.start.year, range.start.month, range.start.day);
     final end = DateTime(range.end.year, range.end.month, range.end.day);
 
-    final planId = subscriptionData.value?.data?.planType?.first.planId ?? 1;
+    final planId = _getPlanIdForSelectedType();
 
     // Resolve latitude and longitude from selected address (or fallback)
     final latitude = _parseDouble(selectedAddressMap?['latitude'], 0.0);
@@ -572,6 +594,9 @@ class SubscriptionController extends GetxController
       "dinner_quantity": dinnerCount.value,
       if (durationOptionId != null) "duration_option_id": durationOptionId,
       "is_exclude_saturday_sunday": excludeWeekends.value ? "1" : "0",
+      "is_breakfast_veg_non_veg": breakfastIsVeg.value,
+      "is_lunch_veg_non_veg": lunchIsVeg.value,
+      "is_dinner_veg_non_veg": dinnerIsVeg.value,
       "start_date":
           "${start.year.toString().padLeft(4, '0')}-${start.month.toString().padLeft(2, '0')}-${start.day.toString().padLeft(2, '0')}",
       "end_date":

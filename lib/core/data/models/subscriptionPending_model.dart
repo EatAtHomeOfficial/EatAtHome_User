@@ -43,6 +43,9 @@ class SubscriptionPendingData {
   final String? breakfastQuantity;
   final String? lunchQuantity;
   final String? dinnerQuantity;
+  final bool? isBreakfastVegNonVeg;
+  final bool? isLunchVegNonVeg;
+  final bool? isDinnerVegNonVeg;
 
   SubscriptionPendingData({
     this.id,
@@ -69,6 +72,9 @@ class SubscriptionPendingData {
     this.breakfastQuantity,
     this.lunchQuantity,
     this.dinnerQuantity,
+    required this.isBreakfastVegNonVeg,
+    required this.isLunchVegNonVeg,
+    required this.isDinnerVegNonVeg,
   });
 
   factory SubscriptionPendingData.fromJson(Map<String, dynamic> json) {
@@ -97,53 +103,9 @@ class SubscriptionPendingData {
       breakfastQuantity: json['breakfast_quantity']?.toString(),
       lunchQuantity: json['lunch_quantity']?.toString(),
       dinnerQuantity: json['dinner_quantity']?.toString(),
+      isBreakfastVegNonVeg: json["is_breakfast_veg_non_veg"],
+      isLunchVegNonVeg: json["is_lunch_veg_non_veg"],
+      isDinnerVegNonVeg: json["is_dinner_veg_non_veg"],
     );
   }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

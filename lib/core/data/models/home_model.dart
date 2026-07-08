@@ -4,6 +4,7 @@ class GetHome {
     required this.popular,
     required this.nearbyText,
     required this.banner,
+    required this.dynamicImage,
   });
 
   final Trending? trending;
@@ -12,6 +13,7 @@ class GetHome {
 
   final String? nearbyText;
   final String? banner;
+  final String? dynamicImage;
 
   factory GetHome.fromJson(Map<String, dynamic> json) {
     return GetHome(
@@ -23,6 +25,9 @@ class GetHome {
       banner: json["banner_image_url"] == null
           ? null
           : json["banner_image_url"] as String,
+      dynamicImage: json["dynamic_image"] == null
+          ? null
+          : json["dynamic_image"] as String,
     );
   }
 
@@ -31,6 +36,7 @@ class GetHome {
         "popular": popular?.toJson(),
         "nearby_text": nearbyText,
         "banner": banner,
+        "dynamic_image": dynamicImage,
       };
 }
 
@@ -87,6 +93,7 @@ class RestaurantElement {
     required this.customRate,
     required this.rate,
     required this.media,
+    required this.foods,
     required this.preprationTime,
   });
 
@@ -104,6 +111,7 @@ class RestaurantElement {
   final String? rate;
   final String? preprationTime;
   final List<Media> media;
+  final List<Food> foods;
 
   factory RestaurantElement.fromJson(Map<String, dynamic> json) {
     return RestaurantElement(
@@ -119,6 +127,9 @@ class RestaurantElement {
       customRate: json["custom_rate"],
       preprationTime: json["prepration_time"],
       rate: json["rate"],
+      foods: json["foods"] == null
+          ? []
+          : List<Food>.from(json["foods"]!.map((x) => Food.fromJson(x))),
       media: json["media"] == null
           ? []
           : List<Media>.from(json["media"]!.map((x) => Media.fromJson(x))),
@@ -138,6 +149,7 @@ class RestaurantElement {
         "custom_rate": customRate,
         "rate": rate,
         "media": media.map((x) => x.toJson()).toList(),
+        "foods": foods.map((x) => x?.toJson()).toList(),
       };
 }
 
@@ -302,5 +314,95 @@ class TrendingDatum {
         "longitude": longitude,
         "restaurant": restaurant?.toJson(),
         "media": media.map((x) => x.toJson()).toList(),
+      };
+}
+
+class Food {
+  Food({
+    required this.id,
+    required this.name,
+    required this.price,
+    required this.discountPrice,
+    required this.description,
+    required this.restaurantId,
+    required this.cuisineId,
+    required this.categoryId,
+    required this.timeSlots,
+    required this.foodPreparationTime,
+    required this.preorderPreprationTime,
+    required this.isSignatureFood,
+    required this.isVeg,
+    required this.isAvailable,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.media,
+  });
+
+  final int? id;
+
+  final String? name;
+
+  final int? price;
+  final String? discountPrice;
+  final String? description;
+
+  final int? restaurantId;
+  final String? cuisineId;
+  final String? categoryId;
+
+  final dynamic timeSlots;
+  final String? foodPreparationTime;
+  final dynamic preorderPreprationTime;
+
+  final String? isSignatureFood;
+  final String? isVeg;
+  final String? isAvailable;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+
+  final List<Media> media;
+
+  factory Food.fromJson(Map<String, dynamic> json) {
+    return Food(
+      id: json["id"],
+      name: json["name"],
+      price: json["price"],
+      discountPrice: json["discount_price"],
+      description: json["description"],
+      restaurantId: json["restaurant_id"],
+      cuisineId: json["cuisine_id"],
+      categoryId: json["category_id"],
+      timeSlots: json["time_slots"],
+      foodPreparationTime: json["food_preparation_time"] ?? "",
+      preorderPreprationTime: json["preorder_prepration_time"] ?? "",
+      isSignatureFood: json["is_signature_food"],
+      isVeg: json["is_veg"],
+      isAvailable: json["is_available"],
+      createdAt: DateTime.tryParse(json["created_at"] ?? ""),
+      updatedAt: DateTime.tryParse(json["updated_at"] ?? ""),
+      media: json["media"] == null
+          ? []
+          : List<Media>.from(json["media"]!.map((x) => Media.fromJson(x))),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        "id": id,
+        "name": name,
+        "price": price,
+        "discount_price": discountPrice,
+        "description": description,
+        "restaurant_id": restaurantId,
+        "cuisine_id": cuisineId,
+        "category_id": categoryId,
+        "time_slots": timeSlots,
+        "food_preparation_time": foodPreparationTime,
+        "preorder_prepration_time": preorderPreprationTime,
+        "is_signature_food": isSignatureFood,
+        "is_veg": isVeg,
+        "is_available": isAvailable,
+        "created_at": createdAt?.toIso8601String(),
+        "updated_at": updatedAt?.toIso8601String(),
+        "media": media.map((x) => x?.toJson()).toList(),
       };
 }

@@ -16,6 +16,7 @@ import '../../../core/data/services/paytabs_service.dart';
 import '../config/app_config.dart';
 import '../data/models/cart_model.dart';
 import '../data/services/api_service.dart';
+import '../utils/notification_helper.dart';
 import '../data/services/storage_service.dart';
 import '../utils/constants/app_color_constants.dart';
 import '../utils/widgets/locationList_modal.dart';
@@ -124,7 +125,7 @@ class CartController extends GetxController {
           enjoy.value = cartItems.isNotEmpty
               ? int.tryParse(cartItems[0].enjoy ?? '1') ?? 1
               : 1;
-          await calculateTotals();
+          await calculateTotals(showCouponAutoRemoveInfo: false);
           logger.i('Cart fetched successfully: ${cartItems.length} items');
 
           // Check if delivery address is missing
@@ -181,7 +182,7 @@ class CartController extends GetxController {
           logger.i('Cart item updated: ID $cartId, Quantity $quantity');
         }
         cartItems.refresh();
-        await calculateTotals();
+        await calculateTotals(showCouponAutoRemoveInfo: true);
 
         // Navigate to dashboard home if cart becomes empty and was initially not empty
         if (cartItems.isEmpty && !_wasCartInitiallyEmpty) {
@@ -210,7 +211,7 @@ class CartController extends GetxController {
     await updateCartItem(cartId, 0);
   }
 
-  Future<void> calculateTotals() async {
+  Future<void> calculateTotals({bool showCouponAutoRemoveInfo = false}) async {
     subtotal.value = 0.0;
     cartItems.forEach((item) {
       if (item.food != null &&
@@ -232,31 +233,28 @@ class CartController extends GetxController {
             (restaurant.defaultTax! / 100)
         : 0.0;
 
-    // Apply delivery charge if distance > 10 km or subtotal < 200.
-    // Use the original value stored in `baseDeliveryCharge` so that the
-    // charge can be reinstated when the condition toggles.  also fix the
-    // literal (`08` is not valid) and parse against distance properly.
-    // final distance = _parseDeliveryDistance(deliveryDistance.value);
-    // deliveryCharge.value = ((distance > 8.0 || subtotal.value < 200) &&
-    //         baseDeliveryCharge.value > 0)
-    //     ? baseDeliveryCharge.value
-    //     : 0.0;
-
     // Automatically remove coupon if subtotal drops below 200
-    if (couponId.value.isNotEmpty && subtotal.value < 200) {
+    if (couponId.value.isNotEmpty &&
+        couponAmount.value > 0 &&
+        subtotal.value < 200) {
       logger.i(
           'Coupon removed automatically: Subtotal (${subtotal.value.toStringAsFixed(2)}) is below 200');
 
-      // Call API to remove coupon
       final success = await apiService.removeCartCoupon();
       if (success) {
         couponId.value = '';
         couponAmount.value = 0.0;
-        Get.snackbar('Info', 'Coupon removed: Subtotal must be at least 200');
+        if (showCouponAutoRemoveInfo) {
+          NotificationHelper.show(
+              'Info', 'Coupon removed: Subtotal must be at least 200');
+        }
         logger.i('Coupon removed via API successfully');
       } else {
         logger.e('Failed to remove coupon via API');
-        Get.snackbar('Error', 'Failed to remove coupon');
+        if (showCouponAutoRemoveInfo) {
+          NotificationHelper.show('Error', 'Failed to remove coupon',
+              isError: true);
+        }
       }
     }
 
@@ -281,14 +279,18 @@ class CartController extends GetxController {
       return;
     }
     //cartItems[0]!.food!.restaurant!.id!, code
-    final success = await apiService.applyCoupon(
-        kitchenId: cartItems[0]!.food!.restaurant!.id!, couponCode: code);
+    final result = await apiService.applyCoupon(
+        kitchenId: cartItems[0].food!.restaurant!.id!, couponCode: code);
+    final bool success = result['success'] == true;
+    final String? message = result['message'] as String?;
+
     if (success) {
-      Get.snackbar('Success', 'Coupon applied');
+      NotificationHelper.show('Success', 'Coupon applied');
       // refresh cart details to update totals/coupon fields
       await fetchCart();
     } else {
-      Get.snackbar('Error', 'Invalid coupon code');
+      // NotificationHelper.show('Error', message ?? 'Invalid coupon code',
+      //     isError: true);
     }
   }
 

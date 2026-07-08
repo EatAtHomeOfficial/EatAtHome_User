@@ -2,6 +2,20 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'subscriptionDetail_model.g.dart';
 
+String? _stringFromJson(dynamic value) =>
+    value == null ? null : value.toString();
+
+bool? _boolFromJson(dynamic value) {
+  if (value == null) return null;
+  if (value is bool) return value;
+  if (value is num) return value == 1;
+  if (value is String) {
+    final normalized = value.toLowerCase();
+    return normalized == '1' || normalized == 'true';
+  }
+  return null;
+}
+
 @JsonSerializable()
 class SubscriptionDetail {
   SubscriptionDetail({
@@ -75,9 +89,13 @@ class Meal {
     required this.price,
   });
 
+  @JsonKey(fromJson: _stringFromJson)
   final String? type;
+
+  @JsonKey(fromJson: _stringFromJson)
   final String? name;
   final List<Menu>? menu;
+  @JsonKey(fromJson: _stringFromJson)
   final String? price;
 
   factory Meal.fromJson(Map<String, dynamic> json) => _$MealFromJson(json);
@@ -93,19 +111,32 @@ class Menu {
     required this.name,
     required this.image,
     required this.isVeg,
+    required this.mainDish,
+    required this.sideDish,
     required this.calories,
     required this.daysnumber,
     required this.chutneys,
   });
 
+  @JsonKey(name: 'id', fromJson: _stringFromJson)
   final String? id;
+
+  @JsonKey(fromJson: _stringFromJson)
   final String? day;
+
+  @JsonKey(fromJson: _stringFromJson)
   final String? name;
   final dynamic image;
+  @JsonKey(name: 'main_dish', fromJson: _stringFromJson)
+  final String? mainDish;
+  @JsonKey(name: 'side_dish', fromJson: _stringFromJson)
+  final String? sideDish;
+  @JsonKey(fromJson: _stringFromJson)
   final String? daysnumber;
+  @JsonKey(fromJson: _stringFromJson)
   final String? chutneys;
 
-  @JsonKey(name: 'is_veg')
+  @JsonKey(name: 'is_veg', fromJson: _boolFromJson)
   final bool? isVeg;
   final dynamic calories;
 

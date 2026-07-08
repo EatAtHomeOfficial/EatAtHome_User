@@ -11,6 +11,7 @@ import '../data/models/kitchen_detailBy_category.dart';
 import '../data/models/kitchen_detail_model.dart';
 
 import '../data/services/api_service.dart';
+import '../utils/notification_helper.dart';
 import '../data/services/location_service.dart';
 import '../data/services/storage_service.dart';
 import '../routes/app_router.dart';
@@ -24,6 +25,7 @@ class KitchenController extends GetxController
   VoidCallback? _tabControllerListener;
   var isVeg = true.obs;
   var selectedTabIndex = 0.obs;
+  var activeCategoryId = ''.obs;
   var kitchen = Rxn<KitchenDetail>();
   var tabDataList = <Map<String, String>>[].obs;
   var foodsByCategory = <String, List<The9>>{}.obs;
@@ -115,6 +117,7 @@ class KitchenController extends GetxController
     }
 
     isCurriesAndSidesSelected.value = true;
+    activeCategoryId.value = curriesAndSidesCategoryId;
     // Load foods for category 12 if not already loaded
     if (!foodsByCategory.containsKey(curriesAndSidesCategoryId) ||
         isLoading[curriesAndSidesCategoryId] != true) {
@@ -173,11 +176,15 @@ class KitchenController extends GetxController
   // Method to deselect Curries & Sides and return to normal tab selection
   Future<void> deselectCurriesAndSides() async {
     isCurriesAndSidesSelected.value = false;
-    // Load foods for the previously selected tab
+
     if (tabDataList.isNotEmpty && selectedTabIndex.value < tabDataList.length) {
       final categoryId = tabDataList[selectedTabIndex.value]['categoryId']!;
-      await loadFoods(categoryId, forceRefresh: true);
-      Logger().i('Curries & Sides deselected, loading category: $categoryId');
+      activeCategoryId.value = categoryId;
+      if (!foodsByCategory.containsKey(categoryId) ||
+          isLoading[categoryId] != true) {
+        await loadFoods(categoryId, forceRefresh: true);
+      }
+      Logger().i('Curries & Sides deselected, keeping category: $categoryId');
     } else {
       Logger().i('Curries & Sides deselected, returning to normal tabs');
     }
@@ -204,16 +211,21 @@ class KitchenController extends GetxController
     if (isApplyingCoupon.value) return;
 
     isApplyingCoupon.value = true;
-    final success = await apiService.applyCoupon(
+    final result = await apiService.applyCoupon(
       kitchenId: Get.arguments['kitchen_id'] ?? 293,
       couponCode: coupon.code!,
     );
+    final bool success = result['success'] == true;
+    final String? message = result['message'] as String?;
 
     if (success) {
       appliedCoupon.value = coupon;
-      Get.snackbar('Success', 'Coupon ${coupon.code} applied!');
+      NotificationHelper.show('Success', 'Coupon ${coupon.code} applied!');
     } else {
       appliedCoupon.value = null;
+      if (message != null && message.isNotEmpty) {
+        NotificationHelper.show('Error', message, isError: true);
+      }
     }
     isApplyingCoupon.value = false;
   }
@@ -427,29 +439,55 @@ class KitchenController extends GetxController
     await Future.delayed(const Duration(milliseconds: 50));
 
     tabController = TabController(length: tabDataList.length, vsync: this);
-    _tabControllerListener = () {
+    _tabControllerListener = () async {
       if (!tabController!.indexIsChanging &&
           selectedTabIndex.value != tabController!.index) {
-        // Prevent tab change if Curries & Sides is selected
-        if (isCurriesAndSidesSelected.value) {
-          // Reset to previous index to prevent tab change
-          // tabController!.animateTo(selectedTabIndex.value);
-          // return;
+        final newIndex = tabController!.index;
 
-          deselectCurriesAndSides();
+        if (newIndex < 0 || newIndex >= tabDataList.length) {
+          return;
         }
-        // Deselect Curries & Sides when a tab is manually selected
-        selectedTabIndex.value = tabController!.index;
-        loadFoods(tabDataList[selectedTabIndex.value]['categoryId']!,
-            forceRefresh: true);
+
+        if (isCurriesAndSidesSelected.value) {
+          isCurriesAndSidesSelected.value = false;
+        }
+
+        selectedTabIndex.value = newIndex;
+        final categoryId = tabDataList[newIndex]['categoryId']!;
+        activeCategoryId.value = categoryId;
+        await loadFoods(
+          categoryId,
+          forceRefresh: true,
+        );
       }
     };
     tabController!.addListener(_tabControllerListener!);
 
+    // int initialIndex = determineInitialTab();
+    // selectedTabIndex.value = initialIndex;
+    // tabController?.animateTo(initialIndex);
+    // loadFoods(tabDataList[initialIndex]['categoryId']!, forceRefresh: true);
     int initialIndex = determineInitialTab();
     selectedTabIndex.value = initialIndex;
     tabController?.animateTo(initialIndex);
-    loadFoods(tabDataList[initialIndex]['categoryId']!, forceRefresh: true);
+
+    final initialCategory = tabDataList[initialIndex]['categoryId']!;
+    activeCategoryId.value = initialCategory;
+
+    /// Load current category
+    await loadFoods(
+      initialCategory,
+      forceRefresh: true,
+    );
+
+    /// NEW
+    /// preload Curries & Sides
+    if (initialCategory != curriesAndSidesCategoryId) {
+      loadFoods(
+        curriesAndSidesCategoryId,
+        forceRefresh: true,
+      );
+    }
   }
 
   int determineInitialTab() {
@@ -509,30 +547,39 @@ class KitchenController extends GetxController
     }
   }
 
-  void toggleVegNonVeg(bool value) {
+  Future<void> toggleVegNonVeg(bool value) async {
     isVeg.value = value;
     foodsByCategory.clear();
     isLoading.clear();
 
-    // If Curries & Sides is selected, fetch category 12, otherwise fetch selected tab's category
-    if (isCurriesAndSidesSelected.value) {
-      loadFoods(curriesAndSidesCategoryId, forceRefresh: true);
-      Logger().i('Veg mode: $value, fetching Curries & Sides (category 12)');
-    } else {
-      loadFoods(tabDataList[selectedTabIndex.value]['categoryId']!,
-          forceRefresh: true);
+    final categoryId = isCurriesAndSidesSelected.value
+        ? curriesAndSidesCategoryId
+        : (tabDataList.isNotEmpty && selectedTabIndex.value < tabDataList.length
+            ? tabDataList[selectedTabIndex.value]['categoryId']!
+            : curriesAndSidesCategoryId);
+
+    activeCategoryId.value = categoryId;
+
+    if (categoryId != curriesAndSidesCategoryId) {
+      await Future.wait([
+        loadFoods(categoryId, forceRefresh: true),
+        loadFoods(curriesAndSidesCategoryId, forceRefresh: true),
+      ]);
       Logger().i(
-          'Veg mode: $value, fetching category: ${tabDataList[selectedTabIndex.value]['categoryId']}');
+          'Veg mode: $value, fetching category: $categoryId and Curries & Sides (category 12)');
+    } else {
+      await loadFoods(curriesAndSidesCategoryId, forceRefresh: true);
+      Logger().i('Veg mode: $value, fetching Curries & Sides (category 12)');
     }
   }
 
   List<The9> getFilteredItems(int tabIndex) {
-    // If Curries & Sides is selected, return only category 12 items
-    if (isCurriesAndSidesSelected.value) {
-      return foodsByCategory[curriesAndSidesCategoryId] ?? [];
-    }
-    // Otherwise, return items for the selected tab
-    var categoryId = tabDataList[tabIndex]['categoryId']!;
+    final categoryId = activeCategoryId.value.isNotEmpty
+        ? activeCategoryId.value
+        : (isCurriesAndSidesSelected.value
+            ? curriesAndSidesCategoryId
+            : tabDataList[tabIndex]['categoryId']!);
+
     return foodsByCategory[categoryId] ?? [];
   }
 
