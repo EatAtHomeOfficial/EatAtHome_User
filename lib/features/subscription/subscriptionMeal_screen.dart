@@ -1716,56 +1716,60 @@ class SubscriptionMealScreen extends StatelessWidget {
               return const SizedBox();
             }
 
-            return Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(0),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF9D978),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: CustomPaint(
-                        painter: _DashedBorderPainter(
-                          color: Color(0xFF2E5E1A),
-                          strokeWidth: 2,
-                          radius: 12,
-                          dashLength: 10,
-                          gapLength: 5,
+            return Center(
+              child: Container(
+                width: 250,
+                padding: const EdgeInsets.all(0),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF9D978),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Stack(
+                    children: [
+                      Positioned.fill(
+                        child: CustomPaint(
+                          painter: _DashedBorderPainter(
+                            color: Color(0xFF2E5E1A),
+                            strokeWidth: 2,
+                            radius: 12,
+                            dashLength: 10,
+                            gapLength: 5,
+                          ),
                         ),
                       ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 0),
-                      child: Row(
-                        children: [
-                          Image.asset(
-                            "assets/img/subscription/sub_meal_optionStart.png",
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              _getDurationText(
-                                ctrl.selectedDuration.value,
-                              ),
-                              style: GoogleFonts.poppins(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 0),
+                        child: Row(
+                          children: [
+                            Image.asset(
+                              "assets/img/subscription/sub_meal_optionStart.png",
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Center(
+                                child: Text(
+                                  _getDurationText(
+                                    ctrl.selectedDuration.value,
+                                  ),
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                          Image.asset(
-                            "assets/img/subscription/sub_meal_optionEnd.png",
-                            height: 50,
-                            width: 50,
-                          ),
-                        ],
+                            Image.asset(
+                              "assets/img/subscription/sub_meal_optionEnd.png",
+                              height: 50,
+                              width: 50,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             );

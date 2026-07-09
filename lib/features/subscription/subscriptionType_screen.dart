@@ -43,8 +43,8 @@ class SubscriptionTypeScreen extends StatelessWidget {
               child: CircleAvatar(
                 radius: 25,
                 backgroundColor: Colors.white,
-                child: SvgPicture.asset(
-                  "assets/img/subscription/subscriptionType_cart.svg",
+                child: Image.asset(
+                  "assets/img/subscription/subscriptionType_cart.png",
                   fit: BoxFit.contain,
                 ),
               ),

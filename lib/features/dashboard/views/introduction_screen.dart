@@ -1,19 +1,12 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:gap/gap.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../../../core/controllers/introduction_controller.dart';
-import '../../../core/controllers/language_controller.dart';
 import '../../../core/data/services/storage_service.dart';
-import '../../../core/routes/app_router.dart';
 import '../../../core/utils/constants/app_color_constants.dart';
-import '../../../core/utils/widgets/language_selection_dialog.dart';
 import '../widgets/introductiontile.dart';
 import '../widgets/meal_subscription_card.dart';
-import '../widgets/offer_banner_card.dart';
 import '../widgets/trustbadge_row.dart';
 import '../widgets/trusted_by_widget.dart';
 
@@ -27,35 +20,35 @@ class IntroductionScreen extends StatelessWidget {
     IntroductionController controller = Get.put(
       IntroductionController(),
     );
-    double width = MediaQuery.of(context).size.width;
+    // double width = MediaQuery.of(context).size.width;
 
-    final List<Map<String, dynamic>> cards = [
-      {
-        'image': 'assets/img/order_now.png',
-        'heading': 'order_now'.tr,
-        'description': 'Home made foods delivered in 60 minutes.'.tr,
-        'backgroundImage': 'assets/img/introduction/orderNow_background.png',
-      },
-      {
-        'image': 'assets/img/order_later.png',
-        'heading': 'pre_order'.tr,
-        'description': 'Schedule your orders for a hassle-free experience.'.tr,
-        'backgroundImage': 'assets/img/introduction/preorder_background.png',
-      },
-      {
-        'image': 'assets/img/subscription_icon.png',
-        'heading': 'subscription'.tr,
-        'description': 'Flexible weekly and monthly plans.'.tr,
-        'backgroundImage':
-            'assets/img/introduction/subscription_background.png',
-      },
-      {
-        'image': 'assets/img/home_chef_icon.png',
-        'heading': 'become a homechef'.tr,
-        'description': 'Share your culinary expertise.'.tr,
-        'backgroundImage': 'assets/img/introduction/homechef_background.png',
-      },
-    ];
+    // final List<Map<String, dynamic>> cards = [
+    //   {
+    //     'image': 'assets/img/order_now.png',
+    //     'heading': 'order_now'.tr,
+    //     'description': 'Home made foods delivered in 60 minutes.'.tr,
+    //     'backgroundImage': 'assets/img/introduction/orderNow_background.png',
+    //   },
+    //   {
+    //     'image': 'assets/img/order_later.png',
+    //     'heading': 'pre_order'.tr,
+    //     'description': 'Schedule your orders for a hassle-free experience.'.tr,
+    //     'backgroundImage': 'assets/img/introduction/preorder_background.png',
+    //   },
+    //   {
+    //     'image': 'assets/img/subscription_icon.png',
+    //     'heading': 'subscription'.tr,
+    //     'description': 'Flexible weekly and monthly plans.'.tr,
+    //     'backgroundImage':
+    //         'assets/img/introduction/subscription_background.png',
+    //   },
+    //   {
+    //     'image': 'assets/img/home_chef_icon.png',
+    //     'heading': 'become a homechef'.tr,
+    //     'description': 'Share your culinary expertise.'.tr,
+    //     'backgroundImage': 'assets/img/introduction/homechef_background.png',
+    //   },
+    // ];
 
     return WillPopScope(
       onWillPop: () async {
