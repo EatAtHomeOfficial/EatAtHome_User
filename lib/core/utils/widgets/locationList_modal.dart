@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -8,18 +7,39 @@ import '../../data/services/location_service.dart';
 import '../../routes/app_router.dart';
 import '../constants/app_color_constants.dart';
 
-class AddressSelectionModal extends StatelessWidget {
+class AddressSelectionModal extends StatefulWidget {
   const AddressSelectionModal({Key? key}) : super(key: key);
 
-  void _showDeleteConfirmationDialog(BuildContext context, HomeController controller, int index) {
+  @override
+  State<AddressSelectionModal> createState() => _AddressSelectionModalState();
+}
+
+class _AddressSelectionModalState extends State<AddressSelectionModal> {
+  late final HomeController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = Get.find<HomeController>();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        controller.fetchAddresses();
+      }
+    });
+  }
+
+  void _showDeleteConfirmationDialog(
+      BuildContext context, HomeController controller, int index) {
     showDialog(
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           title: Text(
             'Confirm Deletion',
-            style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.black),
+            style: GoogleFonts.poppins(
+                fontSize: 18, fontWeight: FontWeight.w600, color: Colors.black),
           ),
           content: Text(
             'Are you sure you want to delete this address?',
@@ -30,13 +50,19 @@ class AddressSelectionModal extends StatelessWidget {
               onPressed: () => Navigator.of(dialogContext).pop(),
               child: Text(
                 'Cancel',
-                style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.primary),
+                style: GoogleFonts.poppins(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary),
               ),
             ),
             Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
-                gradient: LinearGradient(colors: [AppColors.primaryColororange, AppColors.primaryColorLiteorange]),
+                gradient: LinearGradient(colors: [
+                  AppColors.primaryColororange,
+                  AppColors.primaryColorLiteorange
+                ]),
               ),
               child: TextButton(
                 onPressed: () {
@@ -45,7 +71,10 @@ class AddressSelectionModal extends StatelessWidget {
                 },
                 child: Text(
                   'Delete',
-                  style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white),
+                  style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white),
                 ),
               ),
             ),
@@ -57,7 +86,6 @@ class AddressSelectionModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final HomeController controller = Get.find<HomeController>();
     final LocationService locationService = Get.find<LocationService>();
     return DraggableScrollableSheet(
       initialChildSize: 0.7,
@@ -72,7 +100,8 @@ class AddressSelectionModal extends StatelessWidget {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
+                padding:
+                    const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
@@ -80,7 +109,10 @@ class AddressSelectionModal extends StatelessWidget {
                     const Gap(5),
                     Text(
                       'Select a Location',
-                      style: GoogleFonts.poppins(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.black),
+                      style: GoogleFonts.poppins(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.black),
                     ),
                   ],
                 ),
@@ -88,25 +120,31 @@ class AddressSelectionModal extends StatelessWidget {
               Container(
                 margin: const EdgeInsets.symmetric(horizontal: 20),
                 padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(color: Colors.grey[200], borderRadius: BorderRadius.circular(10)),
+                decoration: BoxDecoration(
+                    color: Colors.grey[200],
+                    borderRadius: BorderRadius.circular(10)),
                 child: Column(
                   children: [
                     InkWell(
                       onTap: () {
-                        controller.logger.i('Selected current location: ${locationService.currentAddress.value}');
+                        controller.logger.i(
+                            'Selected current location: ${locationService.currentAddress.value}');
                         controller.selectAddress({
                           'type': 'Current',
                           'fullAddress': locationService.currentAddress.value,
                           'phone': 'N/A',
-                          'latitude': locationService.currentPosition.value?.latitude,
-                          'longitude': locationService.currentPosition.value?.longitude,
+                          'latitude':
+                              locationService.currentPosition.value?.latitude,
+                          'longitude':
+                              locationService.currentPosition.value?.longitude,
                         });
                         controller.selectedAddressId.value = 0;
                         Navigator.pop(context);
                       },
                       child: Row(
                         children: [
-                          Icon(Icons.my_location_outlined, color: Colors.redAccent),
+                          Icon(Icons.my_location_outlined,
+                              color: Colors.redAccent),
                           const Gap(10),
                           Expanded(
                             child: Column(
@@ -114,11 +152,14 @@ class AddressSelectionModal extends StatelessWidget {
                               children: [
                                 Text(
                                   'Use Current Location',
-                                  style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600),
+                                  style: GoogleFonts.poppins(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600),
                                 ),
                                 Obx(() => Text(
                                       locationService.currentAddress.value,
-                                      style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey),
+                                      style: GoogleFonts.poppins(
+                                          fontSize: 12, color: Colors.grey),
                                     )),
                               ],
                             ),
@@ -138,7 +179,8 @@ class AddressSelectionModal extends StatelessWidget {
                           const Gap(10),
                           Text(
                             'Add Address',
-                            style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600),
+                            style: GoogleFonts.poppins(
+                                fontSize: 14, fontWeight: FontWeight.w600),
                           ),
                         ],
                       ),
@@ -158,20 +200,28 @@ class AddressSelectionModal extends StatelessWidget {
                             onTap: () {
                               controller.selectAddress(address);
                               // FIXED: Safely handle null id
-                              controller.selectedAddressId.value = address['id'] != 0 ? address['id'] as int : 0;
+                              controller.selectedAddressId.value =
+                                  address['id'] != 0 ? address['id'] as int : 0;
                               Navigator.pop(context);
                             },
                             child: Container(
-                              margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                              margin: const EdgeInsets.symmetric(
+                                  horizontal: 20, vertical: 10),
                               padding: const EdgeInsets.all(10),
                               // FIXED: Safely handle null id for highlighting
                               decoration: BoxDecoration(
-                                color: controller.selectedAddressId.value == (address['id'] != 0 ? address['id'] as int : 0)
+                                color: controller.selectedAddressId.value ==
+                                        (address['id'] != 0
+                                            ? address['id'] as int
+                                            : 0)
                                     ? AppColors.primary.withOpacity(0.1)
                                     : Colors.white,
                                 borderRadius: BorderRadius.circular(10),
                                 boxShadow: [
-                                  BoxShadow(color: Colors.grey.withOpacity(0.2), blurRadius: 4, offset: const Offset(0, 2)),
+                                  BoxShadow(
+                                      color: Colors.grey.withOpacity(0.2),
+                                      blurRadius: 4,
+                                      offset: const Offset(0, 2)),
                                 ],
                               ),
                               child: Row(
@@ -182,24 +232,30 @@ class AddressSelectionModal extends StatelessWidget {
                                       shape: BoxShape.circle,
                                       color: AppColors.primary.withOpacity(0.1),
                                     ),
-                                    child: Icon(Icons.location_on, color: AppColors.primary, size: 20),
+                                    child: Icon(Icons.location_on,
+                                        color: AppColors.primary, size: 20),
                                   ),
                                   const Gap(10),
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           address['type'] ?? 'Home',
-                                          style: GoogleFonts.poppins(fontSize: 14, fontWeight: FontWeight.w600),
+                                          style: GoogleFonts.poppins(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w600),
                                         ),
                                         Text(
                                           address['fullAddress'] ?? '',
-                                          style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey),
+                                          style: GoogleFonts.poppins(
+                                              fontSize: 12, color: Colors.grey),
                                         ),
                                         Text(
                                           address['phone'] ?? '',
-                                          style: GoogleFonts.poppins(fontSize: 12, color: Colors.grey),
+                                          style: GoogleFonts.poppins(
+                                              fontSize: 12, color: Colors.grey),
                                         ),
                                       ],
                                     ),
@@ -208,16 +264,22 @@ class AddressSelectionModal extends StatelessWidget {
                                     onPressed: () {
                                       // FIXED: Only navigate to edit if id is not null
                                       if (address['id'] != null) {
-                                        Get.toNamed(AppRoutes.addAddress, arguments: {'address': address});
+                                        Get.toNamed(AppRoutes.addAddress,
+                                            arguments: {'address': address});
                                       } else {
-                                        Get.snackbar('Error', 'Cannot edit address with invalid ID');
+                                        Get.snackbar('Error',
+                                            'Cannot edit address with invalid ID');
                                       }
                                     },
-                                    icon:  Icon(Icons.edit, color: AppColors.primary),
+                                    icon: Icon(Icons.edit,
+                                        color: AppColors.primary),
                                   ),
                                   IconButton(
-                                    onPressed: () => _showDeleteConfirmationDialog(context, controller, index),
-                                    icon: const Icon(Icons.delete, color: Colors.red),
+                                    onPressed: () =>
+                                        _showDeleteConfirmationDialog(
+                                            context, controller, index),
+                                    icon: const Icon(Icons.delete,
+                                        color: Colors.red),
                                   ),
                                 ],
                               ),

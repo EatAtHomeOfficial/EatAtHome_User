@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:in_app_update/in_app_update.dart';
 import 'package:logger/logger.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -14,10 +16,26 @@ class SplashController extends GetxController {
   final StorageService storageService = Get.find<StorageService>();
   final Logger logger = Logger();
 
+  final RxString loadingText = ''.obs;
+
+  final List<String> loadingMessages = [
+    "Connecting you with nearby home chefs...",
+    "Preparing fresh homemade goodness...",
+    "Bringing home-cooked meals to your doorstep...",
+    "No preservatives. Just home-cooked food.",
+    "Finding the best home kitchens near you...",
+  ];
+
   @override
   void onInit() {
     super.onInit();
+    _setRandomLoadingMessage();
     _initializeApp();
+  }
+
+  void _setRandomLoadingMessage() {
+    final random = Random();
+    loadingText.value = loadingMessages[random.nextInt(loadingMessages.length)];
   }
 
   Future<void> _initializeApp() async {

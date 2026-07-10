@@ -6,6 +6,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:google_places_autocomplete_text_field/google_places_autocomplete_text_field.dart';
 import '../../../core/controllers/home_controller.dart';
 import '../../../core/data/services/location_service.dart';
+import '../../../core/data/services/storage_service.dart';
 import '../../../core/utils/constants/app_color_constants.dart';
 
 class AddAddressScreen extends StatelessWidget {
@@ -335,11 +336,20 @@ class _AddressConfirmationModalState extends State<AddressConfirmationModal> {
   final TextEditingController fullAddressController = TextEditingController();
   String? selectedAddressType;
   bool isDefault = false;
+  bool orderForSomeone = false;
+  String savedName = '';
+  String savedPhone = '';
 
   @override
   void initState() {
     super.initState();
     fullAddressController.text = widget.selectedAddress;
+
+    final storageService = Get.find<StorageService>();
+    final Map<String, dynamic>? userProfile = storageService.getUserProfile();
+    savedName = userProfile?['user_name']?.toString() ?? '';
+    savedPhone = userProfile?['user_mobile_number']?.toString() ?? '';
+
     if (widget.addressToEdit != null) {
       receiverNameController.text = widget.addressToEdit!['receiverName'] ?? '';
       receiverContactController.text = widget.addressToEdit!['phone'] ?? '';
@@ -347,6 +357,8 @@ class _AddressConfirmationModalState extends State<AddressConfirmationModal> {
       selectedAddressType = widget.addressToEdit!['type'] ?? 'Home';
       isDefault = widget.addressToEdit!['isDefault'] == 1;
     } else {
+      receiverNameController.text = savedName;
+      receiverContactController.text = savedPhone;
       selectedAddressType = 'Home';
     }
   }
@@ -389,6 +401,110 @@ class _AddressConfirmationModalState extends State<AddressConfirmationModal> {
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
                       color: Colors.black),
+                ),
+                const Gap(10),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: orderForSomeone
+                        ? AppColors.primary.withOpacity(0.06)
+                        : Colors.grey.shade50,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: orderForSomeone
+                          ? AppColors.primary.withOpacity(0.25)
+                          : Colors.grey.shade200,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.03),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: orderForSomeone
+                              ? AppColors.primary
+                              : Colors.white,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.06),
+                              blurRadius: 6,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Icon(
+                          Icons.person_add_alt_1_rounded,
+                          color: orderForSomeone
+                              ? Colors.white
+                              : AppColors.primary,
+                          size: 18,
+                        ),
+                      ),
+                      const Gap(12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Order for someone',
+                              style: GoogleFonts.poppins(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.black,
+                              ),
+                            ),
+                            const Gap(2),
+                            Text(
+                              'Use a different recipient name and phone',
+                              style: GoogleFonts.poppins(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w400,
+                                color: Colors.grey.shade600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Switch(
+                        value: orderForSomeone,
+                        onChanged: (value) {
+                          setState(() {
+                            orderForSomeone = value;
+                            if (orderForSomeone) {
+                              receiverNameController.clear();
+                              receiverContactController.clear();
+                            } else {
+                              receiverNameController.text =
+                                  widget.addressToEdit != null
+                                      ? widget.addressToEdit!['receiverName']
+                                              ?.toString() ??
+                                          ''
+                                      : savedName;
+                              receiverContactController.text =
+                                  widget.addressToEdit != null
+                                      ? widget.addressToEdit!['phone']
+                                              ?.toString() ??
+                                          ''
+                                      : savedPhone;
+                            }
+                          });
+                          widget.controller.logger
+                              .i('Order for someone: $orderForSomeone');
+                        },
+                        activeColor: Colors.white,
+                        activeTrackColor: AppColors.primary,
+                      ),
+                    ],
+                  ),
                 ),
                 const Gap(10),
                 Text(
@@ -442,12 +558,15 @@ class _AddressConfirmationModalState extends State<AddressConfirmationModal> {
                 const Gap(15),
                 TextFormField(
                   controller: receiverNameController,
+                  readOnly: !(orderForSomeone || widget.addressToEdit != null),
                   decoration: InputDecoration(
                     labelText: 'Receiver Name',
                     labelStyle:
                         GoogleFonts.poppins(fontSize: 14, color: Colors.grey),
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10)),
+                    filled: true,
+                    fillColor: Colors.grey[100],
                   ),
                   validator: (value) => value == null || value.trim().isEmpty
                       ? 'Please enter receiver name'
@@ -456,12 +575,15 @@ class _AddressConfirmationModalState extends State<AddressConfirmationModal> {
                 const Gap(10),
                 TextFormField(
                   controller: receiverContactController,
+                  readOnly: !(orderForSomeone || widget.addressToEdit != null),
                   decoration: InputDecoration(
                     labelText: 'Receiver Contact',
                     labelStyle:
                         GoogleFonts.poppins(fontSize: 14, color: Colors.grey),
                     border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10)),
+                    filled: true,
+                    fillColor: Colors.grey[100],
                   ),
                   keyboardType: TextInputType.number,
                   validator: (value) {

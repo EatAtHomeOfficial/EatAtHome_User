@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
@@ -34,6 +36,7 @@ class HomeController extends GetxController
   final RxBool isLoadingBanner = true.obs;
   final RxString bannerUrl = ''.obs; // Banner URL from fetchKitchens response
   final Logger logger = Logger();
+  bool _bannerPopupInProgress = false;
   final LocationService _locationService = Get.find<LocationService>();
   final ApiService _apiService = Get.find<ApiService>();
   final RxInt vegPreference = 0.obs;
@@ -91,11 +94,12 @@ class HomeController extends GetxController
 
     logger.d("isloggedin: ${_apiService.storageService.isLoggedIn()}");
     _locationWorker = ever(Get.find<LocationService>().currentPosition, (_) {
-      // final homeCtrl = Get.find<HomeController>();
       final api = Get.find<ApiService>();
       if (!api.storageService.isLoggedIn()) {
         setCurrentLocationAsDefault();
         fetchKitchens();
+      } else if (savedAddresses.isNotEmpty) {
+        _selectNearestSavedAddress();
       }
     });
 
@@ -242,46 +246,149 @@ class HomeController extends GetxController
         setCurrentLocationAsDefault();
         return;
       }
+
       final response = await _apiService.getDeliveryAddresses(userId);
       if (response.success == true) {
         savedAddresses.value =
             response.data?.map((datum) => datum.toMap()).toList() ?? [];
-        final defaultAddress =
-            savedAddresses.firstWhereOrNull((addr) => addr['isDefault'] == 1);
-        if (defaultAddress != null) {
-          selectAddress(defaultAddress);
-          selectedAddressId.value = defaultAddress['id'];
-        } else if (savedAddresses.isNotEmpty) {
-          selectAddress(savedAddresses.first);
-          // FIXED: Add null check for id
-          selectedAddressId.value = savedAddresses.first['id'] != null
-              ? savedAddresses.first['id'] as int
-              : null;
+
+        final nearestAddress = _getNearestSavedAddress(
+          addresses: savedAddresses,
+          currentPosition: _toLatLng(_locationService.currentPosition.value),
+        );
+
+        if (nearestAddress != null) {
+          selectAddress(nearestAddress);
+          selectedAddressId.value =
+              nearestAddress['id'] != null ? nearestAddress['id'] as int : null;
         } else {
-          setCurrentLocationAsDefault();
-          // selectedAddress.value = {
-          //   'type': 'Current',
-          //   'fullAddress': _locationService.currentAddress.value,
-          //   'phone': 'N/A',
-          //   'latitude': _locationService.currentPosition.value?.latitude,
-          //   'longitude': _locationService.currentPosition.value?.longitude,
-          // };
-          // selectedAddressId!.value = null;
-          // selectedLocality.value = _locationService.currentLocality.value;
+          final defaultAddress = savedAddresses.firstWhereOrNull(
+            (addr) => addr['isDefault'] == 1,
+          );
+          if (defaultAddress != null) {
+            selectAddress(defaultAddress);
+            selectedAddressId.value = defaultAddress['id'] != null
+                ? defaultAddress['id'] as int
+                : null;
+          } else if (savedAddresses.isNotEmpty) {
+            selectAddress(savedAddresses.first);
+            selectedAddressId.value = savedAddresses.first['id'] != null
+                ? savedAddresses.first['id'] as int
+                : null;
+          } else {
+            setCurrentLocationAsDefault();
+          }
         }
+
+        if (selectedAddress.value == null) {
+          setCurrentLocationAsDefault();
+        }
+
         logger.i(
             'Fetched ${savedAddresses.length} addresses, selectedAddressId: ${selectedAddressId.value}');
       } else {
         logger.e('Failed to fetch addresses: ${response.message}');
         setCurrentLocationAsDefault();
         fetchKitchens();
-        Get.snackbar('Error', "No addresses found");
+        Get.snackbar('Error', 'No addresses found');
       }
     } catch (e) {
       logger.e('Error fetching addresses: $e');
       setCurrentLocationAsDefault();
       Get.snackbar('Error', 'Failed to fetch addresses');
     }
+  }
+
+  LatLng? _toLatLng(Position? position) {
+    if (position == null) {
+      return null;
+    }
+    return LatLng(position.latitude, position.longitude);
+  }
+
+  void _selectNearestSavedAddress() {
+    if (savedAddresses.isEmpty) {
+      return;
+    }
+
+    final nearestAddress = _getNearestSavedAddress(
+      addresses: savedAddresses,
+      currentPosition: _toLatLng(_locationService.currentPosition.value),
+    );
+
+    if (nearestAddress != null) {
+      selectAddress(nearestAddress);
+      selectedAddressId.value =
+          nearestAddress['id'] != null ? nearestAddress['id'] as int : null;
+    }
+  }
+
+  Map<String, dynamic>? _getNearestSavedAddress({
+    required List<Map<String, dynamic>> addresses,
+    required LatLng? currentPosition,
+  }) {
+    if (addresses.isEmpty || currentPosition == null) {
+      return null;
+    }
+
+    Map<String, dynamic>? nearestAddress;
+    double? nearestDistance;
+
+    for (final address in addresses) {
+      final addressLat = _parseCoordinate(address['latitude']);
+      final addressLng = _parseCoordinate(address['longitude']);
+      if (addressLat == null || addressLng == null) {
+        continue;
+      }
+
+      final distanceMeters = _calculateDistanceMeters(
+        currentPosition.latitude,
+        currentPosition.longitude,
+        addressLat,
+        addressLng,
+      );
+
+      if (nearestAddress == null || distanceMeters < nearestDistance!) {
+        nearestAddress = address;
+        nearestDistance = distanceMeters;
+      }
+    }
+
+    return nearestAddress;
+  }
+
+  double _calculateDistanceMeters(
+    double startLat,
+    double startLng,
+    double endLat,
+    double endLng,
+  ) {
+    const earthRadius = 6371000.0;
+    final lat1 = startLat * (3.141592653589793 / 180);
+    final lat2 = endLat * (3.141592653589793 / 180);
+    final deltaLat = (endLat - startLat) * (3.141592653589793 / 180);
+    final deltaLng = (endLng - startLng) * (3.141592653589793 / 180);
+
+    final a = (math.sin(deltaLat / 2) * math.sin(deltaLat / 2)) +
+        (math.cos(lat1) *
+            math.cos(lat2) *
+            math.sin(deltaLng / 2) *
+            math.sin(deltaLng / 2));
+    final c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
+    return earthRadius * c;
+  }
+
+  double? _parseCoordinate(dynamic value) {
+    if (value == null) {
+      return null;
+    }
+    if (value is double) {
+      return value;
+    }
+    if (value is int) {
+      return value.toDouble();
+    }
+    return double.tryParse(value.toString());
   }
 
   void selectAddress(Map<String, dynamic> address) {
@@ -770,20 +877,32 @@ class HomeController extends GetxController
 
   // Check and show banner popup if not shown before (storage-based)
   void checkAndShowBannerPopup() {
-    // Check if banner popup has been shown before using storage
-    if (!_apiService.storageService.getHasShownBannerPopup()) {
-      // Show popup after a short delay to ensure UI is ready
-      Future.delayed(const Duration(milliseconds: 500), () {
-        showBannerPopup();
-      });
+    if (_apiService.storageService.getHasShownBannerPopup() ||
+        _bannerPopupInProgress) {
+      return;
     }
+
+    _bannerPopupInProgress = true;
+
+    Future.delayed(const Duration(milliseconds: 500), () {
+      if (_apiService.storageService.getHasShownBannerPopup()) {
+        _bannerPopupInProgress = false;
+        return;
+      }
+      showBannerPopup();
+    });
   }
 
   // Show banner popup dialog only for the first time
   void showBannerPopup() {
-    // Double check that banner hasn't been shown before
     if (_apiService.storageService.getHasShownBannerPopup()) {
+      _bannerPopupInProgress = false;
       logger.i('Banner popup already shown, skipping');
+      return;
+    }
+
+    if (Get.isDialogOpen ?? false) {
+      logger.i('Banner popup already open, skipping');
       return;
     }
 
@@ -849,6 +968,7 @@ class HomeController extends GetxController
                 child: GestureDetector(
                   onTap: () {
                     _apiService.storageService.saveHasShownBannerPopup(true);
+                    _bannerPopupInProgress = false;
                     logger.i('Banner popup marked as shown in storage');
                     Get.back();
                   },

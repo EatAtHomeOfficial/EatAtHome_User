@@ -29,6 +29,8 @@ class HomeScreen extends StatelessWidget {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   void _showAddressModal(BuildContext context) {
+    final controller = Get.find<HomeController>();
+    controller.fetchAddresses();
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -64,6 +66,12 @@ class HomeScreen extends StatelessWidget {
     final DashboardController dashboardController =
         Get.find<DashboardController>();
     final LocationService locationService = Get.find<LocationService>();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (Get.isRegistered<HomeController>()) {
+        controller.fetchAddresses();
+      }
+    });
 
     final ScrollController scrollController = ScrollController();
 

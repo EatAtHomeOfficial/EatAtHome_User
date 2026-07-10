@@ -79,11 +79,11 @@ class SearchHeaderWidget extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 0),
-              SvgPicture.asset(
-                "assets/icons/ic_leaf.svg",
-                width: 18,
-                height: 18,
-              ),
+              // SvgPicture.asset(
+              //   "assets/icons/ic_leaf.svg",
+              //   width: 18,
+              //   height: 18,
+              // ),
               // const SizedBox(width: 8),
               Obx(
                 () => FlutterSwitch(
