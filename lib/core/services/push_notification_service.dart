@@ -4,8 +4,10 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:freshchat_sdk/freshchat_sdk.dart' hide Importance, Priority;
-import 'package:get_storage/get_storage.dart';
+import 'package:get/get.dart';
 import 'package:logger/logger.dart';
+
+import '../data/services/storage_service.dart';
 
 class PushNotificationService {
   PushNotificationService._();
@@ -13,6 +15,7 @@ class PushNotificationService {
   static final PushNotificationService instance = PushNotificationService._();
 
   final FirebaseMessaging _messaging = FirebaseMessaging.instance;
+  StorageService? _storageService;
 
   final FlutterLocalNotificationsPlugin _localNotification =
       FlutterLocalNotificationsPlugin();
@@ -28,6 +31,11 @@ class PushNotificationService {
   }
 
   Future<void> initialize() async {
+    if (!Get.isRegistered<StorageService>()) {
+      Get.put(StorageService(), permanent: true);
+    }
+    _storageService = Get.find<StorageService>();
+
     await _requestPermission();
 
     await _initializeLocalNotification();
@@ -81,23 +89,26 @@ class PushNotificationService {
   }
 
   Future<void> _getToken() async {
+    final existingToken = _storageService?.getDeviceToken();
+    if (existingToken != null && existingToken.isNotEmpty) {
+      Freshchat.setPushRegistrationToken(existingToken);
+      debugPrint("FCM Token : $existingToken");
+      return;
+    }
+
     final token = await _messaging.getToken();
 
-    if (token != null) {
-      GetStorage().write("device_token", token);
-
+    if (token != null && token.isNotEmpty) {
+      _storageService?.saveDeviceToken(token);
       Freshchat.setPushRegistrationToken(token);
-
       debugPrint("FCM Token : $token");
     }
   }
 
   void _listenTokenRefresh() {
     FirebaseMessaging.instance.onTokenRefresh.listen((token) {
-      GetStorage().write("device_token", token);
-
+      _storageService?.saveDeviceToken(token);
       Freshchat.setPushRegistrationToken(token);
-
       debugPrint("New Token : $token");
     });
   }

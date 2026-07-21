@@ -43,6 +43,8 @@ class HomeController extends GetxController
   final RxInt userId = 0.obs; // Replace with dynamic user ID
   RxString? userName = "".obs;
   Worker? _locationWorker;
+  // NEW: Track if user has manually selected an address (to prevent auto-override)
+  bool _isUserAddressManuallySelected = false;
 
   // Cache for distance calculations to avoid unnecessary recalculations
   final Map<String, String> _distanceCache = {};
@@ -252,31 +254,66 @@ class HomeController extends GetxController
         savedAddresses.value =
             response.data?.map((datum) => datum.toMap()).toList() ?? [];
 
-        final nearestAddress = _getNearestSavedAddress(
-          addresses: savedAddresses,
-          currentPosition: _toLatLng(_locationService.currentPosition.value),
-        );
-
-        if (nearestAddress != null) {
-          selectAddress(nearestAddress);
-          selectedAddressId.value =
-              nearestAddress['id'] != null ? nearestAddress['id'] as int : null;
-        } else {
-          final defaultAddress = savedAddresses.firstWhereOrNull(
-            (addr) => addr['isDefault'] == 1,
+        // FIXED: Only auto-select if user hasn't manually selected an address yet
+        if (!_isUserAddressManuallySelected) {
+          final nearestAddress = _getNearestSavedAddress(
+            addresses: savedAddresses,
+            currentPosition: _toLatLng(_locationService.currentPosition.value),
           );
-          if (defaultAddress != null) {
-            selectAddress(defaultAddress);
-            selectedAddressId.value = defaultAddress['id'] != null
-                ? defaultAddress['id'] as int
-                : null;
-          } else if (savedAddresses.isNotEmpty) {
-            selectAddress(savedAddresses.first);
-            selectedAddressId.value = savedAddresses.first['id'] != null
-                ? savedAddresses.first['id'] as int
+
+          if (nearestAddress != null) {
+            selectAddress(nearestAddress);
+            selectedAddressId.value = nearestAddress['id'] != null
+                ? nearestAddress['id'] as int
                 : null;
           } else {
-            setCurrentLocationAsDefault();
+            final defaultAddress = savedAddresses.firstWhereOrNull(
+              (addr) => addr['isDefault'] == 1,
+            );
+            if (defaultAddress != null) {
+              selectAddress(defaultAddress);
+              selectedAddressId.value = defaultAddress['id'] != null
+                  ? defaultAddress['id'] as int
+                  : null;
+            } else if (savedAddresses.isNotEmpty) {
+              selectAddress(savedAddresses.first);
+              selectedAddressId.value = savedAddresses.first['id'] != null
+                  ? savedAddresses.first['id'] as int
+                  : null;
+            } else {
+              setCurrentLocationAsDefault();
+            }
+          }
+        } else {
+          // User had manually selected an address - verify it still exists in the list
+          // If not found, select the nearest one
+          final currentAddressId = selectedAddressId.value;
+          final addressStillExists =
+              savedAddresses.any((addr) => addr['id'] == currentAddressId);
+
+          if (!addressStillExists) {
+            logger.i(
+                'Previously selected address no longer exists, selecting nearest');
+            _isUserAddressManuallySelected = false; // Reset flag
+            final nearestAddress = _getNearestSavedAddress(
+              addresses: savedAddresses,
+              currentPosition:
+                  _toLatLng(_locationService.currentPosition.value),
+            );
+            if (nearestAddress != null) {
+              selectAddress(nearestAddress);
+              selectedAddressId.value = nearestAddress['id'] != null
+                  ? nearestAddress['id'] as int
+                  : null;
+            }
+          } else {
+            logger.i(
+                'User-selected address still exists, keeping it: $currentAddressId');
+            // Refresh the selected address data in case it was updated
+            final updatedAddress = savedAddresses
+                .firstWhere((addr) => addr['id'] == currentAddressId);
+            selectedAddress.value = updatedAddress;
+            _updateLocalityFromAddress(updatedAddress);
           }
         }
 
@@ -397,6 +434,8 @@ class HomeController extends GetxController
     selectedAddressId.value = address.containsKey('id') && address['id'] != null
         ? address['id'] as int
         : null;
+    // FIXED: Mark address as manually selected by user
+    _isUserAddressManuallySelected = true;
     _updateLocalityFromAddress(address);
     logger.i(
         'Selected address: ${address['fullAddress']}, ID: ${selectedAddressId.value}, Lat: ${address['latitude']}, Lon: ${address['longitude']}');
@@ -499,6 +538,8 @@ class HomeController extends GetxController
     logger.i('Address removed at index: $index, ID: $addressId');
     if (selectedAddress.value != null &&
         selectedAddress.value!['id'] == addressId) {
+      // FIXED: Reset manual selection flag when the selected address is deleted
+      _isUserAddressManuallySelected = false;
       setCurrentLocationAsDefault();
     }
   }
@@ -830,7 +871,7 @@ class HomeController extends GetxController
 
       String result;
       if (displayDistance <= 10) {
-        result = "${displayDistance.toStringAsFixed(1)} km";
+        result = "${displayDistance.toStringAsFixed(1)} kms";
       } else {
         result = "Out of delivery range";
       }
@@ -866,6 +907,8 @@ class HomeController extends GetxController
     };
     selectedAddressId.value = null;
     selectedLocality.value = locality;
+    // FIXED: Reset manual selection flag when setting current location as default
+    _isUserAddressManuallySelected = false;
 
     // Clear all caches when location changes programmatically
     _distanceCache.clear();

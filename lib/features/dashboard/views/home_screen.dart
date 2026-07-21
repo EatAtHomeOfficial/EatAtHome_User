@@ -7,6 +7,7 @@ import '../../../core/controllers/home_controller.dart';
 import '../../../core/data/services/location_service.dart';
 import '../../../core/routes/app_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../core/utils/constants/app_color_constants.dart';
 import '../../../core/utils/widgets/animation_helpers.dart';
 
 import '../../../core/utils/widgets/locationList_modal.dart';
@@ -229,17 +230,47 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                     Gap(10),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        "Top Home Kitchens near you",
-                        style: GoogleFonts.dmSerifDisplay(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w900,
-                          color: const Color(0xFF2B2118),
-                          height: 1,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            "Top Home Kitchens near you",
+                            style: GoogleFonts.dmSerifDisplay(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w900,
+                              color: const Color(0xFF2B2118),
+                              height: 1,
+                            ),
+                          ),
                         ),
-                      ),
+                        InkWell(
+                          onTap: () {
+                            Get.toNamed(AppRoutes.kitchenList);
+                            // _openEndDrawer();
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Container(
+                              padding: EdgeInsets.only(bottom: 1),
+                              decoration: BoxDecoration(
+                                  border: Border(
+                                      bottom: BorderSide(
+                                color: AppColors.primary,
+                                width: 1.0,
+                              ))),
+                              child: Text(
+                                "view_all".tr,
+                                style: TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.primary,
+                                    fontSize: 14),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     Obx(
                       () {
@@ -1162,31 +1193,31 @@ class HomeScreen extends StatelessWidget {
     //                       style: TextStyle(
     //                           fontSize: 16, fontWeight: FontWeight.w500),
     //                     ),
-    //                     // trailing: InkWell(
-    //                     //   onTap: () {
-    //                     //     Get.toNamed(AppRoutes.kitchenList);
-    //                     //     // _openEndDrawer();
-    //                     //   },
-    //                     //   child: Padding(
-    //                     //     padding: const EdgeInsets.all(8.0),
-    //                     //     child: Container(
-    //                     //       padding: EdgeInsets.only(bottom: 1),
-    //                     //       decoration: BoxDecoration(
-    //                     //           border: Border(
-    //                     //               bottom: BorderSide(
-    //                     //         color: AppColors.primary,
-    //                     //         width: 1.0,
-    //                     //       ))),
-    //                     //       child: Text(
-    //                     //         "view_all".tr,
-    //                     //         style: TextStyle(
-    //                     //             fontWeight: FontWeight.w600,
-    //                     //             color: AppColors.primary,
-    //                     //             fontSize: 14),
-    //                     //       ),
-    //                     //     ),
-    //                     //   ),
-    //                     // ),
+    // trailing: InkWell(
+    //   onTap: () {
+    //     Get.toNamed(AppRoutes.kitchenList);
+    //     // _openEndDrawer();
+    //   },
+    //   child: Padding(
+    //     padding: const EdgeInsets.all(8.0),
+    //     child: Container(
+    //       padding: EdgeInsets.only(bottom: 1),
+    //       decoration: BoxDecoration(
+    //           border: Border(
+    //               bottom: BorderSide(
+    //         color: AppColors.primary,
+    //         width: 1.0,
+    //       ))),
+    //       child: Text(
+    //         "view_all".tr,
+    //         style: TextStyle(
+    //             fontWeight: FontWeight.w600,
+    //             color: AppColors.primary,
+    //             fontSize: 14),
+    //       ),
+    //     ),
+    //   ),
+    // ),
     //                   ),
     //                 ),
     //               ),

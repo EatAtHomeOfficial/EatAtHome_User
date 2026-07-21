@@ -43,6 +43,18 @@ class StorageService extends GetxService {
     return _box.read('user_token');
   }
 
+  void saveDeviceToken(String token) {
+    _box.write('device_token', token);
+  }
+
+  String? getDeviceToken() {
+    return _box.read<String>('device_token');
+  }
+
+  Future<void> removeDeviceToken() async {
+    await _box.remove('device_token');
+  }
+
   // Remove user token
   Future<void> removeUserToken() async {
     await _box.remove('user_token');

@@ -15,6 +15,8 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../core/data/services/paytabs_service.dart';
 import '../config/app_config.dart';
 import '../data/models/cart_model.dart';
+
+import '../data/models/couponList_model.dart' as coupon_model;
 import '../data/services/api_service.dart';
 import '../utils/notification_helper.dart';
 import '../data/services/storage_service.dart';
@@ -57,6 +59,39 @@ class CartController extends GetxController {
   Worker? _addressIdWorker;
   bool _wasCartInitiallyEmpty =
       true; // Track if cart was empty when screen loaded
+
+  RxBool isCouponLoading = false.obs;
+
+  RxList<coupon_model.Datum> availableCoupons = <coupon_model.Datum>[].obs;
+
+  final RxString selectedInstruction = ''.obs;
+
+  final List<DeliveryInstruction> quickInstructions = [
+    DeliveryInstruction(
+      id: "leave",
+      title: "Leave at Door",
+      value: "Leave at Door",
+      icon: Icons.door_front_door_outlined,
+    ),
+    DeliveryInstruction(
+      id: "bell",
+      title: "Ring Bell",
+      value: "Ring Bell",
+      icon: Icons.notifications_none,
+    ),
+    DeliveryInstruction(
+      id: "call",
+      title: "Call on Arrival",
+      value: "Call on Arrival",
+      icon: Icons.call_outlined,
+    ),
+    DeliveryInstruction(
+      id: "other",
+      title: "Other",
+      value: "",
+      icon: Icons.more_horiz,
+    ),
+  ];
 
   @override
   void onInit() {
@@ -127,6 +162,7 @@ class CartController extends GetxController {
               : 1;
           await calculateTotals(showCouponAutoRemoveInfo: false);
           logger.i('Cart fetched successfully: ${cartItems.length} items');
+          fetchCoupons();
 
           // Check if delivery address is missing
           if (deliveryAddressId.value == null || deliveryAddressId.value == 0) {
@@ -153,6 +189,19 @@ class CartController extends GetxController {
     } finally {
       isLoading.value = false;
     }
+  }
+
+  Future<void> fetchCoupons() async {
+    if (cartItems.isEmpty) return;
+
+    isCouponLoading.value = true;
+
+    availableCoupons.value = (await apiService.getCoupons(
+      cartItems.first.food!.restaurant!.id!,
+    ))
+        .cast<coupon_model.Datum>();
+
+    isCouponLoading.value = false;
   }
 
   Future<void> updateCartItem(int cartId, int quantity) async {
@@ -265,9 +314,28 @@ class CartController extends GetxController {
         couponAmount.value;
   }
 
+  int get displayTotal {
+    return subtotal.value.round() +
+        porterDeliveryCharge.value.round() +
+        kitchenChargeAmount.value.round() +
+        taxAmount.value.round() -
+        couponAmount.value.round();
+  }
+
   void changePreOrderTime(String time) {
     selectedPreOrderTime.value = time;
     logger.i('Selected pre-order time: $time');
+  }
+
+  void selectInstruction(DeliveryInstruction instruction) {
+    selectedInstruction.value = instruction.id;
+
+    if (instruction.id == "other") {
+      deliveryInstructionsController.clear();
+      return;
+    }
+
+    deliveryInstructionsController.text = instruction.value;
   }
 
   /// Apply a coupon code to the cart.
@@ -321,7 +389,11 @@ class CartController extends GetxController {
     final success = await apiService.removeCartCoupon();
     if (success) {
       Get.snackbar('Success', 'Coupon removed');
+      couponId.value = '';
+      couponAmount.value = 0;
+
       await fetchCart();
+      await fetchCoupons();
     } else {
       Get.snackbar('Error', 'Failed to remove coupon');
     }
@@ -710,10 +782,40 @@ class CartController extends GetxController {
     });
   }
 
+  String get deliveryLocality {
+    if (deliveryAddressText.value.isEmpty) return "Location";
+
+    final parts = deliveryAddressText.value.split(',');
+
+    if (parts.length >= 3) {
+      return parts[2].trim();
+    }
+
+    if (parts.length >= 2) {
+      return parts[1].trim();
+    }
+
+    return deliveryAddressText.value;
+  }
+
   @override
   void onClose() {
     _addressIdWorker?.dispose();
     // deliveryInstructionsController.dispose();
     super.onClose();
   }
+}
+
+class DeliveryInstruction {
+  final String id;
+  final String title;
+  final String value;
+  final IconData icon;
+
+  const DeliveryInstruction({
+    required this.id,
+    required this.title,
+    required this.value,
+    required this.icon,
+  });
 }

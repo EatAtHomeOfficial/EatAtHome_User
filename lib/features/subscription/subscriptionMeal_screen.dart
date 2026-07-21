@@ -1479,7 +1479,7 @@ class SubscriptionMealScreen extends StatelessWidget {
               duration: const Duration(milliseconds: 300),
               child: showMenu.value
                   ? SizedBox(
-                      height: 220,
+                      height: 290,
                       child: ListView.builder(
                         padding: const EdgeInsets.only(left: 16, right: 16),
                         scrollDirection: Axis.horizontal,
@@ -1501,6 +1501,7 @@ class SubscriptionMealScreen extends StatelessWidget {
   Widget _weekMenuCard(Menu item) {
     return Container(
       width: 170,
+      height: 330,
       margin: const EdgeInsets.only(right: 16),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -1513,116 +1514,275 @@ class SubscriptionMealScreen extends StatelessWidget {
             color: Colors.black.withOpacity(.05),
             blurRadius: 10,
             offset: const Offset(2, 6),
-          )
+          ),
         ],
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const SizedBox(height: 14),
-
-          /// Day
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 6,
-            ),
-            // decoration: BoxDecoration(
-            //   color: AppColors.primary.withOpacity(.08),
-            //   borderRadius: BorderRadius.circular(20),
-            // ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  Icons.calendar_today,
-                  size: 14,
-                  color: Color(0xFF2E5E1A),
-                ),
-                const SizedBox(width: 5),
-                Text(
-                  item.day ?? "",
-                  style: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w600,
-                    color: Color(0xFF2E5E1A),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 05),
-
-          /// Day Number
-          Text(
-            "Day ${item.daysnumber ?? ""}",
-            style: GoogleFonts.poppins(
-              fontSize: 13,
-              color: Colors.grey,
-            ),
-          ),
-
-          const SizedBox(height: 8),
-
-          /// Main Dish
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text(
-              item.mainDish ?? item.name ?? "",
-              maxLines: 2,
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.poppins(
-                fontWeight: FontWeight.bold,
-                fontSize: 16,
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 6),
-
-          /// Side Dish
-          if ((item.sideDish ?? "").isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Text(
-                item.sideDish!,
-                maxLines: 2,
-                textAlign: TextAlign.center,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.poppins(
-                  fontSize: 13,
-                  color: Colors.grey.shade700,
-                ),
-              ),
-            ),
-
-          const Spacer(),
-
-          /// Meal Image
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(10),
-              child: item.image != null && item.image!.isNotEmpty
-                  ? ClipRRect(
-                      borderRadius: BorderRadius.circular(14),
-                      child: Image.network(
-                        item.image!,
-                        fit: BoxFit.cover,
+              padding: const EdgeInsets.fromLTRB(12, 14, 12, 10),
+              child: Column(
+                children: [
+                  /// Day
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(
+                        Icons.calendar_today,
+                        size: 14,
+                        color: Color(0xFF2E5E1A),
+                      ),
+                      const SizedBox(width: 5),
+                      Text(
+                        item.day ?? "",
+                        style: GoogleFonts.poppins(
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF2E5E1A),
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 4),
+
+                  /// Day Number
+                  SizedBox(
+                    height: 20,
+                    child: Text(
+                      "Day ${item.daysnumber ?? ""}",
+                      style: GoogleFonts.poppins(
+                        fontSize: 12,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 8),
+
+                  /// Main Dish (Fixed Height)
+                  SizedBox(
+                    height: 46,
+                    child: Center(
+                      child: Text(
+                        item.mainDish ?? item.name ?? "",
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.poppins(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 15,
+                          height: 1.3,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 6),
+
+                  /// Side Dish (Fixed Height)
+                  SizedBox(
+                    height: 38,
+                    child: Center(
+                      child: Text(
+                        (item.sideDish ?? "").isEmpty ? "-" : item.sideDish!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.poppins(
+                          fontSize: 12,
+                          color: Colors.grey.shade700,
+                          height: 1.3,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          /// Fixed Image
+          ClipRRect(
+            borderRadius: const BorderRadius.only(
+              bottomLeft: Radius.circular(22),
+              bottomRight: Radius.circular(22),
+            ),
+            child: SizedBox(
+              width: double.infinity,
+              height: 120,
+              child: (item.image != null && item.image!.isNotEmpty)
+                  ? Image.network(
+                      item.image!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        color: Colors.grey.shade200,
+                        child: const Center(
+                          child: Icon(
+                            Icons.image_not_supported,
+                            size: 40,
+                            color: Colors.grey,
+                          ),
+                        ),
                       ),
                     )
-                  : Image.asset(
-                      "assets/img/subscription/default_meal.png",
-                      fit: BoxFit.contain,
+                  : Container(
+                      color: Colors.grey.shade200,
+                      child: const Center(
+                        child: Icon(
+                          Icons.image,
+                          size: 40,
+                          color: Colors.grey,
+                        ),
+                      ),
                     ),
             ),
           ),
-
-          const SizedBox(height: 10),
         ],
       ),
     );
   }
+
+  // Widget _weekMenuCard(Menu item) {
+  //   return Container(
+  //     width: 170,
+  //     margin: const EdgeInsets.only(right: 16),
+  //     decoration: BoxDecoration(
+  //       color: Colors.white,
+  //       borderRadius: BorderRadius.circular(22),
+  //       border: Border.all(
+  //         color: Colors.grey.shade200,
+  //       ),
+  //       boxShadow: [
+  //         BoxShadow(
+  //           color: Colors.black.withOpacity(.05),
+  //           blurRadius: 10,
+  //           offset: const Offset(2, 6),
+  //         )
+  //       ],
+  //     ),
+  //     child: Column(
+  //       crossAxisAlignment: CrossAxisAlignment.center,
+  //       children: [
+  //         const SizedBox(height: 14),
+
+  //         /// Day
+  //         Container(
+  //           padding: const EdgeInsets.symmetric(
+  //             horizontal: 12,
+  //             vertical: 6,
+  //           ),
+  //           // decoration: BoxDecoration(
+  //           //   color: AppColors.primary.withOpacity(.08),
+  //           //   borderRadius: BorderRadius.circular(20),
+  //           // ),
+  //           child: Row(
+  //             mainAxisSize: MainAxisSize.min,
+  //             children: [
+  //               Icon(
+  //                 Icons.calendar_today,
+  //                 size: 14,
+  //                 color: Color(0xFF2E5E1A),
+  //               ),
+  //               const SizedBox(width: 5),
+  //               Text(
+  //                 item.day ?? "",
+  //                 style: GoogleFonts.poppins(
+  //                   fontWeight: FontWeight.w600,
+  //                   color: Color(0xFF2E5E1A),
+  //                 ),
+  //               ),
+  //             ],
+  //           ),
+  //         ),
+
+  //         const SizedBox(height: 05),
+
+  //         /// Day Number
+  //         Text(
+  //           "Day ${item.daysnumber ?? ""}",
+  //           style: GoogleFonts.poppins(
+  //             fontSize: 13,
+  //             color: Colors.grey,
+  //           ),
+  //         ),
+
+  //         const SizedBox(height: 8),
+
+  //         /// Main Dish
+  //         Padding(
+  //           padding: const EdgeInsets.symmetric(horizontal: 8),
+  //           child: Text(
+  //             item.mainDish ?? item.name ?? "",
+  //             maxLines: 2,
+  //             textAlign: TextAlign.center,
+  //             overflow: TextOverflow.ellipsis,
+  //             style: GoogleFonts.poppins(
+  //               fontWeight: FontWeight.bold,
+  //               fontSize: 16,
+  //             ),
+  //           ),
+  //         ),
+
+  //         const SizedBox(height: 6),
+
+  //         /// Side Dish
+  //         if ((item.sideDish ?? "").isNotEmpty)
+  //           Padding(
+  //             padding: const EdgeInsets.symmetric(horizontal: 8),
+  //             child: Text(
+  //               item.sideDish!,
+  //               maxLines: 2,
+  //               textAlign: TextAlign.center,
+  //               overflow: TextOverflow.ellipsis,
+  //               style: GoogleFonts.poppins(
+  //                 fontSize: 13,
+  //                 color: Colors.grey.shade700,
+  //               ),
+  //             ),
+  //           ),
+
+  //         // const Spacer(),
+
+  //         /// Meal Image (fixed size, covers bottom of card)
+  //         SizedBox(
+  //           height: 120,
+  //           width: 170,
+  //           child: ClipRRect(
+  //             borderRadius: const BorderRadius.only(
+  //               bottomLeft: Radius.circular(22),
+  //               bottomRight: Radius.circular(22),
+  //             ),
+  //             child: (item.image != null && item.image!.isNotEmpty)
+  //                 ? Image.network(
+  //                     item.image!,
+  //                     fit: BoxFit.cover,
+  //                     width: 170,
+  //                     height: 120,
+  //                     errorBuilder: (context, error, stackTrace) => Container(
+  //                       color: Colors.grey.shade200,
+  //                       child: const Center(
+  //                         child: Icon(Icons.image_not_supported,
+  //                             size: 40, color: Colors.grey),
+  //                       ),
+  //                     ),
+  //                   )
+  //                 : Container(
+  //                     color: Colors.grey.shade200,
+  //                     child: const Center(
+  //                       child:
+  //                           Icon(Icons.image, size: 40, color: Colors.grey),
+  //                     ),
+  //                   ),
+  //           ),
+  //         ),
+
+  //         const SizedBox(height: 10),
+  //       ],
+  //     ),
+  //   );
+  // }
 
 //duration option slecteion widgets
 

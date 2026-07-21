@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:logger/logger.dart';
@@ -18,6 +19,11 @@ class ProfileController extends GetxController {
   RxString userAddress = "".obs;
   RxBool isEditable = false.obs;
   RxBool isLoading = false.obs;
+
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController phoneController = TextEditingController();
+  final TextEditingController addressController = TextEditingController();
 
   Rx<File?> profileImage = Rx<File?>(null);
 
@@ -40,29 +46,43 @@ class ProfileController extends GetxController {
       if (profileData != null) {
         // Map API response to local variables using model
         // Name is directly in data
-        userName.value = profileData.name ?? "";
+        final name = profileData.name ?? "";
+        userName.value = name;
+        nameController.text = name;
 
         // Email is directly in data (can be null)
-        userEmail.value = profileData.email ?? "";
+        final email = profileData.email ?? "";
+        userEmail.value = email;
+        emailController.text = email;
 
         // Phone is in custom_fields.phone.value or custom_fields.phone.view
+        String phone = "";
+        String address = "";
         if (profileData.customFields != null) {
-          // Get phone from custom_fields
           final phoneField = profileData.customFields!["phone"];
           if (phoneField != null) {
-            userMobileNumber.value =
-                phoneField.value?.toString() ?? phoneField.view ?? "";
+            phone = phoneField.value?.toString() ?? phoneField.view ?? "";
+            userMobileNumber.value = phone;
+            phoneController.text = phone;
           }
 
-          // Get address from custom_fields
           final addressField = profileData.customFields!["address"];
           if (addressField != null) {
-            userAddress.value =
-                addressField.value?.toString() ?? addressField.view ?? "";
+            address = addressField.value?.toString() ?? addressField.view ?? "";
+            userAddress.value = address;
+            addressController.text = address;
           }
         }
 
-        // Profile is already saved to storage by API service
+        if (phone.isEmpty) {
+          userMobileNumber.value = "";
+          phoneController.text = "";
+        }
+        if (address.isEmpty) {
+          userAddress.value = "";
+          addressController.text = "";
+        }
+
         logger.i('User profile fetched and stored successfully');
       } else {
         // If API fails, try to load from storage
@@ -83,30 +103,33 @@ class ProfileController extends GetxController {
     if (storageService.getUserProfile() != null) {
       final profile = storageService.getUserProfile()!;
 
-      // Name is directly in data
-      userName.value = profile["name"]?.toString() ?? "";
+      final name = profile["name"]?.toString() ?? "";
+      userName.value = name;
+      nameController.text = name;
 
-      // Email is directly in data
-      userEmail.value = profile["email"]?.toString() ?? "";
+      final email = profile["email"]?.toString() ?? "";
+      userEmail.value = email;
+      emailController.text = email;
 
-      // Phone and address are in custom_fields
       if (profile["custom_fields"] != null) {
         final customFields = profile["custom_fields"] as Map<String, dynamic>;
 
-        // Get phone from custom_fields
         if (customFields["phone"] != null) {
           final phoneData = customFields["phone"] as Map<String, dynamic>;
-          userMobileNumber.value = phoneData["value"]?.toString() ??
+          final phone = phoneData["value"]?.toString() ??
               phoneData["view"]?.toString() ??
               "";
+          userMobileNumber.value = phone;
+          phoneController.text = phone;
         }
 
-        // Get address from custom_fields
         if (customFields["address"] != null) {
           final addressData = customFields["address"] as Map<String, dynamic>;
-          userAddress.value = addressData["value"]?.toString() ??
+          final address = addressData["value"]?.toString() ??
               addressData["view"]?.toString() ??
               "";
+          userAddress.value = address;
+          addressController.text = address;
         }
       }
 
@@ -120,5 +143,14 @@ class ProfileController extends GetxController {
     if (pickedFile != null) {
       profileImage.value = File(pickedFile.path);
     }
+  }
+
+  @override
+  void onClose() {
+    nameController.dispose();
+    emailController.dispose();
+    phoneController.dispose();
+    addressController.dispose();
+    super.onClose();
   }
 }

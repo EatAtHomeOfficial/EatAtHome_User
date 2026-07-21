@@ -46,143 +46,148 @@ class StandardPlanCard extends StatelessWidget {
     final Color cardBorder = locked ? _lockedBorder : const Color(0xFFFFE4CC);
     final Color buttonColor = locked ? const Color(0xFFD1D5DB) : accentColor;
 
-    return Container(
-      width: width,
-      decoration: BoxDecoration(
-        color: cardBg,
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: cardBorder, width: 1.5),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.06),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          // ---- Image header with badge ----
-          _ImageHeader(
-            imageUrl: imageUrl,
-            badgeText: locked ? null : badgeText,
-            accentColor: accentColor,
-            height: imageHeight,
-            locked: locked,
-          ),
+    return GestureDetector(
+      onTap: locked ? null : onPressed,
+      child: Container(
+        width: width,
+        decoration: BoxDecoration(
+          color: cardBg,
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: cardBorder, width: 1.5),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.06),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            // ---- Image header with badge ----
+            _ImageHeader(
+              imageUrl: imageUrl,
+              badgeText: locked ? null : badgeText,
+              accentColor: accentColor,
+              height: imageHeight,
+              locked: locked,
+            ),
 
-          // ---- Leaf / lock icon, overlapping image bottom edge ----
-          Transform.translate(
-            offset: const Offset(0, -20),
-            child: Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: locked ? Colors.white.withOpacity(0.9) : Colors.white,
-                shape: BoxShape.circle,
-                border: Border.all(color: cardBorder, width: 1.5),
-              ),
-              child: Icon(
-                locked ? Icons.lock_outline : Icons.eco_outlined,
-                color: iconColor,
-                size: 22,
+            // ---- Leaf / lock icon, overlapping image bottom edge ----
+            Transform.translate(
+              offset: const Offset(0, -20),
+              child: Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: locked ? Colors.white.withOpacity(0.9) : Colors.white,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: cardBorder, width: 1.5),
+                ),
+                child: Icon(
+                  locked ? Icons.lock_outline : Icons.eco_outlined,
+                  color: iconColor,
+                  size: 22,
+                ),
               ),
             ),
-          ),
 
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            child: Column(
-              children: [
-                Transform.translate(
-                  offset: const Offset(0, -12),
-                  child: Column(
-                    children: [
-                      // ---- Title ----
-                      Text(
-                        title,
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w900,
-                          color: titleColor,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      // ---- Subtitle ----
-                      Text(
-                        subtitle,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w900,
-                          color: locked ? _lockedGray : const Color(0xFF1F2937),
-                          height: 1.3,
-                        ),
-                      ),
-                      if (availabilityText != null) ...[
-                        const SizedBox(height: 6),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Column(
+                children: [
+                  Transform.translate(
+                    offset: const Offset(0, -12),
+                    child: Column(
+                      children: [
+                        // ---- Title ----
                         Text(
-                          availabilityText!,
-                          textAlign: TextAlign.center,
+                          title,
                           style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: _lockedGray,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w900,
+                            color: titleColor,
                           ),
                         ),
+                        const SizedBox(height: 6),
+                        // ---- Subtitle ----
+                        Text(
+                          subtitle,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w900,
+                            color:
+                                locked ? _lockedGray : const Color(0xFF1F2937),
+                            height: 1.3,
+                          ),
+                        ),
+                        if (availabilityText != null) ...[
+                          const SizedBox(height: 6),
+                          Text(
+                            availabilityText!,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: _lockedGray,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 12),
+
+                  // ---- Feature checklist ----
+                  Column(
+                    children: [
+                      for (int i = 0; i < features.length; i++) ...[
+                        _FeatureRow(
+                          text: features[i],
+                          accentColor: accentColor,
+                          locked: locked,
+                        ),
+                        if (i != features.length - 1)
+                          Divider(
+                            height: 20,
+                            thickness: 1,
+                            color: locked
+                                ? _lockedBorder
+                                : const Color(0xFFFCE4CC),
+                          ),
                       ],
                     ],
                   ),
-                ),
 
-                const SizedBox(height: 12),
+                  const SizedBox(height: 16),
 
-                // ---- Feature checklist ----
-                Column(
-                  children: [
-                    for (int i = 0; i < features.length; i++) ...[
-                      _FeatureRow(
-                        text: features[i],
-                        accentColor: accentColor,
-                        locked: locked,
-                      ),
-                      if (i != features.length - 1)
-                        Divider(
-                          height: 20,
-                          thickness: 1,
-                          color:
-                              locked ? _lockedBorder : const Color(0xFFFCE4CC),
+                  // ---- CTA button ----
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: ElevatedButton(
+                      onPressed: locked ? null : onPressed,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: buttonColor,
+                        disabledBackgroundColor: buttonColor,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
                         ),
-                    ],
-                  ],
-                ),
-
-                const SizedBox(height: 16),
-
-                // ---- CTA button ----
-                SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: ElevatedButton(
-                    onPressed: locked ? null : onPressed,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: buttonColor,
-                      disabledBackgroundColor: buttonColor,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
+                        elevation: 0,
                       ),
-                      elevation: 0,
+                      child: const Icon(Icons.arrow_forward,
+                          color: Colors.white, size: 20),
                     ),
-                    child: const Icon(Icons.arrow_forward,
-                        color: Colors.white, size: 20),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

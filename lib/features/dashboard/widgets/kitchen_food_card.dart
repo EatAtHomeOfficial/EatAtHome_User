@@ -26,6 +26,7 @@ class KitchenFoodCard extends StatelessWidget {
           AppRoutes.kitchenDetail,
           arguments: {
             "kitchen_id": restaurant.id,
+            "kitchen_distance_future": kitchenDistanceFuture,
           },
         );
       },

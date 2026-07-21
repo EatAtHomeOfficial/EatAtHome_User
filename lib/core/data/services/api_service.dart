@@ -149,6 +149,16 @@ class ApiService extends GetxService {
     return error?.toString() ?? 'Something went wrong';
   }
 
+  Future<String> _getDeviceToken() async {
+    try {
+      final token = storageService.getDeviceToken();
+      return token ?? '';
+    } catch (e) {
+      Logger().w('Unable to resolve device token: $e');
+      return '';
+    }
+  }
+
   // NEW: Distance Matrix API helper
   Future<double> getDistanceFromMatrix(double originLat, double originLng,
       double destLat, double destLng) async {
@@ -271,12 +281,19 @@ class ApiService extends GetxService {
   //login
   Future<Map<String, dynamic>?> login({required String phone}) async {
     try {
+      final deviceToken = await _getDeviceToken();
+      Logger().i('Login response: ${deviceToken}');
+
       final response = await _dio.post(
         '/v2/login',
         data: FormData.fromMap({
           'phone': phone,
+          'device_token': deviceToken,
         }),
       );
+
+      Logger().i('Login response status code: ${response.statusCode}');
+
       if (response.statusCode == 200) {
         return response.data;
       } else {
@@ -566,19 +583,19 @@ class ApiService extends GetxService {
     try {
       final queryParameters = {
         'kitchenList': true,
-        'kitchenType': 2,
-        'numberOfPerson': numberOfPerson,
-        'myLat': myLat,
-        'myLon': myLon,
-        'areaLat': areaLat,
-        'areaLon': areaLon,
-        'limit': limit,
-        'offset': offset,
-        'enjoy': enjoy,
-        'is_veg_resturant': isVegRestaurant ? 1 : 0,
-        'is_veg_all_resturants': isVegAllRestaurants ? 1 : 0,
-        if (dayDuration != null) 'day_duration': dayDuration,
-        if (deliveryDate != null) 'DeliveryDate': deliveryDate,
+        // 'kitchenType': 2,
+        // 'numberOfPerson': numberOfPerson,
+        // 'myLat': myLat,
+        // 'myLon': myLon,
+        // 'areaLat': areaLat,
+        // 'areaLon': areaLon,
+        // 'limit': limit,
+        // 'offset': offset,
+        // 'enjoy': enjoy,
+        // 'is_veg_resturant': isVegRestaurant ? 1 : 0,
+        // 'is_veg_all_resturants': isVegAllRestaurants ? 1 : 0,
+        // if (dayDuration != null) 'day_duration': dayDuration,
+        // if (deliveryDate != null) 'DeliveryDate': deliveryDate,
       };
 
       final response =

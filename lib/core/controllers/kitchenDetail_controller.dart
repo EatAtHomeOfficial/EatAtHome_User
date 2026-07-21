@@ -211,6 +211,8 @@ class KitchenController extends GetxController
     if (isApplyingCoupon.value) return;
 
     isApplyingCoupon.value = true;
+    appliedCoupon.value = coupon;
+
     final result = await apiService.applyCoupon(
       kitchenId: Get.arguments['kitchen_id'] ?? 293,
       couponCode: coupon.code!,
@@ -219,10 +221,11 @@ class KitchenController extends GetxController
     final String? message = result['message'] as String?;
 
     if (success) {
-      appliedCoupon.value = coupon;
       NotificationHelper.show('Success', 'Coupon ${coupon.code} applied!');
+      appliedCoupon.refresh();
     } else {
       appliedCoupon.value = null;
+      appliedCoupon.refresh();
       if (message != null && message.isNotEmpty) {
         NotificationHelper.show('Error', message, isError: true);
       }
@@ -1033,6 +1036,83 @@ class KitchenController extends GetxController
       Get.snackbar('Error', 'Failed to favorite kitchen');
       Logger().e('Failed to favorite kitchen $kitchenId');
     }
+  }
+
+  double get cartTotal {
+    double total = 0;
+
+    for (final category in foodsByCategory.values) {
+      for (final food in category) {
+        final qty = quantities[food.id] ?? 0;
+
+        if (qty > 0) {
+          total += (double.tryParse(food.price ?? "0") ?? 0) * qty;
+        }
+      }
+    }
+
+    return total;
+  }
+
+  double get couponSavings {
+    final coupon = appliedCoupon.value;
+    if (coupon == null || totalItems.value == 0) {
+      return 0;
+    }
+
+    final double total = cartTotal;
+    final double discountValue = coupon.discount?.toDouble() ?? 0;
+    final String discountType = coupon.discountType?.toLowerCase() ?? 'fixed';
+    final double maxDiscount =
+        coupon.maxDiscount?.toDouble() ?? double.infinity;
+
+    double savings;
+    if (discountType == 'percentage') {
+      savings = total * discountValue / 100;
+      if (savings > maxDiscount) {
+        savings = maxDiscount;
+      }
+    } else {
+      savings = discountValue;
+    }
+
+    if (savings > total) {
+      savings = total;
+    }
+
+    return savings;
+  }
+
+  double get totalSavings {
+    double savings = 0;
+
+    for (final category in foodsByCategory.values) {
+      for (final food in category) {
+        final qty = quantities[food.id] ?? 0;
+
+        if (qty > 0) {
+          final mrp = double.tryParse(food.price ?? "0") ?? 0;
+
+          final selling = double.tryParse(food.price ?? "0") ?? 0;
+
+          savings += (mrp - selling) * qty;
+        }
+      }
+    }
+
+    return savings + couponSavings;
+  }
+
+  String get estimatedDeliveryTime {
+    final now = DateTime.now();
+
+    final delivery = now.add(
+      const Duration(minutes: 50),
+    );
+
+    return DateFormat(
+      "h:mm a",
+    ).format(delivery);
   }
 
   @override

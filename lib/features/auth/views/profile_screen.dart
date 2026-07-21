@@ -103,23 +103,26 @@ class MyProfile extends StatelessWidget {
               _buildTextField(
                 isEditable: controller.isEditable,
                 title: "Name",
-                titlevalue: controller.userName.value ?? "",
+                controller: controller.nameController,
               ),
               Gap(10),
               _buildTextField(
-                  isEditable: controller.isEditable,
-                  title: "Email",
-                  titlevalue: controller.userEmail.value ?? ""),
+                isEditable: controller.isEditable,
+                title: "Email",
+                controller: controller.emailController,
+              ),
               Gap(10),
               _buildTextField(
-                  isEditable: controller.isEditable,
-                  title: "Phone",
-                  titlevalue: controller.userMobileNumber.value ?? ""),
+                isEditable: controller.isEditable,
+                title: "Phone",
+                controller: controller.phoneController,
+              ),
               Gap(10),
               _buildTextField(
-                  isEditable: controller.isEditable,
-                  title: "Address",
-                  titlevalue: controller.userAddress.value ?? ""),
+                isEditable: controller.isEditable,
+                title: "Address",
+                controller: controller.addressController,
+              ),
               Gap(30),
               Obx(() => CustomButton(
                   text: controller.isEditable.value ? "Update" : "Edit",
@@ -205,7 +208,7 @@ class MyProfile extends StatelessWidget {
 
   Widget _buildTextField({
     required String title,
-    required String titlevalue,
+    required TextEditingController controller,
     required RxBool isEditable,
   }) {
     return Column(
@@ -218,7 +221,7 @@ class MyProfile extends StatelessWidget {
         Gap(5),
         Obx(() => CustomTextFormField(
               hintText: "",
-              initialValue: titlevalue,
+              controller: controller,
               enabled: isEditable.value,
             ))
       ],
