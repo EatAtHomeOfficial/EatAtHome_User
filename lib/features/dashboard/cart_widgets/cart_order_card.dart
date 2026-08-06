@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:gap/gap.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/controllers/cart_controller.dart';
+import '../../../core/utils/constants/app_color_constants.dart';
 import 'cart_item_card.dart';
 import 'cooking_instruction_card.dart';
 
@@ -85,6 +87,73 @@ class CartOrderCard extends StatelessWidget {
                   item: item,
                 ),
               ),
+
+              const Gap(12),
+
+              //------------------------------------
+              // Pre-order slot selector
+              //------------------------------------
+
+              Obx(() {
+                if (controller.deliverySlots.isEmpty) {
+                  return const SizedBox.shrink();
+                }
+
+                return Container(
+                  padding: const EdgeInsets.all(10.0),
+                  decoration: BoxDecoration(
+                    color: AppColors.splashBackground,
+                    borderRadius: BorderRadius.circular(8.0),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Select pre order time'.tr,
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.text_color4,
+                        ),
+                      ),
+                      const Gap(10),
+                      DropdownButtonFormField<String>(
+                        value: controller.deliverySlots
+                                .contains(controller.selectedPreOrderTime.value)
+                            ? controller.selectedPreOrderTime.value
+                            : null,
+                        dropdownColor: AppColors.splashBackground,
+                        alignment: Alignment.bottomCenter,
+                        onChanged: (String? newValue) {
+                          if (newValue != null) {
+                            controller.changePreOrderTime(newValue);
+                          }
+                        },
+                        items: controller.deliverySlots
+                            .map<DropdownMenuItem<String>>((String time) {
+                          return DropdownMenuItem<String>(
+                            value: time,
+                            child: Text(
+                              time,
+                              style: GoogleFonts.poppins(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.black,
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                        decoration: const InputDecoration(
+                          contentPadding:
+                              EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          filled: true,
+                          fillColor: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
 
               const Gap(12),
 

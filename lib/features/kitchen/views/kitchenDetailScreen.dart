@@ -91,9 +91,9 @@ class KitchenDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // final KitchenController controller = Get.find<KitchenController>();
-    final int kitchenId = Get.arguments['kitchen_id'] ?? 293;
+    final int kitchenId = Get.arguments?['kitchen_id'] ?? 293;
     final Future<String>? kitchenDistanceFuture =
-        Get.arguments['kitchen_distance_future'];
+        Get.arguments?['kitchen_distance_future'];
 
     final controller = Get.put(
       KitchenController(),

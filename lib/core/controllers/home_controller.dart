@@ -949,6 +949,24 @@ class HomeController extends GetxController
       return;
     }
 
+    var hasClosed = false;
+    void closeBannerPopup() {
+      if (hasClosed) return;
+      hasClosed = true;
+      _apiService.storageService.saveHasShownBannerPopup(true);
+      _bannerPopupInProgress = false;
+      logger.i('Banner popup marked as shown in storage');
+      if (Get.isDialogOpen ?? false) {
+        Get.back();
+      }
+    }
+
+    Future.delayed(const Duration(seconds: 5), () {
+      if (!hasClosed && (Get.isDialogOpen ?? false)) {
+        closeBannerPopup();
+      }
+    });
+
     Get.dialog(
       Dialog(
         backgroundColor: Colors.transparent,
@@ -1009,12 +1027,7 @@ class HomeController extends GetxController
                   shape: BoxShape.circle,
                 ),
                 child: GestureDetector(
-                  onTap: () {
-                    _apiService.storageService.saveHasShownBannerPopup(true);
-                    _bannerPopupInProgress = false;
-                    logger.i('Banner popup marked as shown in storage');
-                    Get.back();
-                  },
+                  onTap: closeBannerPopup,
                   child: const Icon(
                     Icons.close,
                     color: Colors.white,

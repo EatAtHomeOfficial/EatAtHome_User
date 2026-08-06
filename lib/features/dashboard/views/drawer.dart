@@ -406,7 +406,9 @@ class SideDrawer extends StatelessWidget {
                         await storageService.removeCurrentKitchenId();
                         await storageService.removeUserProfile();
                         Get.snackbar('Success', 'Logged out successfully');
-                        Get.offAllNamed(AppRoutes.introduction);
+                        // Get.offAllNamed(AppRoutes.introduction);
+                        Get.offAllNamed(AppRoutes.dashboard,
+                            arguments: {'initialIndex': 0});
                       } else {
                         Get.snackbar(
                           'Error',

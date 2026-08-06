@@ -69,13 +69,11 @@ class DashboardScreen extends StatelessWidget {
 
     final StorageService storageService = Get.find<StorageService>();
     final List<Widget> pages = [
-      storageService.isLoggedIn()
-          ? SubscriptionTypeScreen()
-          : const LoginScreen(),
+      SubscriptionTypeScreen(), // index 0
       HomeScreen(
         initialIndex: initialIndex,
-      ), // index 1
-      CartScreen(), // index 2
+      ), // index 1 - Home (FAB center)
+      CartScreen(), // index 2 - Cart (bottom right)
     ];
 
     return PopScope<Object?>(
@@ -124,11 +122,26 @@ class DashboardScreen extends StatelessWidget {
                               children: [
                                 InkWell(
                                   onTap: () => controller.changeIndex(0),
-                                  child: Image.asset(
-                                    "assets/img/calender_bottom2.png",
-                                    height: iconSize,
-                                    width: iconSize,
-                                    fit: BoxFit.contain,
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Image.asset(
+                                        "assets/img/calender_bottom2.png",
+                                        height: iconSize,
+                                        width: iconSize,
+                                        fit: BoxFit.contain,
+                                      ),
+                                      const SizedBox(height: 2),
+                                      const Text(
+                                        'Subscription',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          height: 1.0,
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.black87,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                                 const SizedBox(
@@ -136,11 +149,26 @@ class DashboardScreen extends StatelessWidget {
                                         56), // Space for the floating action button
                                 InkWell(
                                   onTap: () => controller.changeIndex(2),
-                                  child: Image.asset(
-                                    "assets/img/cart.png",
-                                    height: iconSize,
-                                    width: iconSize,
-                                    fit: BoxFit.contain,
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Image.asset(
+                                        "assets/img/cart.png",
+                                        height: iconSize,
+                                        width: iconSize,
+                                        fit: BoxFit.contain,
+                                      ),
+                                      const SizedBox(height: 2),
+                                      const Text(
+                                        'My Cart',
+                                        style: TextStyle(
+                                          fontSize: 10,
+                                          height: 1.0,
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.black87,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],

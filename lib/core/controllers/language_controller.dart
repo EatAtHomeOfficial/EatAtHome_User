@@ -43,11 +43,11 @@ class LanguageController extends GetxController {
 
     if (savedLanguageCode != null && savedCountryCode != null) {
       currentLocale.value = Locale(savedLanguageCode, savedCountryCode);
-      Get.updateLocale(currentLocale.value);
+      if (!Get.testMode) Get.updateLocale(currentLocale.value);
     } else {
       // Default to English
       currentLocale.value = const Locale('en', 'US');
-      Get.updateLocale(currentLocale.value);
+      if (!Get.testMode) Get.updateLocale(currentLocale.value);
     }
   }
 

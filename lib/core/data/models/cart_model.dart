@@ -31,6 +31,8 @@ class Data {
   final String? addressType;
   @JsonKey(name: 'delivery_address_id', defaultValue: "0")
   final String? deliveryAddressId;
+  @JsonKey(name: 'actual_delivery_charge')
+  final int? actualDeliveryCharge;
   @JsonKey(name: 'porter_delivery_charge')
   final double? porterDeliveryCharge;
   @JsonKey(name: 'delivery_charge')
@@ -43,19 +45,19 @@ class Data {
   @JsonKey(name: 'is_hrs')
   final int? isHrs;
 
-  Data({
-    required this.items,
-    required this.deliveryAddressText,
-    required this.deliveryDistance,
-    required this.addressType,
-    required this.deliveryAddressId,
-    required this.porterDeliveryCharge,
-    required this.deliveryCharge,
-    required this.coupon,
-    required this.deliverySlots,
-    required this.averagePreparationTime,
-    required this.isHrs,
-  });
+  Data(
+      {required this.items,
+      required this.deliveryAddressText,
+      required this.deliveryDistance,
+      required this.addressType,
+      required this.deliveryAddressId,
+      required this.porterDeliveryCharge,
+      required this.deliveryCharge,
+      required this.coupon,
+      required this.deliverySlots,
+      required this.averagePreparationTime,
+      required this.isHrs,
+      required this.actualDeliveryCharge});
 
   factory Data.fromJson(Map<String, dynamic> json) => _$DataFromJson(json);
   Map<String, dynamic> toJson() => _$DataToJson(this);

@@ -168,10 +168,9 @@ class AuthController extends GetxController {
             });
           } else {
             Logger().i("Navigating to introduction");
-            Get.offAllNamed(AppRoutes.introduction);
-            // Get.offAllNamed(AppRoutes.dashboard,arguments: {
-            //   "initialTabIndex" : 1
-            // });
+            // Get.offAllNamed(AppRoutes.introduction);
+            Get.offAllNamed(AppRoutes.dashboard,
+                arguments: {'initialIndex': 0});
           }
         } else {
           Get.snackbar('Error', otpResponse.message ?? 'Failed to verify OTP');
@@ -324,7 +323,9 @@ class AuthController extends GetxController {
                       CustomButton(
                           text: "${"Continue".tr}",
                           onPressed: () {
-                            Get.offAllNamed(AppRoutes.introduction);
+                            // Get.offAllNamed(AppRoutes.introduction);
+                            Get.offAllNamed(AppRoutes.dashboard,
+                                arguments: {'initialIndex': 0});
                           })
                     ],
                   ),

@@ -43,6 +43,7 @@ class CartController extends GetxController {
   // never came back even if the condition became true again.
   final RxDouble baseDeliveryCharge = 0.0.obs;
   final RxDouble porterDeliveryCharge = 0.0.obs;
+  final RxnInt actualDeliveryCharge = RxnInt();
   final RxDouble couponAmount = 0.0.obs;
   final RxString averagePreparationTime = '30'.obs;
   final RxList<String> deliverySlots = <String>[].obs;
@@ -146,6 +147,7 @@ class CartController extends GetxController {
           deliveryCharge.value = fetchedCharge;
           // baseDeliveryCharge.value = fetchedCharge;
           porterDeliveryCharge.value = cart.data!.porterDeliveryCharge ?? 0.0;
+          actualDeliveryCharge.value = cart.data!.actualDeliveryCharge;
           couponAmount.value = cart.data!.coupon?.couponAmount ?? 0.0;
           couponId.value = cart.data!.coupon?.couponId?.toString() ?? '';
           averagePreparationTime.value =

@@ -15,7 +15,6 @@ import 'kitchen_delivery_section.dart';
 import 'kitchen_food_section.dart';
 import 'kitchen_info_section.dart';
 import 'kitchen_meal_tabs.dart';
-import 'veg_nonveg_section.dart';
 
 class KitchenMainContainer extends StatelessWidget {
   final KitchenController controller;
@@ -84,22 +83,6 @@ class KitchenMainContainer extends StatelessWidget {
                 height: 72,
               ),
             ),
-
-            //--------------------------------------
-            // Veg
-            //--------------------------------------
-
-            if (kitchen.isVeg != '1')
-              SliverPersistentHeader(
-                pinned: false,
-                delegate: _PinnedHeaderDelegate(
-                  child: VegNonVegSection(
-                    controller: controller,
-                    kitchen: kitchen,
-                  ),
-                  height: 40,
-                ),
-              ),
 
             //--------------------------------------
             // Food List (KitchenFoodSection returns slivers)

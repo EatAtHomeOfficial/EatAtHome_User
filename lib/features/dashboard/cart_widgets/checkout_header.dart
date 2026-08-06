@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../core/controllers/dashboard_controller.dart';
 
 class CheckoutHeader extends StatelessWidget {
   const CheckoutHeader({key});
 
   @override
   Widget build(BuildContext context) {
+    final DashboardController dashboardController =
+        Get.find<DashboardController>();
+
     return SliverToBoxAdapter(
       child: SafeArea(
         bottom: false,
@@ -22,7 +26,7 @@ class CheckoutHeader extends StatelessWidget {
               Row(
                 children: [
                   InkWell(
-                    onTap: Get.back,
+                    onTap: () => dashboardController.handleBackPress(),
                     borderRadius: BorderRadius.circular(20),
                     child: const SizedBox(
                       width: 36,

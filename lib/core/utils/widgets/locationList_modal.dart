@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:get/get.dart';
+import '../../../features/auth/views/login_screen.dart';
 import '../../controllers/home_controller.dart';
 import '../../data/services/location_service.dart';
+import '../../data/services/storage_service.dart';
 import '../../routes/app_router.dart';
 import '../constants/app_color_constants.dart';
 
@@ -170,8 +172,13 @@ class _AddressSelectionModalState extends State<AddressSelectionModal> {
                     const Divider(),
                     InkWell(
                       onTap: () {
-                        // Navigator.pop(context);
-                        Get.toNamed(AppRoutes.addAddress);
+                        final StorageService storageService =
+                            Get.find<StorageService>();
+                        if (storageService.isLoggedIn()) {
+                          Get.toNamed(AppRoutes.addAddress);
+                        } else {
+                          Get.off(() => const LoginScreen());
+                        }
                       },
                       child: Row(
                         children: [

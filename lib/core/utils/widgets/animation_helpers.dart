@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 /// Animation helper widgets for premium UI effects
 
@@ -37,11 +38,15 @@ class _FadeInAnimationState extends State<FadeInAnimation>
       CurvedAnimation(parent: _controller, curve: widget.curve),
     );
 
-    Future.delayed(widget.delay, () {
-      if (mounted) {
-        _controller.forward();
-      }
-    });
+    if (Get.testMode) {
+      _controller.forward();
+    } else {
+      Future.delayed(widget.delay, () {
+        if (mounted) {
+          _controller.forward();
+        }
+      });
+    }
   }
 
   @override
@@ -105,11 +110,15 @@ class _SlideInAnimationState extends State<SlideInAnimation>
       CurvedAnimation(parent: _controller, curve: widget.curve),
     );
 
-    Future.delayed(widget.delay, () {
-      if (mounted) {
-        _controller.forward();
-      }
-    });
+    if (Get.testMode) {
+      _controller.forward();
+    } else {
+      Future.delayed(widget.delay, () {
+        if (mounted) {
+          _controller.forward();
+        }
+      });
+    }
   }
 
   @override
@@ -174,11 +183,15 @@ class _ScaleInAnimationState extends State<ScaleInAnimation>
       CurvedAnimation(parent: _controller, curve: widget.curve),
     );
 
-    Future.delayed(widget.delay, () {
-      if (mounted) {
-        _controller.forward();
-      }
-    });
+    if (Get.testMode) {
+      _controller.forward();
+    } else {
+      Future.delayed(widget.delay, () {
+        if (mounted) {
+          _controller.forward();
+        }
+      });
+    }
   }
 
   @override

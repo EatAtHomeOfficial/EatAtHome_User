@@ -212,12 +212,16 @@ class MealSubscriptionCard extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: const [
-                                Text(
-                                  "Subscribe Now",
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w900,
-                                    fontSize: 10,
+                                Flexible(
+                                  child: Text(
+                                    "Subscribe Now",
+                                    textAlign: TextAlign.center,
+                                    overflow: TextOverflow.ellipsis,
+                                    softWrap: false,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w900,
+                                      fontSize: 10,
+                                    ),
                                   ),
                                 ),
                                 SizedBox(width: 4),

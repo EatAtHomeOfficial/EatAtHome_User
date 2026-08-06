@@ -1,11 +1,11 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:logger/logger.dart';
 
-import '../data/services/storage_service.dart';
 import 'cart_controller.dart';
 import 'home_controller.dart';
 import 'subscription_controller.dart';
-import '../routes/app_router.dart';
 
 class DashboardController extends GetxController {
   var currentIndex = 1.obs; // Default to Home (center)
@@ -26,8 +26,8 @@ class DashboardController extends GetxController {
     // // Lazily register all controllers with tags
     // Only register if not already registered (to avoid conflicts with initial_bindings)
     if (!Get.isRegistered<SubscriptionController>(tag: 'subscription')) {
-      Get.lazyPut<SubscriptionController>(() => SubscriptionController(),
-          tag: 'subscription');
+      Get.put<SubscriptionController>(SubscriptionController(),
+          tag: 'subscription', permanent: true);
     }
     // Get.lazyPut<HomeController>(() => HomeController(), tag: 'home');
     if (!Get.isRegistered<CartController>(tag: 'cart')) {
@@ -124,9 +124,65 @@ class DashboardController extends GetxController {
       return false; // do NOT exit app
     }
 
-    /// Stack exhausted (only the root tab remains) → go to introduction screen
-    Logger().i("Tab stack exhausted, navigating back to introduction");
-    Get.offNamed(AppRoutes.introduction);
+    /// Stack exhausted (only the root tab remains) → show exit confirmation dialog
+    Logger().i("Tab stack exhausted, showing exit confirmation dialog");
+    _showExitConfirmationDialog();
+    // Get.offNamed(AppRoutes.introduction);
     return false; // do NOT exit app
+  }
+
+  void _showExitConfirmationDialog() {
+    Get.dialog(
+      AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        title: const Text(
+          'Exit App',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        content: const Text(
+          'Are you sure you want to exit the app?',
+          style: TextStyle(fontSize: 16),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(),
+            child: const Text(
+              'No',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(6),
+              gradient: const LinearGradient(
+                colors: [
+                  Color(0xFFFF9500),
+                  Color(0xFFFFB84D),
+                ],
+              ),
+            ),
+            child: TextButton(
+              onPressed: () {
+                SystemNavigator.pop();
+              },
+              child: const Text(
+                'Yes',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

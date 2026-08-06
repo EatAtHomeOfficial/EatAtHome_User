@@ -14,7 +14,11 @@ class SubscriptionMyorders extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<SubscriptionController>();
+    final controller =
+        Get.isRegistered<SubscriptionController>(tag: 'subscription')
+            ? Get.find<SubscriptionController>(tag: 'subscription')
+            : Get.put(SubscriptionController(),
+                tag: 'subscription', permanent: true);
 
     // Fetch orders when screen loads
     controller.fetchMySubscriptionOrders();

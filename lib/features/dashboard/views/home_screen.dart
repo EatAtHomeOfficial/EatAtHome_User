@@ -184,52 +184,52 @@ class HomeScreen extends StatelessWidget {
                     OrderBookingWidget(
                       controller: controller,
                     ),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        "Today's Specials 🔥",
-                        style: GoogleFonts.dmSerifDisplay(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w900,
-                          color: const Color(0xFF2B2118),
-                          height: 1,
-                        ),
-                      ),
-                    ),
-                    Gap(10),
                     Obx(
-                      () => SlideInAnimation(
-                        delay: const Duration(milliseconds: 200),
-                        beginOffset: const Offset(0, 0.1),
-                        child: SizedBox(
-                          height: 200,
-                          child: controller.isLoading.value
-                              ? HorizontalShimmerEffect()
-                              : controller.trendingKitchens.isEmpty
-                                  ? Center(
-                                      child: Text("No Today's Specials"),
-                                    )
-                                  : ListView.separated(
-                                      scrollDirection: Axis.horizontal,
-                                      padding:
-                                          EdgeInsets.symmetric(vertical: 10),
-                                      itemCount:
-                                          controller.trendingKitchens.length,
-                                      separatorBuilder: (_, __) =>
-                                          const Gap(10),
-                                      itemBuilder: (_, index) {
-                                        final item =
-                                            controller.trendingKitchens[index];
+                      () => Visibility(
+                        visible: !controller.isLoading.value &&
+                            controller.trendingKitchens.isNotEmpty,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text(
+                                "Trendings 🔥",
+                                style: GoogleFonts.dmSerifDisplay(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w900,
+                                  color: const Color(0xFF2B2118),
+                                  height: 1,
+                                ),
+                              ),
+                            ),
+                            Gap(10),
+                            SlideInAnimation(
+                              delay: const Duration(milliseconds: 200),
+                              beginOffset: const Offset(0, 0.1),
+                              child: SizedBox(
+                                height: 200,
+                                child: ListView.separated(
+                                  scrollDirection: Axis.horizontal,
+                                  padding: EdgeInsets.symmetric(vertical: 10),
+                                  itemCount: controller.trendingKitchens.length,
+                                  separatorBuilder: (_, __) => const Gap(10),
+                                  itemBuilder: (_, index) {
+                                    final item =
+                                        controller.trendingKitchens[index];
 
-                                        return FoodItemCard(
-                                          kitchen: item,
-                                        );
-                                      },
-                                    ),
+                                    return FoodItemCard(
+                                      kitchen: item,
+                                    );
+                                  },
+                                ),
+                              ),
+                            ),
+                            Gap(10),
+                          ],
                         ),
                       ),
                     ),
-                    Gap(10),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -287,11 +287,29 @@ class HomeScreen extends StatelessWidget {
                         }
 
                         if (controller.popularKitchens.isEmpty) {
-                          return const Center(
+                          return Center(
                             child: Padding(
-                              padding: EdgeInsets.symmetric(vertical: 30),
-                              child: Text(
-                                "No Kitchens Available",
+                              padding: const EdgeInsets.symmetric(vertical: 30),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.store_rounded,
+                                    size: 60,
+                                    color: AppColors.primary.withOpacity(0.6),
+                                  ),
+                                  const Gap(16),
+                                  Text(
+                                    "Home kitchens coming to\nyour locality soon!",
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w500,
+                                      color: const Color(0xFF2B2118),
+                                      height: 1.5,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           );

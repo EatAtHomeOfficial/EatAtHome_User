@@ -63,10 +63,7 @@ class BillSummaryCard extends StatelessWidget {
 
                 const SizedBox(height: 12),
 
-                _row(
-                  "Delivery Fee",
-                  controller.porterDeliveryCharge.value,
-                ),
+                _deliveryFeeRow(controller),
 
                 const SizedBox(height: 12),
 
@@ -168,6 +165,31 @@ class BillSummaryCard extends StatelessWidget {
             fontWeight: FontWeight.w600,
           ),
         ),
+      ],
+    );
+  }
+
+  Widget _deliveryFeeRow(CartController controller) {
+    final actualCharge = controller.actualDeliveryCharge.value;
+    final displayedCharge = controller.porterDeliveryCharge.value;
+    final hasCutoff =
+        actualCharge != null && actualCharge != displayedCharge.round();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _row("Delivery Fee", displayedCharge),
+        if (hasCutoff) ...[
+          const SizedBox(height: 4),
+          Text(
+            "₹${actualCharge}",
+            style: GoogleFonts.poppins(
+              fontSize: 13,
+              color: Colors.grey.shade600,
+              decoration: TextDecoration.lineThrough,
+            ),
+          ),
+        ],
       ],
     );
   }

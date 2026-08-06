@@ -28,7 +28,10 @@ class _SubscriptionCartState extends State<SubscriptionCart> {
     // Defer the calls until after the build phase completes
     // This prevents setState() or markNeedsBuild() errors during build
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final ctrl = Get.find<SubscriptionController>();
+      final ctrl = Get.isRegistered<SubscriptionController>(tag: 'subscription')
+          ? Get.find<SubscriptionController>(tag: 'subscription')
+          : Get.put(SubscriptionController(),
+              tag: 'subscription', permanent: true);
       // fetch latest pending subscription and duration options
       ctrl.fetchPendingSubscription();
       // Only fetch meals if we don't already have subscription detail data
@@ -40,7 +43,10 @@ class _SubscriptionCartState extends State<SubscriptionCart> {
 
   @override
   Widget build(BuildContext context) {
-    final ctrl = Get.find<SubscriptionController>();
+    final ctrl = Get.isRegistered<SubscriptionController>(tag: 'subscription')
+        ? Get.find<SubscriptionController>(tag: 'subscription')
+        : Get.put(SubscriptionController(),
+            tag: 'subscription', permanent: true);
 
     return Scaffold(
       backgroundColor: AppColors.splashBackground,
@@ -208,9 +214,8 @@ class _SubscriptionCartState extends State<SubscriptionCart> {
                                 if (!ctrl.ensureAddressSelected(context)) {
                                   return;
                                 }
-                                await ctrl.createSubscription(context);
-                                await ctrl.fetchPendingSubscription();
-                                ctrl.setEditMode(false);
+                                await ctrl.createSubscription(context,
+                                    fromCart: true);
                               },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: AppColors.primaryColororange,
@@ -383,7 +388,10 @@ class _SubscriptionCartState extends State<SubscriptionCart> {
                               fontSize: 14, color: Colors.grey[700]),
                         ),
                         const Spacer(),
-                        if (Get.find<SubscriptionController>().isEditMode.value)
+                        if (Get.find<SubscriptionController>(
+                                tag: 'subscription')
+                            .isEditMode
+                            .value)
                           _buildQuantityButtons(quantityRx),
                       ],
                     ),
@@ -542,7 +550,10 @@ class _SubscriptionCartState extends State<SubscriptionCart> {
   }
 
   Widget _buildUserInstructionsCard() {
-    final ctrl = Get.find<SubscriptionController>();
+    final ctrl = Get.isRegistered<SubscriptionController>(tag: 'subscription')
+        ? Get.find<SubscriptionController>(tag: 'subscription')
+        : Get.put(SubscriptionController(),
+            tag: 'subscription', permanent: true);
 
     return Card(
       elevation: 4,
@@ -591,7 +602,10 @@ class _SubscriptionCartState extends State<SubscriptionCart> {
   }
 
   Widget _buildPaymentSummaryCard(BuildContext context, subscription) {
-    final ctrl = Get.find<SubscriptionController>();
+    final ctrl = Get.isRegistered<SubscriptionController>(tag: 'subscription')
+        ? Get.find<SubscriptionController>(tag: 'subscription')
+        : Get.put(SubscriptionController(),
+            tag: 'subscription', permanent: true);
     final totalAmount = double.tryParse(subscription.totalAmount ?? '0') ?? 0.0;
     final deliveryFee = double.tryParse(subscription.deliveryFee ?? '0') ?? 0.0;
     final taxRate = double.tryParse(subscription.taxes ?? '0') ?? 0.0;

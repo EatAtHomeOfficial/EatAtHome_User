@@ -43,16 +43,21 @@ class MyProfile extends StatelessWidget {
               clipBehavior: Clip.none,
               children: [
                 Obx(() {
+                  final imageProvider = controller.profileImage.value != null
+                      ? FileImage(controller.profileImage.value!)
+                          as ImageProvider
+                      : (controller.profileImageUrl.value.isNotEmpty
+                          ? NetworkImage(controller.profileImageUrl.value)
+                          : null);
+
                   return CircleAvatar(
                     radius: 63,
                     backgroundColor: AppColors.primary,
                     child: CircleAvatar(
                       radius: 60,
                       backgroundColor: Colors.white,
-                      backgroundImage: controller.profileImage.value != null
-                          ? FileImage(controller.profileImage.value!)
-                          : null,
-                      child: controller.profileImage.value == null
+                      backgroundImage: imageProvider,
+                      child: imageProvider == null
                           ? Icon(Icons.person_3, color: AppColors.primary)
                           : null,
                     ),
@@ -127,7 +132,11 @@ class MyProfile extends StatelessWidget {
               Obx(() => CustomButton(
                   text: controller.isEditable.value ? "Update" : "Edit",
                   onPressed: () {
-                    controller.isEditable(true);
+                    if (controller.isEditable.value) {
+                      controller.updateProfile();
+                    } else {
+                      controller.isEditable(true);
+                    }
                   }))
             ])),
           ),

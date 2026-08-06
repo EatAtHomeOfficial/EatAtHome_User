@@ -514,6 +514,41 @@ class SubscriptionController extends GetxController
     isEditMode.value = value;
   }
 
+  void _syncPendingSubscriptionFromCurrentState() {
+    final existing = pendingSubscription.value;
+    pendingSubscription.value = SubscriptionPendingData(
+      id: existing?.id,
+      userId: existing?.userId,
+      planId: existing?.planId,
+      orderId: existing?.orderId,
+      addedInstruction: userInstructionsController.text.trim().isNotEmpty
+          ? userInstructionsController.text.trim()
+          : existing?.addedInstruction,
+      paymentStatus: existing?.paymentStatus,
+      paymentId: existing?.paymentId,
+      addressId: existing?.addressId,
+      latitude: existing?.latitude,
+      longitude: existing?.longitude,
+      mealType: existing?.mealType,
+      mealQuantity: existing?.mealQuantity,
+      durationOptionId: existing?.durationOptionId,
+      isExcludeSaturdaySunday: excludeWeekends.value ? '1' : '0',
+      startDate: existing?.startDate,
+      endDate: existing?.endDate,
+      totalAmount: existing?.totalAmount,
+      deliveryFee: existing?.deliveryFee,
+      taxes: existing?.taxes,
+      createdAt: existing?.createdAt,
+      updatedAt: DateTime.now().toIso8601String(),
+      breakfastQuantity: breakfastCount.value.toString(),
+      lunchQuantity: lunchCount.value.toString(),
+      dinnerQuantity: dinnerCount.value.toString(),
+      isBreakfastVegNonVeg: breakfastIsVeg.value,
+      isLunchVegNonVeg: lunchIsVeg.value,
+      isDinnerVegNonVeg: dinnerIsVeg.value,
+    );
+  }
+
   /// Ensure a delivery address exists; if missing, prompt the user to pick one.
   bool ensureAddressSelected(BuildContext context) {
     final homeController = Get.isRegistered<HomeController>()
@@ -534,7 +569,10 @@ class SubscriptionController extends GetxController
     return true;
   }
 
-  Future<void> createSubscription(BuildContext context) async {
+  Future<void> createSubscription(
+    BuildContext context, {
+    bool fromCart = false,
+  }) async {
     if (!hasMeals) {
       Get.snackbar('Select Meals', 'Please select at least one meal quantity');
       return;
@@ -581,6 +619,7 @@ class SubscriptionController extends GetxController
     final end = DateTime(range.end.year, range.end.month, range.end.day);
 
     final planId = _getPlanIdForSelectedType();
+    final existingSubscriptionId = pendingSubscription.value?.id;
 
     // Resolve latitude and longitude from selected address (or fallback)
     final latitude = _parseDouble(selectedAddressMap?['latitude'], 0.0);
@@ -591,6 +630,9 @@ class SubscriptionController extends GetxController
     final payload = <String, dynamic>{
       "plan_id": planId,
       "user_id": userId,
+      if (existingSubscriptionId != null) "id": existingSubscriptionId,
+      if (existingSubscriptionId != null)
+        "subscription_id": existingSubscriptionId,
       if (selectedAddressId != null && selectedAddressId > 0)
         "address_id": selectedAddressId,
       "latitude": latitude.toString(),
@@ -603,6 +645,9 @@ class SubscriptionController extends GetxController
       "is_breakfast_veg_non_veg": breakfastIsVeg.value,
       "is_lunch_veg_non_veg": lunchIsVeg.value,
       "is_dinner_veg_non_veg": dinnerIsVeg.value,
+      "added_instruction": userInstructionsController.text.trim().isNotEmpty
+          ? userInstructionsController.text.trim()
+          : "Leave at door step",
       "start_date":
           "${start.year.toString().padLeft(4, '0')}-${start.month.toString().padLeft(2, '0')}-${start.day.toString().padLeft(2, '0')}",
       "end_date":
@@ -622,9 +667,20 @@ class SubscriptionController extends GetxController
       Get.back(); // close loader
 
       if (response != null && response.success) {
-        Get.snackbar('Success', response.message);
-        // Navigate to subscription cart after successful creation
-        Get.toNamed(AppRoutes.subscriptionCart);
+        Get.snackbar(
+            'Success',
+            response.message.isNotEmpty
+                ? response.message
+                : 'Subscription updated');
+        if (fromCart) {
+          _syncPendingSubscriptionFromCurrentState();
+          await fetchPendingSubscription();
+          setEditMode(false);
+          update();
+        } else {
+          // Navigate to subscription cart after successful creation
+          Get.toNamed(AppRoutes.subscriptionCart);
+        }
       } else {
         final errorMsg = response?.message ?? 'Failed to create subscription';
         logger.e("Subscription creation failed: $errorMsg");
@@ -958,7 +1014,9 @@ class SubscriptionController extends GetxController
               child: ElevatedButton(
                 onPressed: () {
                   Navigator.pop(context);
-                  Get.offAllNamed(AppRoutes.introduction);
+                  // Get.offAllNamed(AppRoutes.introduction);
+                  Get.offAllNamed(AppRoutes.dashboard,
+                      arguments: {'initialIndex': 0});
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primaryColororange,

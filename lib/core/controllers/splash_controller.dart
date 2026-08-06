@@ -86,7 +86,11 @@ class SplashController extends GetxController {
       //   Get.offNamed(AppRoutes.login);
       final hasSeenOnboarding = storageService.getHasSeenOnboarding() ?? false;
       if (hasSeenOnboarding) {
-        Get.offNamed(AppRoutes.introduction);
+        storageService.saveHasShownBannerPopup(false);
+        // controller.changeTab(1);
+        Get.offAllNamed(AppRoutes.dashboard, arguments: {'initialIndex': 0});
+
+        // Get.offNamed(AppRoutes.introduction);
       } else {
         storageService.setHasSeenOnboarding(true);
         Get.offNamed(AppRoutes.onboarding);

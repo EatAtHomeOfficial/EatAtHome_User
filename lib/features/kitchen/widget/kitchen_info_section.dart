@@ -193,43 +193,24 @@ class KitchenInfoSection extends StatelessWidget {
   Widget _ratingSection() {
     return Column(
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 08,
-            vertical: 8,
-          ),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-              color: AppColors.primaryColororange,
+        Row(
+          children: List.generate(
+            5,
+            (index) => const Icon(
+              Icons.star,
+              color: Color(0xFFFFA000),
+              size: 14,
             ),
           ),
-          child: Row(
-            children: [
-              Icon(
-                Icons.star,
-                color: AppColors.primaryColororange,
-                size: 12,
-              ),
-              const Gap(6),
-              Text(
-                kitchen.rate ?? "4.9",
-                style: GoogleFonts.poppins(
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
         ),
-        const Gap(6),
-        Text(
-          "(126 Reviews)",
-          style: GoogleFonts.poppins(
-            fontSize: 08,
-            color: Colors.grey,
-          ),
-        ),
+        // const Gap(6),
+        // Text(
+        //   "(126 Reviews)",
+        //   style: GoogleFonts.poppins(
+        //     fontSize: 8,
+        //     color: Colors.grey,
+        //   ),
+        // ),
       ],
     );
   }

@@ -48,8 +48,17 @@ class KitchenFoodSection extends StatelessWidget {
               : controller.tabDataList[controller.selectedTabIndex.value]
                   ['name'];
 
+          final itemCount = controller.isCurriesAndSidesSelected.value
+              ? (controller
+                      .foodsByCategory[controller.curriesAndSidesCategoryId]
+                      ?.length ??
+                  0)
+              : controller
+                  .getFilteredItems(controller.selectedTabIndex.value)
+                  .length;
+
           return SliverToBoxAdapter(
-            child: _sectionTitle(categoryName ?? ""),
+            child: _sectionTitle(categoryName ?? "", itemCount),
           );
         }),
 
@@ -178,7 +187,7 @@ class KitchenFoodSection extends StatelessWidget {
     );
   }
 
-  Widget _sectionTitle(String title) {
+  Widget _sectionTitle(String title, int itemCount) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         20,
@@ -198,11 +207,13 @@ class KitchenFoodSection extends StatelessWidget {
                 // color: Colors.black87,
               ),
               Gap(10),
-              Text(
-                title,
-                style: GoogleFonts.poppins(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
+              Expanded(
+                child: Text(
+                  '$title · ($itemCount)',
+                  style: GoogleFonts.poppins(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
             ],

@@ -15,7 +15,10 @@ import 'widgets/subscription_typeCard.dart';
 import 'widgets/whatsapp_banner.dart';
 
 class SubscriptionTypeScreen extends StatelessWidget {
-  final controller = Get.put(SubscriptionController());
+  final controller = Get.isRegistered<SubscriptionController>(
+          tag: 'subscription')
+      ? Get.find<SubscriptionController>(tag: 'subscription')
+      : Get.put(SubscriptionController(), tag: 'subscription', permanent: true);
   // controller.fetchSubscriptionPlans();
 
   @override
@@ -119,13 +122,13 @@ class SubscriptionTypeScreen extends StatelessWidget {
                             width: cardWidth,
                             imageUrl:
                                 'assets/img/subscription/sub_standard_bg.png',
-                            badgeText: 'Most Popular',
+                            // badgeText: 'Most Popular',
                             title: 'Standard',
-                            subtitle: 'Wholesome meals\nfor everyday!',
+                            subtitle: 'Perfect for\nDaily healthy meals!',
                             features: const [
-                              'Home-style cooking',
+                              'Veg only',
                               'Balanced nutrition',
-                              'Perfect for daily meals',
+                              '14 days menu',
                               'Affordable & filling',
                             ],
                             onPressed: () {
@@ -141,13 +144,13 @@ class SubscriptionTypeScreen extends StatelessWidget {
                             imageUrl:
                                 'assets/img/subscription/sub_premium_bg.png',
                             title: 'Premium',
-                            subtitle: 'Exclusively curated\nmenus',
+                            subtitle: 'Chef curated\nmenus',
                             // availabilityText: '(Available soon)',
                             features: const [
-                              'Chef curated menus',
-                              'Premium ingredients',
-                              'Gourmet variety',
-                              'veg & non-veg',
+                              'Veg & Non-veg',
+                              'Wide verities',
+                              '14 days menu',
+                              'Millet dishes',
                             ],
                             onPressed: () {
                               controller.selectPlanType('Premium');

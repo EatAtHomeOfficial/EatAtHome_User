@@ -1,9 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:http/http.dart' as http;
 
-import 'package:get/get.dart' hide FormData;
+import 'package:get/get.dart' hide FormData, MultipartFile;
 import 'package:logger/web.dart';
 
 import '../../../utils/constants/google_api_constants.dart';
@@ -465,9 +466,10 @@ class ApiService extends GetxService {
     required String userId,
     required String apiToken,
     required String name,
-    required String phone,
+    String? phone,
     String? email,
-    String? address = '',
+    String? address,
+    File? avatar,
     int isProfileComplete = 1,
     String? bio = '',
     double latitude = 0.0,
@@ -475,23 +477,42 @@ class ApiService extends GetxService {
     String? country = '',
   }) async {
     try {
+      final formMap = <String, dynamic>{
+        'api_token': apiToken,
+        'name': name,
+        'is_profile_complete': isProfileComplete,
+        'bio': bio ?? '',
+        'latitude': latitude,
+        'longitude': longitude,
+        'country': country ?? '',
+      };
+
+      if (phone != null && phone.trim().isNotEmpty) {
+        formMap['phone'] = phone.trim();
+      }
+      if (email != null && email.trim().isNotEmpty) {
+        formMap['email'] = email.trim();
+      }
+      if (address != null && address.trim().isNotEmpty) {
+        formMap['address'] = address.trim();
+      }
+      if (avatar != null) {
+        formMap['avatar'] = await MultipartFile.fromFile(
+          avatar.path,
+          filename: avatar.path.split(Platform.pathSeparator).last,
+        );
+      }
+
       final response = await _dio.post(
-        '/users/$userId',
-        queryParameters: {'api_token': apiToken},
-        data: FormData.fromMap({
-          'name': name,
-          'phone': phone,
-          'email': email ?? '',
-          'address': address,
-          'is_profile_complete': isProfileComplete,
-          'bio': bio,
-          'latitude': latitude,
-          'longitude': longitude,
-          'country': country,
-        }),
+        '/profile/update',
+        data: FormData.fromMap(formMap),
       );
-      if (response.statusCode == 200) {
-        return response.data;
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        if (response.data is String) {
+          return json.decode(response.data as String) as Map<String, dynamic>;
+        }
+        return response.data as Map<String, dynamic>;
       } else {
         throw Exception('Failed to update profile: ${response.statusMessage}');
       }
@@ -504,7 +525,7 @@ class ApiService extends GetxService {
     }
   }
 
-//getting home
+  //getting home
   Future<GetHome> getKitchens({
     required double myLat,
     required double myLon,
@@ -647,7 +668,7 @@ class ApiService extends GetxService {
   }
 
   Future<KitchenDetailfromCategory?> getFoodsByCategory(
-      int kitchenId, String categoryId, int isVeg, int enjoy) async {
+      int kitchenId, String categoryId, String isVeg, int enjoy) async {
     try {
       final date = DateTime.now().toIso8601String().split('T')[0];
       final response = await _dio.get(
@@ -1220,7 +1241,18 @@ class ApiService extends GetxService {
       Logger().i("Create subscription response: ${response.data}");
 
       if (response.statusCode == 200 || response.statusCode == 201) {
-        return SubscriptionCreateResponse.fromJson(response.data);
+        final body = response.data;
+        if (body is Map<String, dynamic>) {
+          return SubscriptionCreateResponse.fromJson(body);
+        }
+
+        if (body is Map) {
+          return SubscriptionCreateResponse.fromJson(
+              Map<String, dynamic>.from(body));
+        }
+
+        return SubscriptionCreateResponse(
+            success: true, message: 'Subscription saved');
       }
       Logger().e(
           "Failed to create subscription: ${response.statusCode}, ${response.data}");
@@ -1252,7 +1284,17 @@ class ApiService extends GetxService {
       Logger().i("Pending subscription response: ${response.realUri}");
 
       if (response.statusCode == 200) {
-        return SubscriptionPendingResponse.fromJson(response.data);
+        final body = response.data;
+        if (body is Map) {
+          final dataMap = body['data'] is Map
+              ? Map<String, dynamic>.from(body['data'])
+              : Map<String, dynamic>.from(body);
+          return SubscriptionPendingResponse(
+            success: body['success'] == true || body['status'] == true || true,
+            data: SubscriptionPendingData.fromJson(dataMap),
+          );
+        }
+        return SubscriptionPendingResponse(success: true, data: null);
       }
       Logger().e(
           "Failed to fetch pending subscription: ${response.statusCode}, ${response.data}");

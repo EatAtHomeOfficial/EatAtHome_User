@@ -70,7 +70,7 @@ class KitchenController extends GetxController
   final String curriesAndSidesCategoryId =
       '12'; // Category ID for Curries & Sides
 
-  final isfromlist = Get.arguments['isfromlist'] ?? false;
+  final isfromlist = Get.arguments?['isfromlist'] ?? false;
 
   // Get dynamic timing for Curries & Sides based on selected day
   String getCurriesAndSidesTiming() {
@@ -194,7 +194,7 @@ class KitchenController extends GetxController
   void onInit() {
     super.onInit();
     final int kitchenId =
-        Get.arguments['kitchen_id'] ?? 293; // Default to 293 if not provided
+        Get.arguments?['kitchen_id'] ?? 293; // Default to 293 if not provided
     fetchKitchenDetails(kitchenId).then((_) => loadCoupons(kitchenId));
     ever(quantities, (_) {
       totalItems.value = quantities.values.fold(0, (sum, qty) => sum + qty);
@@ -214,7 +214,7 @@ class KitchenController extends GetxController
     appliedCoupon.value = coupon;
 
     final result = await apiService.applyCoupon(
-      kitchenId: Get.arguments['kitchen_id'] ?? 293,
+      kitchenId: Get.arguments?['kitchen_id'] ?? 293,
       couponCode: coupon.code!,
     );
     final bool success = result['success'] == true;
@@ -527,11 +527,8 @@ class KitchenController extends GetxController
       isLoading.refresh();
       final enjoy = _homeController.currentTabIndex.value == 0 ? 1 : 2;
       final int kitchenId = Get.arguments['kitchen_id'] ?? 293;
-      // If kitchen is veg, always pass 1, otherwise use the toggle value
-      final vegParam =
-          (kitchen.value?.data?.isVeg == '1') ? 1 : (isVeg.value ? 1 : 0);
       final kitchenDetailFromCategory = await apiService.getFoodsByCategory(
-          kitchenId, categoryId, vegParam, enjoy);
+          kitchenId, categoryId, 'all', enjoy);
       if (kitchenDetailFromCategory != null &&
           kitchenDetailFromCategory.data != null) {
         foodsByCategory[categoryId] = kitchenDetailFromCategory.data!.foods;
@@ -698,58 +695,46 @@ class KitchenController extends GetxController
           .format(DateTime(2025, 1, 1, startTime.hour, startTime.minute));
 
       if (!isTabActive(timing)) {
-        final now = DateTime.now();
-        final today = DateTime(now.year, now.month, now.day);
-        final startDateTime = DateTime(
-          now.year,
-          now.month,
-          now.day,
-          startTime.hour,
-          startTime.minute,
-        );
-        final isToday = startDateTime.isAfter(now) &&
-            startDateTime.isBefore(today.add(Duration(days: 1)));
-        final isFuture = startDateTime.isAfter(now);
-        final title = 'Item available from $startTimeStr.';
-        final subtitle = isFuture
-            ? isToday
-                ? 'Please select your $tabName items from $startTimeStr today.'
-                : 'Please select your $tabName items from $startTimeStr tomorrow.'
-            : 'Please check back during $tabName serving hours ${parts[0]}-${parts[1]} thanks!';
+        // Allow adding items for future meal slots.
+        if (hasSlotPassedForToday(timing)) {
+          final title = '$tabName slot has ended for today.';
+          final subtitle =
+              'Please order $tabName items for tomorrow after $startTimeStr.';
 
-        await Get.dialog(
-          AlertDialog(
-            backgroundColor: AppColors.splashBackground,
-            title: Text(
-              title,
-              style: GoogleFonts.poppins(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: AppColors.primaryColororange,
-              ),
-            ),
-            content: Text(
-              subtitle,
-              style: GoogleFonts.poppins(
-                fontSize: 14,
-                color: AppColors.greyColor,
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Get.back(),
-                child: Text(
-                  'OK',
-                  style: GoogleFonts.poppins(
-                    fontSize: 14,
-                    color: AppColors.primaryColororange,
-                  ),
+          await Get.dialog(
+            AlertDialog(
+              backgroundColor: AppColors.splashBackground,
+              title: Text(
+                title,
+                style: GoogleFonts.poppins(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primaryColororange,
                 ),
               ),
-            ],
-          ),
-        );
-        return;
+              content: Text(
+                subtitle,
+                style: GoogleFonts.poppins(
+                  fontSize: 14,
+                  color: AppColors.greyColor,
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Get.back(),
+                  child: Text(
+                    'OK',
+                    style: GoogleFonts.poppins(
+                      fontSize: 14,
+                      color: AppColors.primaryColororange,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          );
+          return;
+        }
       }
     }
 

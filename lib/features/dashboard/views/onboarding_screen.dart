@@ -60,8 +60,8 @@ class OnboardingScreen extends StatelessWidget {
         key: introKey,
         globalBackgroundColor: Colors.white,
         allowImplicitScrolling: true,
-        autoScrollDuration: 3000,
-        infiniteAutoScroll: true,
+        autoScrollDuration: Get.testMode ? 0 : 3000,
+        infiniteAutoScroll: Get.testMode ? false : true,
         pages: pages.map((page) {
           return PageViewModel(
             titleWidget: Text(
@@ -97,10 +97,12 @@ class OnboardingScreen extends StatelessWidget {
           );
         }).toList(),
         onDone: () {
-          Get.offNamed(AppRoutes.introduction);
+          Get.offAllNamed(AppRoutes.dashboard, arguments: {'initialIndex': 0});
+          // Get.offNamed(AppRoutes.introduction);
         },
         onSkip: () {
-          Get.offNamed(AppRoutes.introduction);
+          Get.offAllNamed(AppRoutes.dashboard, arguments: {'initialIndex': 0});
+          // Get.offNamed(AppRoutes.introduction);
         },
         showSkipButton: true,
         skip: Text(

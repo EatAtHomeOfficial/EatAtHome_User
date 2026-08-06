@@ -197,6 +197,21 @@ class CartScreen extends StatelessWidget {
                     CartKitchenCard(
                       controller: controller,
                     ),
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                        child: Center(
+                          child: Text(
+                            '🚚 Delivered directly from a verified home kitchen',
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              color: Colors.grey,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                     CartOrderCard(controller: controller),
                     CartCouponCard(
                       controller: controller,

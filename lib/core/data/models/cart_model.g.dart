@@ -40,6 +40,7 @@ Data _$DataFromJson(Map<String, dynamic> json) => Data(
           [],
       averagePreparationTime: json['average_preparation_time'],
       isHrs: (json['is_hrs'] as num?)?.toInt(),
+      actualDeliveryCharge: (json['actual_delivery_charge'] as num?)?.toInt(),
     );
 
 Map<String, dynamic> _$DataToJson(Data instance) => <String, dynamic>{
@@ -48,6 +49,7 @@ Map<String, dynamic> _$DataToJson(Data instance) => <String, dynamic>{
       'delivery_distance': instance.deliveryDistance,
       'address_type': instance.addressType,
       'delivery_address_id': instance.deliveryAddressId,
+      'actual_delivery_charge': instance.actualDeliveryCharge,
       'porter_delivery_charge': instance.porterDeliveryCharge,
       'delivery_charge': instance.deliveryCharge,
       'coupon': instance.coupon,

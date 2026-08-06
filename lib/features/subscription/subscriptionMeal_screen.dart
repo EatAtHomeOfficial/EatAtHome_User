@@ -9,16 +9,21 @@ import '../../core/controllers/home_controller.dart';
 import '../../core/controllers/subscription_controller.dart';
 import '../../core/data/models/subscriptionDetail_model.dart';
 import '../../core/data/services/location_service.dart';
+import '../../core/data/services/storage_service.dart';
 import '../../core/routes/app_router.dart';
 import '../../core/utils/constants/app_color_constants.dart';
 import '../../core/utils/currency_helper.dart';
 import '../../core/utils/widgets/locationList_modal.dart';
+import '../../features/auth/views/login_screen.dart';
 import 'widgets/featured_icons.dart';
 
 class SubscriptionMealScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final ctrl = Get.find<SubscriptionController>();
+    final ctrl = Get.isRegistered<SubscriptionController>(tag: 'subscription')
+        ? Get.find<SubscriptionController>(tag: 'subscription')
+        : Get.put(SubscriptionController(),
+            tag: 'subscription', permanent: true);
 
     return Scaffold(
         backgroundColor: const Color(0xffFAF6EF),
@@ -33,6 +38,7 @@ class SubscriptionMealScreen extends StatelessWidget {
               _mealTabs(),
               SliverToBoxAdapter(
                 child: GetBuilder<SubscriptionController>(
+                  init: ctrl,
                   builder: (_) {
                     switch (ctrl.tabController.index) {
                       case 0:
@@ -811,7 +817,10 @@ class SubscriptionMealScreen extends StatelessWidget {
   }
 
   Widget _radio(String value, String label) {
-    final ctrl = Get.find<SubscriptionController>();
+    final ctrl = Get.isRegistered<SubscriptionController>(tag: 'subscription')
+        ? Get.find<SubscriptionController>(tag: 'subscription')
+        : Get.put(SubscriptionController(),
+            tag: 'subscription', permanent: true);
 
     return Obx(() => Row(
           mainAxisSize: MainAxisSize.min,
@@ -1054,12 +1063,16 @@ class SubscriptionMealScreen extends StatelessWidget {
   }
 
   Widget _mealTabs() {
-    final ctrl = Get.find<SubscriptionController>();
+    final ctrl = Get.isRegistered<SubscriptionController>(tag: 'subscription')
+        ? Get.find<SubscriptionController>(tag: 'subscription')
+        : Get.put(SubscriptionController(),
+            tag: 'subscription', permanent: true);
 
     return SliverToBoxAdapter(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: GetBuilder<SubscriptionController>(
+          init: ctrl,
           builder: (_) {
             return CustomSlidingSegmentedControl<int>(
               initialValue: ctrl.tabController.index,
@@ -1787,7 +1800,10 @@ class SubscriptionMealScreen extends StatelessWidget {
 //duration option slecteion widgets
 
   Widget _subscriptionPlanCard(BuildContext context) {
-    final ctrl = Get.find<SubscriptionController>();
+    final ctrl = Get.isRegistered<SubscriptionController>(tag: 'subscription')
+        ? Get.find<SubscriptionController>(tag: 'subscription')
+        : Get.put(SubscriptionController(),
+            tag: 'subscription', permanent: true);
 
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 24),
@@ -2049,6 +2065,13 @@ class SubscriptionMealScreen extends StatelessWidget {
               onPressed: ctrl.selectedDateRange.value == null
                   ? null
                   : () async {
+                      final StorageService storageService =
+                          Get.find<StorageService>();
+                      if (!storageService.isLoggedIn()) {
+                        Get.off(() => const LoginScreen());
+                        return;
+                      }
+
                       if (!ctrl.ensureAddressSelected(context)) {
                         return;
                       }
