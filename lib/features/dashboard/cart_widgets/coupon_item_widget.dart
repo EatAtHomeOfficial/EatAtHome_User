@@ -95,11 +95,21 @@ class CouponItemWidget extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            "Minimum order ₹${coupon.minOrder ?? 0}",
-            style: GoogleFonts.poppins(
-              color: Colors.grey,
-              fontSize: 11,
+          RichText(
+            text: TextSpan(
+              style: GoogleFonts.poppins(
+                color: Colors.grey,
+                fontSize: 11,
+              ),
+              children: [
+                const TextSpan(text: "Minimum order "),
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.middle,
+                  child:
+                      Icon(Icons.currency_rupee, size: 11, color: Colors.grey),
+                ),
+                TextSpan(text: "${coupon.minOrder ?? 0}"),
+              ],
             ),
           ),
         ],

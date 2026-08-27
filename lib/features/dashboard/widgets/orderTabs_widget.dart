@@ -22,7 +22,7 @@ class OrderBookingWidget extends StatelessWidget {
               Expanded(
                 child: OrderTypeCard(
                     title: "Express",
-                    subtitle: "Fresh meals\ndelivered in 60 mins",
+                    subtitle: "Fresh meals\ndelivered in 60-75 mins",
                     buttonText: "Order Now",
                     image: "assets/img/homescreen/ordernow_bg.png",
                     isSelected: controller.currentTabIndex.value == 0,
@@ -34,7 +34,7 @@ class OrderBookingWidget extends StatelessWidget {
               Expanded(
                   child: OrderTypeCard(
                 title: "Grand kitchens",
-                subtitle: "#Exclusive preparation\norder in advance",
+                subtitle: "#Exclusive preparation\nparty and bulk orders",
                 buttonText: "Order Now",
                 image: "assets/img/homescreen/preorder_bg.png",
                 isSelected: controller.currentTabIndex.value == 1,

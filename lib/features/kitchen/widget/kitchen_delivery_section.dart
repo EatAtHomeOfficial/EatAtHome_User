@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../../core/controllers/kitchenDetail_controller.dart';
 import '../../../../core/data/models/kitchen_detail_model.dart';
+import '../../../../core/utils/currency_helper.dart';
 
 class KitchenDeliverySection extends StatelessWidget {
   final KitchenController controller;
@@ -41,7 +42,7 @@ class KitchenDeliverySection extends StatelessWidget {
                     width: 35,
                     height: 35,
                   ),
-                  title: "50 to 60 Mins",
+                  title: "60 to 75 Mins",
                   subtitle: "Delivery Time",
                 ),
               ),
@@ -106,7 +107,7 @@ class KitchenDeliverySection extends StatelessWidget {
                           color: Color(0xFFF46A1A),
                           size: 24,
                         ),
-                        title: "₹30",
+                        titleWidget: const CurrencyAmount(amount: "30"),
                         subtitle: "Delivery Fee",
                       ),
               ),
@@ -178,7 +179,8 @@ class KitchenDeliverySection extends StatelessWidget {
 
   Widget _deliveryItem({
     required Widget icon,
-    required String title,
+    String? title,
+    Widget? titleWidget,
     required String subtitle,
   }) {
     return Row(
@@ -189,13 +191,14 @@ class KitchenDeliverySection extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12,
-                ),
-              ),
+              titleWidget ??
+                  Text(
+                    title ?? '',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12,
+                    ),
+                  ),
               const SizedBox(height: 2),
               Text(
                 subtitle,

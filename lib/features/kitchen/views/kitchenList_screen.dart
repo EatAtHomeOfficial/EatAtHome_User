@@ -44,47 +44,6 @@ class KitchenListScreen extends StatelessWidget {
                 child: CustomScrollView(
                   controller: controller.scrollController,
                   slivers: [
-                    // SliverToBoxAdapter(
-                    //   child: controller.isLoading.value
-                    //       ? Shimmer.fromColors(
-                    //           child: Container(
-                    //             width: width,
-                    //             height: 200,
-                    //           ),
-                    //           baseColor: Colors.grey[300]!,
-                    //           highlightColor: Colors.grey[100]!,
-                    //         )
-                    //       : CarouselSlider(
-                    //           options: CarouselOptions(
-                    //             height: 80,
-                    //             viewportFraction: 1.0,
-                    //             autoPlay: true,
-                    //             enlargeCenterPage: true,
-                    //             onPageChanged: (index, reason) {
-                    //               homeController.changeCarouselIndex(index);
-                    //             },
-                    //           ),
-                    //           items: bannerController.banners.map((image) {
-                    //             return Builder(
-                    //               builder: (BuildContext context) {
-                    //                 return Container(
-                    //                   margin: const EdgeInsets.symmetric(
-                    //                       horizontal: 0.0),
-                    //                   decoration: BoxDecoration(
-                    //                     borderRadius: BorderRadius.circular(12),
-                    //                     image: DecorationImage(
-                    //                       image:
-                    //                           CachedNetworkImageProvider(image),
-                    //                       fit: BoxFit.cover,
-                    //                     ),
-                    //                   ),
-                    //                 );
-                    //               },
-                    //             );
-                    //           }).toList(),
-                    //         ),
-                    // ),
-                    // const SliverToBoxAdapter(child: Gap(10)),
                     SliverGrid(
                       gridDelegate:
                           const SliverGridDelegateWithFixedCrossAxisCount(
@@ -115,11 +74,6 @@ class KitchenListScreen extends StatelessWidget {
                                   arguments: {
                                     "kitchen_id": kitchen.id,
                                     "isfromlist": true,
-                                    // "Kitchen_img" : kitchen.media.first.url,
-                                    // "kitchen_name" : kitchen.name,
-                                    // "Kitchen_rating" : kitchen.rate,
-                                    //  "kitchen_desc" :kitchen.description,
-                                    //  "kitchen_preparationTime" : kitchen.preprationTime
                                   },
                                 );
                               },

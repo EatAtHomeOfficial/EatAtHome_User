@@ -402,81 +402,104 @@ class KitchenMainContainer extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  Obx(() => IconButton(
-                                        onPressed: controller
-                                                .isOutsideDeliveryRange.value
+                              const SizedBox(width: 12),
+                              Obx(() {
+                                final quantity =
+                                    controller.quantities[item.id] ?? 0;
+                                final categoryId =
+                                    controller.isCurriesAndSidesSelected.value
+                                        ? controller.curriesAndSidesCategoryId
+                                        : controller.tabDataList[controller
+                                            .selectedTabIndex
+                                            .value]['categoryId']!;
+
+                                if (quantity == 0) {
+                                  return ElevatedButton(
+                                    onPressed:
+                                        controller.isOutsideDeliveryRange.value
                                             ? null
                                             : () {
-                                                // Use category 12 if Curries & Sides is selected
-                                                final categoryId = controller
-                                                        .isCurriesAndSidesSelected
-                                                        .value
-                                                    ? controller
-                                                        .curriesAndSidesCategoryId
-                                                    : controller.tabDataList[
-                                                            controller
-                                                                .selectedTabIndex
-                                                                .value]
-                                                        ['categoryId']!;
-                                                controller.updateQuantity(
-                                                  item.id!,
-                                                  false,
-                                                  categoryId,
-                                                );
-                                              },
-                                        icon: Icon(
-                                          Icons.remove_circle_outline,
-                                          color: controller
-                                                  .isOutsideDeliveryRange.value
-                                              ? AppColors.greyColor
-                                              : AppColors.primary,
-                                          size: 20,
-                                        ),
-                                      )),
-                                  Obx(() => Text(
-                                        '${controller.quantities[item.id] ?? 0}',
-                                        style: GoogleFonts.poppins(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w600,
-                                          color: AppColors.blackColor,
-                                        ),
-                                      )),
-                                  Obx(() => IconButton(
-                                        onPressed: controller
-                                                .isOutsideDeliveryRange.value
-                                            ? null
-                                            : () {
-                                                // Use category 12 if Curries & Sides is selected
-                                                final categoryId = controller
-                                                        .isCurriesAndSidesSelected
-                                                        .value
-                                                    ? controller
-                                                        .curriesAndSidesCategoryId
-                                                    : controller.tabDataList[
-                                                            controller
-                                                                .selectedTabIndex
-                                                                .value]
-                                                        ['categoryId']!;
                                                 controller.updateQuantity(
                                                   item.id!,
                                                   true,
                                                   categoryId,
                                                 );
                                               },
-                                        icon: Icon(
-                                          Icons.add_circle_outline,
-                                          color: controller
-                                                  .isOutsideDeliveryRange.value
-                                              ? AppColors.greyColor
-                                              : AppColors.primary,
-                                          size: 20,
-                                        ),
-                                      )),
-                                ],
-                              ),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: AppColors.primary,
+                                      foregroundColor: Colors.white,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 8,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      'Add'.tr,
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  );
+                                }
+
+                                return Row(
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  children: [
+                                    IconButton(
+                                      onPressed: controller
+                                              .isOutsideDeliveryRange.value
+                                          ? null
+                                          : () {
+                                              controller.updateQuantity(
+                                                item.id!,
+                                                false,
+                                                categoryId,
+                                              );
+                                            },
+                                      icon: Icon(
+                                        Icons.remove_circle_outline,
+                                        color: controller
+                                                .isOutsideDeliveryRange.value
+                                            ? AppColors.greyColor
+                                            : AppColors.primary,
+                                        size: 20,
+                                      ),
+                                    ),
+                                    Text(
+                                      '$quantity',
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.blackColor,
+                                      ),
+                                    ),
+                                    IconButton(
+                                      onPressed: controller
+                                              .isOutsideDeliveryRange.value
+                                          ? null
+                                          : () {
+                                              controller.updateQuantity(
+                                                item.id!,
+                                                true,
+                                                categoryId,
+                                              );
+                                            },
+                                      icon: Icon(
+                                        Icons.add_circle_outline,
+                                        color: controller
+                                                .isOutsideDeliveryRange.value
+                                            ? AppColors.greyColor
+                                            : AppColors.primary,
+                                        size: 20,
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              }),
                             ],
                           ),
                         ],

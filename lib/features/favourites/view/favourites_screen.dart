@@ -59,21 +59,6 @@ class FavouritesScreen extends StatelessWidget {
                       end: Alignment.centerRight,
                     ),
                   ),
-                  // RectangularIndicator(
-                  //   color: AppColors.primary.withOpacity(0.2),
-                  //   bottomLeftRadius: 8,
-                  //   bottomRightRadius: 8,
-                  //   topLeftRadius: 8,
-                  //   topRightRadius: 8,
-                  //   paintingStyle: PaintingStyle.fill,
-                  // ),
-                  // indicator: UnderlineTabIndicator(
-                  //   borderSide: BorderSide(
-                  //     color: AppColors.primary,
-                  //     width: 2.0,
-                  //   ),
-                  //   insets: EdgeInsets.symmetric(horizontal: 16.0),
-                  // ),
                   dividerColor: Colors.transparent,
                   labelPadding: EdgeInsets.zero,
                   tabs: [

@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/controllers/cart_controller.dart';
 import '../../../core/data/models/cart_model.dart';
+import '../../../core/utils/currency_helper.dart';
 
 class CartItemCard extends StatelessWidget {
   final CartController controller;
@@ -87,8 +88,9 @@ class CartItemCard extends StatelessWidget {
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    Text(
-                      "₹${item.food?.price?.round() ?? 0}",
+                    CurrencyAmount(
+                      amount: (item.food?.price?.round() ?? 0).toString(),
+                      iconSize: 15,
                       style: GoogleFonts.poppins(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,

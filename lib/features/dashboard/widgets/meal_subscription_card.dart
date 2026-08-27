@@ -4,7 +4,6 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/data/services/storage_service.dart';
 import '../../../core/routes/app_router.dart';
-import '../../../core/utils/constants/app_color_constants.dart';
 import '../../../core/utils/currency_helper.dart';
 
 class MealSubscriptionCard extends StatelessWidget {
@@ -167,8 +166,16 @@ class MealSubscriptionCard extends StatelessWidget {
                                   const WidgetSpan(
                                     child: SizedBox(width: 12),
                                   ),
+                                  const WidgetSpan(
+                                    alignment: PlaceholderAlignment.middle,
+                                    child: Icon(
+                                      Icons.currency_rupee,
+                                      size: 14,
+                                      color: Color(0xffffd777),
+                                    ),
+                                  ),
                                   TextSpan(
-                                    text: "₹109/day",
+                                    text: "109/day",
                                     style: GoogleFonts.poppins(
                                       fontSize: 14,
                                       fontWeight: FontWeight.w500,

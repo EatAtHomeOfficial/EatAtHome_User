@@ -142,8 +142,9 @@ class CartKitchenCard extends StatelessWidget {
                                 color: Colors.grey,
                               ),
                             ),
+                            //${controller.averagePreparationTime.value}
                             Text(
-                              "${controller.averagePreparationTime.value} mins",
+                              "60 to 75 Mins",
                               style: GoogleFonts.poppins(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,

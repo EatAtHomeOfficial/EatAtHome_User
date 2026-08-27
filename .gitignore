@@ -5,3 +5,10 @@ lib/.DS_Store
 .flutter-plugins-dependencies
 /.dart_tool
 /.dart_tool
+/.dart_tool
+/macos
+/.dart_tool
+/.dart_tool
+/.dart_tool
+.DS_Store
+.flutter-plugins-dependencies

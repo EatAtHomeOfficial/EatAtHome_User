@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/controllers/cart_controller.dart';
+import '../../../core/utils/currency_helper.dart';
 import 'coupon_bottom_sheet.dart';
 
 class CartCouponCard extends StatelessWidget {
@@ -67,16 +68,23 @@ class CartCouponCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text(
-                          applied
-                              ? "₹${controller.couponAmount.value.toStringAsFixed(0)} Discount Applied"
-                              : "View available offers",
-                          style: GoogleFonts.poppins(
-                            fontSize: 12,
-                            color:
-                                applied ? Colors.green : Colors.grey.shade600,
-                          ),
-                        ),
+                        applied
+                            ? CurrencyAmount(
+                                amount:
+                                    "${controller.couponAmount.value.toStringAsFixed(0)} Discount Applied",
+                                iconSize: 12,
+                                style: GoogleFonts.poppins(
+                                  fontSize: 12,
+                                  color: Colors.green,
+                                ),
+                              )
+                            : Text(
+                                "View available offers",
+                                style: GoogleFonts.poppins(
+                                  fontSize: 12,
+                                  color: Colors.grey.shade600,
+                                ),
+                              ),
                       ],
                     ),
                   ),

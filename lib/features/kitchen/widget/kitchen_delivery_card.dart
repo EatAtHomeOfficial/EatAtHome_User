@@ -3,6 +3,8 @@ import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/utils/currency_helper.dart';
+
 import '../../../../core/controllers/kitchenDetail_controller.dart';
 import '../../../../core/data/models/kitchen_detail_model.dart';
 import '../../../../core/utils/constants/app_color_constants.dart';
@@ -61,7 +63,8 @@ class KitchenDeliveryCard extends StatelessWidget {
                   Expanded(
                     child: _infoTile(
                       icon: Icons.delivery_dining,
-                      title: "₹30",
+                      title: null,
+                      titleWidget: const CurrencyAmount(amount: "30"),
                       subtitle: "Delivery Fee",
                     ),
                   ),
@@ -149,7 +152,8 @@ class KitchenDeliveryCard extends StatelessWidget {
 
   Widget _infoTile({
     required IconData icon,
-    required String title,
+    String? title,
+    Widget? titleWidget,
     required String subtitle,
   }) {
     return Row(
@@ -164,15 +168,16 @@ class KitchenDeliveryCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.poppins(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14,
-                ),
-              ),
+              titleWidget ??
+                  Text(
+                    title ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.poppins(
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  ),
               Text(
                 subtitle,
                 style: GoogleFonts.poppins(

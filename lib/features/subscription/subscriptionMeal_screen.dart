@@ -2,7 +2,7 @@ import 'package:custom_sliding_segmented_control/custom_sliding_segmented_contro
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:gap/gap.dart';
+
 import 'package:intl/intl.dart';
 
 import '../../core/controllers/home_controller.dart';
@@ -237,431 +237,6 @@ class SubscriptionMealScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildLocationHeader(BuildContext context) {
-    final homeCtrl = Get.isRegistered<HomeController>()
-        ? Get.find<HomeController>()
-        : Get.put(HomeController(initialTab: 0), permanent: true);
-    final locationService = Get.find<LocationService>();
-
-    return SliverToBoxAdapter(
-      child: Column(
-        children: [
-          const Gap(40),
-          CircleAvatar(
-            radius: 62,
-            backgroundColor: AppColors.primaryColororange,
-            child: CircleAvatar(
-              radius: 60,
-              backgroundColor: Colors.white,
-              child: Icon(Icons.location_on_sharp,
-                  size: 60, color: AppColors.primaryColororange),
-            ),
-          ),
-          const Gap(16),
-          Text('${'Delivering to'.tr}',
-              style:
-                  GoogleFonts.poppins(fontSize: 14, color: Colors.grey[600])),
-          const Gap(8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.location_on,
-                  size: 20, color: AppColors.primaryColororange),
-              const Gap(8),
-              SizedBox(
-                width: 250,
-                child: Obx(() {
-                  final address = homeCtrl.selectedAddress.value;
-                  final fullAddress = (address?['fullAddress'] ??
-                          locationService.currentAddress.value ??
-                          'Select location')
-                      .toString();
-
-                  return Text(
-                    fullAddress,
-                    style: GoogleFonts.poppins(
-                        fontSize: 16, fontWeight: FontWeight.w600),
-                    textAlign: TextAlign.center,
-                    overflow: TextOverflow.ellipsis,
-                    maxLines: 2,
-                  );
-                }),
-              ),
-              const Gap(8),
-              InkWell(
-                onTap: () => _showAddressModal(context),
-                child: Icon(Icons.edit_square,
-                    size: 20, color: AppColors.primaryColororange),
-              ),
-            ],
-          ),
-          TextButton.icon(
-            onPressed: () {
-              homeCtrl.setCurrentLocationAsDefault();
-            },
-            icon: const Icon(Icons.my_location, size: 16, color: Colors.black),
-            label: Text('${'Use Current Location'.tr}',
-                style: GoogleFonts.poppins(fontSize: 14, color: Colors.black)),
-          ),
-          const Gap(20),
-        ],
-      ),
-    );
-  }
-
-  Widget _mealTypeContainers({
-    required BuildContext context,
-    required String title,
-    required String price,
-    required List<Menu> menuList,
-    required RxInt count,
-    required RxBool showMenu,
-    required String iconPath,
-    required bool isPremium,
-    required RxBool vegSelected,
-    required ValueChanged<bool> onVegToggle,
-  }) {
-    return Card(
-      margin: const EdgeInsets.all(12),
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.asset(iconPath,
-                      width: 80, height: 80, fit: BoxFit.cover),
-                ),
-                const Gap(10),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Obx(
-                          () => Image.asset(
-                            vegSelected.value
-                                ? "assets/img/veg_icon.png"
-                                : "assets/img/non_veg_icon.png",
-                            height: 20,
-                            width: 25,
-                          ),
-                        ),
-                        const Gap(6),
-                        Text(title,
-                            style: GoogleFonts.poppins(
-                                fontSize: 16, fontWeight: FontWeight.w600)),
-                      ],
-                    ),
-                    const Gap(6),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Row(
-                              children: [
-                                CurrencyHelper.getCurrencySymbol(
-                                  height: 15,
-                                  width: 15,
-                                  color: AppColors.primary,
-                                ),
-                                Text(
-                                  "$price",
-                                  style: GoogleFonts.poppins(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.primary),
-                                ),
-                              ],
-                            ),
-                            const Gap(6),
-                            Text(
-                              "${'99 /day'.tr}",
-                              style: GoogleFonts.poppins(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.grey[600],
-                                decoration: TextDecoration.lineThrough,
-                                decorationThickness: 2,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const Gap(4),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: AppColors.green2),
-                            color: AppColors.green2.withOpacity(0.1),
-                          ),
-                          child: Row(
-                            children: [
-                              CurrencyHelper.getCurrencySymbol(
-                                height: 10,
-                                width: 10,
-                                color: AppColors.green2,
-                              ),
-                              Text(
-                                "${'10 saved'.tr}",
-                                style: GoogleFonts.poppins(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.green2,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ],
-            ),
-
-            const Gap(10),
-
-            if (isPremium)
-              Obx(() {
-                return Column(
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () => onVegToggle(true),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 14, vertical: 10),
-                              decoration: BoxDecoration(
-                                color: vegSelected.value
-                                    ? AppColors.primaryColororange
-                                    : Colors.white,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: AppColors.primaryColororange,
-                                  width: 1.5,
-                                ),
-                              ),
-                              child: Text(
-                                'Veg',
-                                textAlign: TextAlign.center,
-                                style: GoogleFonts.poppins(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: vegSelected.value
-                                      ? Colors.white
-                                      : AppColors.primaryColororange,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: GestureDetector(
-                            onTap: () => onVegToggle(false),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 14, vertical: 10),
-                              decoration: BoxDecoration(
-                                color: !vegSelected.value
-                                    ? AppColors.primaryColororange
-                                    : Colors.white,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: AppColors.primaryColororange,
-                                  width: 1.5,
-                                ),
-                              ),
-                              child: Text(
-                                'Non-Veg',
-                                textAlign: TextAlign.center,
-                                style: GoogleFonts.poppins(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: !vegSelected.value
-                                      ? Colors.white
-                                      : AppColors.primaryColororange,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const Gap(10),
-                  ],
-                );
-              }),
-
-            // COUNTER + MENU BUTTON
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    _circleButton(Icons.remove, () {
-                      count.value = (count.value - 1).clamp(0, 10);
-                    }),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Obx(() => Text(
-                            count.value.toString(),
-                            style: GoogleFonts.poppins(
-                                fontSize: 22, fontWeight: FontWeight.bold),
-                          )),
-                    ),
-                    _circleButton(Icons.add, () {
-                      count.value = (count.value + 1).clamp(0, 10);
-                    }),
-                  ],
-                ),
-
-                // --- MENU BUTTON ---
-                Obx(
-                  () => InkWell(
-                    onTap: () => showMenu.value = !showMenu.value,
-                    child: Row(
-                      children: [
-                        Text("${'View Menu'.tr}",
-                            style: GoogleFonts.poppins(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.primary)),
-                        Icon(
-                          showMenu.value
-                              ? Icons.keyboard_arrow_up
-                              : Icons.keyboard_arrow_down,
-                          color: AppColors.primary,
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-              ],
-            ),
-
-            // MENU DROPDOWN
-            Obx(() {
-              final filteredList = isPremium
-                  ? menuList
-                      .where((item) => item.isVeg == vegSelected.value)
-                      .toList()
-                  : menuList;
-
-              return AnimatedSize(
-                duration: const Duration(milliseconds: 300),
-                child: showMenu.value
-                    ? Container(
-                        height: 200,
-                        margin: const EdgeInsets.only(top: 12),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryColororange.withOpacity(.3),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: filteredList.isEmpty
-                            ? Center(
-                                child: Text(
-                                  'No menu items available'.tr,
-                                  style: GoogleFonts.poppins(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600),
-                                ),
-                              )
-                            : ListView.builder(
-                                scrollDirection: Axis.horizontal,
-                                itemCount: filteredList.length,
-                                itemBuilder: (_, i) {
-                                  final menuItem = filteredList[i];
-                                  final cardWidth = isPremium
-                                      ? MediaQuery.of(context).size.width * 0.75
-                                      : 140.0;
-                                  return _menuCard(
-                                      menuItem, cardWidth, isPremium);
-                                },
-                              ),
-                      )
-                    : const SizedBox.shrink(),
-              );
-            })
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _menuCard(Menu item, double width, bool isPremium) {
-    return SizedBox(
-      width: width,
-      child: Container(
-        padding: const EdgeInsets.all(10),
-        margin: const EdgeInsets.only(right: 12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4)],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.calendar_month_outlined, color: AppColors.primary),
-                const SizedBox(width: 3),
-                Text(item.day ?? "",
-                    style: GoogleFonts.poppins(
-                        fontSize: 12,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.primary)),
-              ],
-            ),
-            const Gap(6),
-            Text(
-                isPremium
-                    ? "(Day${item.daysnumber ?? ""})"
-                    : "(${item.daysnumber ?? ""})",
-                textAlign: TextAlign.center,
-                overflow: TextOverflow.clip,
-                style: GoogleFonts.poppins(fontSize: 12)),
-            const Gap(6),
-            Text(item.mainDish ?? item.name ?? "",
-                textAlign: TextAlign.center,
-                overflow: TextOverflow.ellipsis,
-                maxLines: 2,
-                style: GoogleFonts.poppins(
-                    fontSize: 16, fontWeight: FontWeight.bold)),
-            const Gap(6),
-            if (isPremium)
-              Text(item.sideDish ?? '',
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 2,
-                  style: GoogleFonts.poppins(
-                      fontSize: 14, fontWeight: FontWeight.w600)),
-            const Gap(8),
-            Expanded(
-              child: Text(item.chutneys ?? "",
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.clip,
-                  style: GoogleFonts.poppins(
-                      fontSize: 12, fontWeight: FontWeight.w500)),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _circleButton(IconData icon, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
@@ -675,180 +250,6 @@ class SubscriptionMealScreen extends StatelessWidget {
         child: Icon(icon, color: Colors.white, size: 12),
       ),
     );
-  }
-
-  Widget _buildSubscriptionSection(
-      SubscriptionController ctrl, BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 16, 16, 40),
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: const [
-          BoxShadow(color: Colors.black12, blurRadius: 14, offset: Offset(0, 6))
-        ],
-      ),
-      child: Column(
-        children: [
-          // Duration Radios - Dynamic from API
-          Obx(() {
-            final durationOptions =
-                ctrl.subscriptionDetail.value?.data?.durationOptions ?? [];
-            if (durationOptions.isEmpty) {
-              return const SizedBox.shrink();
-            }
-            return Column(
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: durationOptions.map((option) {
-                    return Flexible(
-                      child: _radio(option.label ?? '', option.label ?? ''),
-                    );
-                  }).toList(),
-                ),
-                const Gap(12),
-                // Duration Description Container
-                Container(
-                  width: double.infinity,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    border: Border.all(
-                        color: AppColors.primaryColororange, width: 1.5),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Center(
-                    child: Text(
-                      _getDurationText(ctrl.selectedDuration.value),
-                      style: GoogleFonts.poppins(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primaryColororange,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            );
-          }),
-
-          const Gap(16),
-
-          CheckboxListTile(
-            value: ctrl.excludeWeekends.value,
-            title: Text("${'Exclude Saturday & Sunday'.tr}",
-                style: GoogleFonts.poppins(fontSize: 15)),
-            onChanged: (v) {
-              ctrl.excludeWeekends.value = v!;
-              // Recalculate date range when exclude weekends is toggled
-              ctrl.updateDateRangeForExcludeWeekends();
-            },
-            activeColor: AppColors.primaryColororange,
-          ),
-
-          const Gap(16),
-
-          ElevatedButton.icon(
-            onPressed: () => ctrl.openCalendar(context),
-            icon:
-                const Icon(Icons.calendar_today, size: 20, color: Colors.white),
-            label: Text("${'Choose your dates'.tr}",
-                style: GoogleFonts.poppins(fontSize: 15, color: Colors.white)),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryColororange,
-              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12)),
-            ),
-          ),
-
-          const Gap(16),
-
-          Obx(() => ctrl.selectedDateRange.value != null
-              ? Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryColorLiteorange.withOpacity(.2),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    "${_format(ctrl.selectedDateRange.value!.start)} → ${_format(ctrl.selectedDateRange.value!.end)}",
-                    style: GoogleFonts.poppins(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.orange.shade900),
-                  ),
-                )
-              : Text("${'No dates selected'.tr}",
-                  style: GoogleFonts.poppins(color: Colors.grey[600]))),
-
-          const Gap(28),
-
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: ctrl.selectedDateRange.value == null
-                  ? null
-                  : () async {
-                      if (!ctrl.ensureAddressSelected(context)) return;
-                      await ctrl.createSubscription(context);
-                      // Navigation can be moved to controller once API is confirmed
-                      // Get.toNamed(AppRoutes.subscriptionCart);
-                    },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryColororange,
-                padding: const EdgeInsets.symmetric(vertical: 18),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16)),
-              ),
-              child: Text("${'Proceed'.tr}",
-                  style: GoogleFonts.poppins(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white)),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _radio(String value, String label) {
-    final ctrl = Get.isRegistered<SubscriptionController>(tag: 'subscription')
-        ? Get.find<SubscriptionController>(tag: 'subscription')
-        : Get.put(SubscriptionController(),
-            tag: 'subscription', permanent: true);
-
-    return Obx(() => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Radio<String>(
-              value: value,
-              groupValue: ctrl.selectedDuration.value,
-              activeColor: AppColors.primaryColororange,
-              visualDensity: const VisualDensity(horizontal: -4, vertical: -4),
-              onChanged: (v) {
-                ctrl.selectedDuration.value = v!;
-                // Find the corresponding option and set the ID
-                final options =
-                    ctrl.subscriptionDetail.value?.data?.durationOptions ?? [];
-                final opt = options.firstWhereOrNull((o) => o.label == v);
-                if (opt != null) {
-                  ctrl.selectedDurationOptionId.value = opt.id;
-                }
-                // Auto-select date range when duration changes
-                ctrl.autoSelectDateRange();
-              },
-            ),
-            Text(label,
-                style: GoogleFonts.poppins(
-                    fontSize: 15, fontWeight: FontWeight.w500),
-                overflow: TextOverflow.ellipsis),
-          ],
-        ));
   }
 
   String _format(DateTime date) => DateFormat('dd MMM yyyy').format(date);
@@ -870,16 +271,15 @@ class SubscriptionMealScreen extends StatelessWidget {
 
   String _getCutOffPrice(String priceText) {
     final trimmed = priceText.trim();
-    if (trimmed.isEmpty) return "₹0.00/day";
+    if (trimmed.isEmpty) return "0.00/day";
 
     final numericPart = RegExp(r'[-+]?\d+(?:\.\d+)?').firstMatch(trimmed);
-    if (numericPart == null) return "₹0.00/day";
+    if (numericPart == null) return "0.00/day";
 
     final value = double.tryParse(numericPart.group(0) ?? '') ?? 0;
     final updatedValue = value + 10;
 
-    final currencySymbol = trimmed.startsWith('₹') ? '₹' : '';
-    return '$currencySymbol${updatedValue.toStringAsFixed(2)}/day';
+    return '${updatedValue.toStringAsFixed(2)}/day';
   }
 
   String _getDurationText(String selectedDuration) {
@@ -1268,8 +668,9 @@ class SubscriptionMealScreen extends StatelessWidget {
                             );
                             final cutOffPrice = _getCutOffPrice(displayedPrice);
 
-                            return Text(
-                              cutOffPrice,
+                            return CurrencyAmount(
+                              amount: cutOffPrice,
+                              iconSize: 15,
                               style: GoogleFonts.poppins(
                                 decoration: TextDecoration.lineThrough,
                                 color: Colors.grey,
@@ -1298,13 +699,27 @@ class SubscriptionMealScreen extends StatelessWidget {
                               size: 12,
                             ),
                             const SizedBox(width: 6),
-                            Text(
-                              "You save ₹10",
-                              style: GoogleFonts.poppins(
-                                color: Colors.green.shade700,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 10,
-                              ),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  "You save ",
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.green.shade700,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 10,
+                                  ),
+                                ),
+                                CurrencyAmount(
+                                  amount: "10",
+                                  iconSize: 10,
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.green.shade700,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 10,
+                                  ),
+                                ),
+                              ],
                             )
                           ],
                         ),
@@ -1492,13 +907,13 @@ class SubscriptionMealScreen extends StatelessWidget {
               duration: const Duration(milliseconds: 300),
               child: showMenu.value
                   ? SizedBox(
-                      height: 290,
+                      height: isPremium ? 330 : 220,
                       child: ListView.builder(
                         padding: const EdgeInsets.only(left: 16, right: 16),
                         scrollDirection: Axis.horizontal,
                         itemCount: filteredList.length,
                         itemBuilder: (_, index) {
-                          return _weekMenuCard(filteredList[index]);
+                          return _weekMenuCard(filteredList[index], isPremium);
                         },
                       ),
                     )
@@ -1511,10 +926,10 @@ class SubscriptionMealScreen extends StatelessWidget {
     );
   }
 
-  Widget _weekMenuCard(Menu item) {
+  Widget _weekMenuCard(Menu item, bool showImage) {
     return Container(
       width: 170,
-      height: 330,
+      height: showImage ? 330 : 220,
       margin: const EdgeInsets.only(right: 16),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -1564,7 +979,9 @@ class SubscriptionMealScreen extends StatelessWidget {
                   SizedBox(
                     height: 20,
                     child: Text(
-                      "Day ${item.daysnumber ?? ""}",
+                      showImage
+                          ? "Day ${item.daysnumber ?? ""}"
+                          : "${item.daysnumber ?? ""}",
                       style: GoogleFonts.poppins(
                         fontSize: 12,
                         color: Colors.grey.shade600,
@@ -1615,43 +1032,44 @@ class SubscriptionMealScreen extends StatelessWidget {
               ),
             ),
           ),
-
-          /// Fixed Image
-          ClipRRect(
-            borderRadius: const BorderRadius.only(
-              bottomLeft: Radius.circular(22),
-              bottomRight: Radius.circular(22),
-            ),
-            child: SizedBox(
-              width: double.infinity,
-              height: 120,
-              child: (item.image != null && item.image!.isNotEmpty)
-                  ? Image.network(
-                      item.image!,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Container(
+          if (showImage)
+            ClipRRect(
+              borderRadius: const BorderRadius.only(
+                bottomLeft: Radius.circular(22),
+                bottomRight: Radius.circular(22),
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                height: 120,
+                child: (item.image != null && item.image!.isNotEmpty)
+                    ? Image.network(
+                        item.image!,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          color: Colors.grey.shade200,
+                          child: const Center(
+                            child: Icon(
+                              Icons.image_not_supported,
+                              size: 40,
+                              color: Colors.grey,
+                            ),
+                          ),
+                        ),
+                      )
+                    : Container(
                         color: Colors.grey.shade200,
                         child: const Center(
                           child: Icon(
-                            Icons.image_not_supported,
+                            Icons.image,
                             size: 40,
                             color: Colors.grey,
                           ),
                         ),
                       ),
-                    )
-                  : Container(
-                      color: Colors.grey.shade200,
-                      child: const Center(
-                        child: Icon(
-                          Icons.image,
-                          size: 40,
-                          color: Colors.grey,
-                        ),
-                      ),
-                    ),
-            ),
-          ),
+              ),
+            )
+          else
+            SizedBox.shrink(),
         ],
       ),
     );

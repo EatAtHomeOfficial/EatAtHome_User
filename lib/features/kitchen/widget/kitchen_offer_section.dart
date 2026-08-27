@@ -115,11 +115,21 @@ class KitchenOfferSection extends StatelessWidget {
                     ),
                   ),
                   const Gap(2),
-                  Text(
-                    "On orders above ₹${coupon.minOrder}",
-                    style: GoogleFonts.poppins(
-                      fontSize: 10,
-                      color: Colors.grey,
+                  RichText(
+                    text: TextSpan(
+                      style: GoogleFonts.poppins(
+                        fontSize: 10,
+                        color: Colors.grey,
+                      ),
+                      children: [
+                        const TextSpan(text: "On orders above "),
+                        const WidgetSpan(
+                          alignment: PlaceholderAlignment.middle,
+                          child: Icon(Icons.currency_rupee,
+                              size: 10, color: Colors.grey),
+                        ),
+                        TextSpan(text: "${coupon.minOrder}"),
+                      ],
                     ),
                   ),
                 ],
@@ -231,130 +241,4 @@ class KitchenOfferSection extends StatelessWidget {
       );
     });
   }
-
-  // @override
-  // Widget build(BuildContext context) {
-  //   return Obx(() {
-  //     if (controller.coupons.isEmpty) {
-  //       return const SizedBox.shrink();
-  //     }
-
-  //     final coupon = controller.appliedCoupon.value ?? controller.coupons.first;
-
-  //     return Column(
-  //       children: [
-  //         Divider(
-  //           color: Colors.grey.shade200,
-  //           thickness: 1,
-  //         ),
-  //         // const Gap(10),
-  //         Container(
-  // decoration: BoxDecoration(
-  //   color: const Color(0xffF8F5EE),
-  //   borderRadius: BorderRadius.circular(12),
-  // ),
-  // padding: EdgeInsets.all(10),
-  //           child: Row(
-  //             children: [
-  // Container(
-  //   height: 42,
-  //   width: 42,
-  //   decoration: BoxDecoration(
-  //     color: const Color(0xffFEFEFE),
-  //     borderRadius: BorderRadius.circular(12),
-  //   ),
-  //   child: const Icon(
-  //     Icons.local_offer_outlined,
-  //     color: Colors.green,
-  //     size: 18,
-  //   ),
-  // ),
-  //               const Gap(14),
-  //               Expanded(
-  //                 child: Column(
-  //                   crossAxisAlignment: CrossAxisAlignment.start,
-  //                   children: [
-  // Text(
-  //   "FIRST ORDER OFFER",
-  //   style: GoogleFonts.poppins(
-  //     fontSize: 10,
-  //     fontWeight: FontWeight.w600,
-  //     color: Colors.green,
-  //   ),
-  // ),
-  //                     const Gap(2),
-  // Text(
-  //   coupon.code ?? "",
-  //   style: GoogleFonts.poppins(
-  //     fontSize: 15,
-  //     fontWeight: FontWeight.bold,
-  //   ),
-  // ),
-  // const Gap(2),
-  // Text(
-  //   "On orders above ₹${coupon.minOrder}",
-  //   style: GoogleFonts.poppins(
-  //     fontSize: 10,
-  //     color: Colors.grey,
-  //   ),
-  // ),
-  //                   ],
-  //                 ),
-  //               ),
-  //               Column(
-  //                 crossAxisAlignment: CrossAxisAlignment.end,
-  //                 children: [
-  //                   Container(
-  // padding: const EdgeInsets.symmetric(
-  //   horizontal: 10,
-  //   vertical: 6,
-  // ),
-  //                     decoration: BoxDecoration(
-  //                         color: const Color(0xffF4F8F1),
-  //                         borderRadius: BorderRadius.circular(20),
-  //                         border: Border.all(
-  //                           color: const Color(0xff7CB342),
-  //                         )),
-  //                     child: Row(
-  //                       children: [
-  //                         const Icon(
-  //                           Icons.check_circle,
-  //                           color: Colors.green,
-  //                           size: 14,
-  //                         ),
-  //                         const Gap(4),
-  //                         Text(
-  //                           "Applied",
-  //                           style: GoogleFonts.poppins(
-  //                             color: Colors.green,
-  //                             fontWeight: FontWeight.w600,
-  //                             fontSize: 10,
-  //                           ),
-  //                         ),
-  //                       ],
-  //                     ),
-  //                   ),
-  //                   const Gap(6),
-  //                   Text(
-  //                     "Save ₹${coupon.discount}",
-  // style: GoogleFonts.poppins(
-  //   color: AppColors.green1,
-  //   fontWeight: FontWeight.w600,
-  //   fontSize: 12,
-  // ),
-  //                   ),
-  //                 ],
-  //               ),
-  //             ],
-  //           ),
-  //         ),
-  //         // const Gap(18),
-  //         Divider(
-  //           color: Colors.grey.shade200,
-  //           thickness: 1,
-  //         ),
-  //       ],
-  //     );
-  //   });
-  // }
 }

@@ -85,24 +85,6 @@ class KitchenBackgroundImage extends StatelessWidget {
               ],
             ),
           ),
-
-          //-----------------------------------------
-          // Gradient
-          //-----------------------------------------
-
-          // DecoratedBox(
-          //   decoration: BoxDecoration(
-          //     gradient: LinearGradient(
-          //       begin: Alignment.topCenter,
-          //       end: Alignment.bottomCenter,
-          //       colors: [
-          //         Colors.black.withOpacity(.45),
-          //         Colors.transparent,
-          //         Colors.black.withOpacity(.20),
-          //       ],
-          //     ),
-          //   ),
-          // ),
         ],
       ),
     );

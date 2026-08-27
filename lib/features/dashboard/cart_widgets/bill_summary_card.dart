@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/controllers/cart_controller.dart';
+import '../../../core/utils/currency_helper.dart';
 
 class BillSummaryCard extends StatelessWidget {
   final CartController controller;
@@ -119,10 +120,11 @@ class BillSummaryCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Text(
-                      "₹${controller.displayTotal}",
+                    CurrencyAmount(
+                      amount: controller.displayTotal.toString(),
+                      iconSize: 26,
                       style: GoogleFonts.poppins(
-                        fontSize: 32,
+                        fontSize: 26,
                         fontWeight: FontWeight.w700,
                         color: Colors.black87,
                       ),
@@ -158,8 +160,8 @@ class BillSummaryCard extends StatelessWidget {
             ],
           ),
         ),
-        Text(
-          "₹${controller.kitchenChargeAmount.value.toStringAsFixed(0)}",
+        CurrencyAmount(
+          amount: controller.kitchenChargeAmount.value.toStringAsFixed(0),
           style: GoogleFonts.poppins(
             fontSize: 15,
             fontWeight: FontWeight.w600,
@@ -181,8 +183,9 @@ class BillSummaryCard extends StatelessWidget {
         _row("Delivery Fee", displayedCharge),
         if (hasCutoff) ...[
           const SizedBox(height: 4),
-          Text(
-            "₹${actualCharge}",
+          CurrencyAmount(
+            amount: actualCharge.toString(),
+            iconSize: 13,
             style: GoogleFonts.poppins(
               fontSize: 13,
               color: Colors.grey.shade600,
@@ -211,10 +214,10 @@ class BillSummaryCard extends StatelessWidget {
             ),
           ),
         ),
-        Text(
-          amount < 0
-              ? "-₹${amount.abs().toStringAsFixed(0)}"
-              : "₹${amount.toStringAsFixed(0)}",
+        CurrencyAmount(
+          amount: amount < 0
+              ? "-${amount.abs().toStringAsFixed(0)}"
+              : amount.toStringAsFixed(0),
           style: GoogleFonts.poppins(
             fontSize: 15,
             fontWeight: FontWeight.w600,

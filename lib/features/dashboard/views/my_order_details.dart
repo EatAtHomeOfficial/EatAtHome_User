@@ -431,7 +431,6 @@ class OrderDetailsScreen extends GetView<OrderDetailsController> {
   }
 
   Widget _buildPriceBreakdown(OrderDetail order) {
-    final subTotal = double.tryParse(order.data!.subTotal ?? '0') ?? 0;
     final tax = order.data!.taxAmount?.toDouble() ?? 0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -623,14 +622,11 @@ class OrderDetailsScreen extends GetView<OrderDetailsController> {
       }
     ];
 
-    final currentStatus = order.data!.orderStatus?.status ?? 'Received';
     final orderStatusTrack = order.data!.orderStatusTrack;
     // Extract completed status IDs from orderStatusTrack
     final completedStatusIds = orderStatusTrack!
         .map((e) => int.tryParse(e['status'].toString()) ?? 0)
         .toList();
-    final currentStatusIndex =
-        statusList.indexWhere((status) => status['status'] == currentStatus);
     return LayoutBuilder(
       builder: (context, constraints) {
         final itemHeight = constraints.maxHeight / statusList.length;
@@ -722,73 +718,5 @@ class OrderDetailsScreen extends GetView<OrderDetailsController> {
         );
       },
     );
-
-    // return SingleChildScrollView(
-    //   padding: const EdgeInsets.all(16),
-    //   child: FixedTimeline.tileBuilder(
-    //     theme: TimelineThemeData(
-    //       nodePosition: 0,
-    //       connectorTheme:  ConnectorThemeData(
-    //         thickness: 3,
-    //         color: AppColors.greyColor,
-    //       ),
-    //       indicatorTheme: const IndicatorThemeData(size: 15),
-    //     ),
-    //     builder: TimelineTileBuilder.connected(
-    //       connectionDirection: ConnectionDirection.before,
-    //       itemCount: statusList.length,
-    //       contentsBuilder: (context, index) {
-    //         final isCompleted = index <= currentStatusIndex ||
-    //             completedStatuses.contains((index + 1).toString());
-    //         final statusTime = orderStatusTrack.firstWhereOrNull(
-    //           (e) => e['status'] == (index + 1).toString(),
-    //         )?['status_time'] as String?;
-    //         return Padding(
-    //           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-    //           child: Column(
-    //             crossAxisAlignment: CrossAxisAlignment.start,
-    //             children: [
-    //               Text(
-    //                 statusList[index],
-    //                 style: GoogleFonts.poppins(
-    //                   fontSize: 16,
-    //                   fontWeight: isCompleted ? FontWeight.w600 : FontWeight.w400,
-    //                   color: isCompleted ? AppColors.primaryColororange : AppColors.text_color1,
-    //                 ),
-    //               ),
-    //               if (statusTime != null)
-    //                 Text(
-    //                   statusTime,
-    //                   style: GoogleFonts.poppins(fontSize: 12, color: AppColors.text_color1),
-    //                 ),
-    //             ],
-    //           ),
-    //         );
-    //       },
-    //       indicatorBuilder: (context, index) {
-    //         final isCompleted = index <= currentStatusIndex ||
-    //             completedStatuses.contains((index + 1).toString());
-    //         return DotIndicator(
-    //           color: isCompleted ? AppColors.primaryColororange : AppColors.greyColor,
-    //           size: 15,
-    //           child: Icon(
-    //             // _getStatusIcon(index),
-    //             Icons.check,
-    //             size: 12,
-    //             color: isCompleted ? Colors.white : AppColors.greyColor,
-    //           ),
-    //         );
-    //       },
-    //       connectorBuilder: (context, index, type) {
-    //         final isCompleted = index < currentStatusIndex ||
-    //             completedStatuses.contains((index + 1).toString());
-    //         return SolidLineConnector(
-    //           color: isCompleted ? AppColors.primaryColororange : AppColors.greyColor,
-    //           thickness: 3,
-    //         );
-    //       },
-    //     ),
-    //   ),
-    // );
   }
 }

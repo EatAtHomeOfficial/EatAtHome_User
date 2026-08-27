@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/controllers/kitchenDetail_controller.dart';
 import '../../../../core/utils/constants/app_color_constants.dart';
+import '../../../../core/utils/currency_helper.dart';
 
 class KitchenBottomCart extends StatelessWidget {
   final KitchenController controller;
@@ -60,18 +61,34 @@ class KitchenBottomCart extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          "${controller.totalItems.value} Items • ₹${controller.cartTotal.toStringAsFixed(0)}",
-                          style: GoogleFonts.poppins(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.black87,
-                          ),
+                        Row(
+                          children: [
+                            Text(
+                              "${controller.totalItems.value} Items •",
+                              style: GoogleFonts.poppins(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.black87,
+                              ),
+                            ),
+                            const SizedBox(width: 3),
+                            CurrencyAmount(
+                              amount: controller.cartTotal.toStringAsFixed(0),
+                              iconSize: 14,
+                              style: GoogleFonts.poppins(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.black87,
+                              ),
+                            ),
+                          ],
                         ),
                         const Gap(3),
                         controller.totalSavings > 0
-                            ? Text(
-                                "You saved ₹${controller.totalSavings.toStringAsFixed(0)}",
+                            ? CurrencyAmount(
+                                amount:
+                                    "${controller.totalSavings.toStringAsFixed(0)} saved",
+                                iconSize: 10,
                                 style: GoogleFonts.poppins(
                                   color: Colors.green.shade700,
                                   fontWeight: FontWeight.w600,
@@ -125,16 +142,16 @@ class KitchenBottomCart extends StatelessWidget {
                             Icon(
                               Icons.access_time_rounded,
                               color: AppColors.primaryColororange,
-                              size: 16,
+                              size: 10,
                             ),
                             const Gap(4),
                             Expanded(
                               child: Text(
-                                controller.estimatedDeliveryTime,
+                                "60 to 75 Mins",
                                 overflow: TextOverflow.ellipsis,
                                 style: GoogleFonts.poppins(
                                   fontWeight: FontWeight.w700,
-                                  fontSize: 12,
+                                  fontSize: 10,
                                 ),
                               ),
                             ),

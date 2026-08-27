@@ -4,7 +4,6 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/controllers/kitchenDetail_controller.dart';
 import '../../../../core/data/models/kitchen_detail_model.dart';
-import '../../../../core/utils/constants/app_color_constants.dart';
 
 class VegNonVegSection extends StatelessWidget {
   final KitchenController controller;

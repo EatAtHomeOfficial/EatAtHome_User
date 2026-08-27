@@ -149,7 +149,7 @@ class RestaurantElement {
         "custom_rate": customRate,
         "rate": rate,
         "media": media.map((x) => x.toJson()).toList(),
-        "foods": foods.map((x) => x?.toJson()).toList(),
+        "foods": foods.map((x) => x.toJson()).toList(),
       };
 }
 
@@ -403,6 +403,6 @@ class Food {
         "is_available": isAvailable,
         "created_at": createdAt?.toIso8601String(),
         "updated_at": updatedAt?.toIso8601String(),
-        "media": media.map((x) => x?.toJson()).toList(),
+        "media": media.map((x) => x.toJson()).toList(),
       };
 }

@@ -125,36 +125,6 @@ class MyOrdersController extends GetxController {
     }
   }
 
-  // Future<void> fetchMoreOrders() async {
-  //   if (!hasMoreOrders.value || isLoadingMore.value) return;
-  //   isLoadingMore.value = true;
-  //   offset.value += limit;
-  //   try {
-  //     final userId = _apiService.storageService.getUserId() ?? 391;
-  //     final response = await _apiService.getOrders(
-  //       userId: userId,
-  //       apiToken: _apiService.storageService.getUserToken() ?? '',
-  //       limit: limit,
-  //       offset: offset.value,
-  //     );
-  //     if (response.success == true && response.data != null) {
-  //       orders.addAll(response.data!);
-  //       hasMoreOrders.value = response.data!.length == limit;
-  //       logger.i('Fetched ${response.data!.length} more orders, offset: ${offset.value}, total: ${orders.length}');
-  //     } else {
-  //       logger.e('Failed to fetch more orders: ${response.message}');
-  //       Get.snackbar('Error', response.message ?? 'Failed to fetch more orders');
-  //       hasMoreOrders.value = false;
-  //     }
-  //   } catch (e) {
-  //     logger.e('Error fetching more orders: $e');
-  //     Get.snackbar('Error', 'Failed to fetch more orders: $e');
-  //     hasMoreOrders.value = false;
-  //   } finally {
-  //     isLoadingMore.value = false;
-  //   }
-  // }
-
   @override
   void onClose() {
     scrollController.dispose();

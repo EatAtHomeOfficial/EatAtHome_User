@@ -616,24 +616,6 @@ class CartController extends GetxController {
     logger.i('Cart updated, notifying listeners');
   }
 
-  // void _showSuccessPopup(BuildContext context) {
-  //   showDialog(
-  //     context: context,
-  //     builder: (context) => AlertDialog(
-  //       title: Text(
-  //         'Payment Successful',
-  //         style: TextStyle(fontWeight: FontWeight.bold),
-  //       ),
-  //       content: Text('Your order has been placed successfully.'),
-  //       actions: [
-  //         TextButton(
-  //           onPressed: () => Navigator.pop(context),
-  //           child: Text('OK'),
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
   void _showSuccessPopup(BuildContext context) {
     showDialog(
       context: context,

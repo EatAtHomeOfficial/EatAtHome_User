@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
 
 import '../../../core/controllers/cart_controller.dart';
+import '../../../core/utils/currency_helper.dart';
 
 class CheckoutBottomBar extends StatelessWidget {
   final CartController controller;
@@ -19,12 +19,6 @@ class CheckoutBottomBar extends StatelessWidget {
       if (controller.cartItems.isEmpty) {
         return const SizedBox.shrink();
       }
-
-      final eta = DateTime.now().add(
-        Duration(
-          minutes: int.tryParse(controller.averagePreparationTime.value) ?? 30,
-        ),
-      );
 
       return Material(
         color: Colors.transparent,
@@ -54,8 +48,9 @@ class CheckoutBottomBar extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      "₹${controller.displayTotal}",
+                    CurrencyAmount(
+                      amount: controller.displayTotal.toString(),
+                      iconSize: 20,
                       style: GoogleFonts.poppins(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,
@@ -98,9 +93,9 @@ class CheckoutBottomBar extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      DateFormat("h:mm a").format(eta),
+                      "60 to 75 Mins",
                       style: GoogleFonts.poppins(
-                        fontSize: 12,
+                        fontSize: 10,
                         fontWeight: FontWeight.w700,
                         color: const Color(0xff2E7D32),
                       ),

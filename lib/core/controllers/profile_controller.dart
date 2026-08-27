@@ -275,18 +275,6 @@ class ProfileController extends GetxController {
     }
   }
 
-  String _getAvatarUrlFromResponseData(Map<String, dynamic> responseData) {
-    if (responseData['has_media'] == true && responseData['media'] is List) {
-      final media = responseData['media'] as List;
-      if (media.isNotEmpty && media.first is Map<String, dynamic>) {
-        return media.first['url']?.toString() ??
-            media.first['thumb']?.toString() ??
-            '';
-      }
-    }
-    return '';
-  }
-
   Future pickImage(ImageSource source) async {
     profileImageUrl.value = '';
     final pickedFile = await picker.pickImage(source: source);

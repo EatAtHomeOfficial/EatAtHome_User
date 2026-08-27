@@ -3,9 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 import '../../../core/controllers/dashboard_controller.dart';
-import '../../../core/data/services/storage_service.dart';
 import '../../../core/utils/constants/app_color_constants.dart';
-import '../../auth/views/login_screen.dart';
 import '../../subscription/subscriptionType_screen.dart';
 import 'cart_screen.dart';
 import 'home_screen.dart';
@@ -67,7 +65,6 @@ class DashboardScreen extends StatelessWidget {
         screenWidth * 0.07; // Responsive icon size based on screen width
     const double bottomBarHeight = 60.0; // Match BottomAppBar height
 
-    final StorageService storageService = Get.find<StorageService>();
     final List<Widget> pages = [
       SubscriptionTypeScreen(), // index 0
       HomeScreen(
@@ -88,19 +85,6 @@ class DashboardScreen extends StatelessWidget {
           Obx(() => Scaffold(
                 extendBody: true, // Allow body to extend behind BottomAppBar
                 body: pages[controller.currentIndex.value],
-                // body: Obx(() => MediaQuery.removePadding(
-                //       context: context,
-                //       removeBottom: !controller.isBottomBarVisible.value,
-                //       child: IndexedStack(
-                //         index: controller.currentIndex.value,
-                //         children:  [
-                //           // MyOrderScreen(),
-                //           SubscriptionTypeScreen(),
-                //           HomeScreen(initialIndex: initialIndex,),
-                //           CartScreen(),
-                //         ],
-                //       ),
-                //     )),
                 bottomNavigationBar: Obx(() => AnimatedContainer(
                       duration: const Duration(milliseconds: 300),
                       color: AppColors.background,

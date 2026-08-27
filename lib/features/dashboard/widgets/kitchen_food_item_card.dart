@@ -69,30 +69,6 @@ class KitchenFoodItemCard extends StatelessWidget {
                     ),
                   ),
 
-                  /// Popular Badge
-                  // Positioned(
-                  //   left: 10,
-                  //   top: 10,
-                  //   child: Container(
-                  //     padding: const EdgeInsets.symmetric(
-                  //       horizontal: 10,
-                  //       vertical: 4,
-                  //     ),
-                  //     decoration: BoxDecoration(
-                  //       color: const Color(0xff3D8B2C),
-                  //       borderRadius: BorderRadius.circular(30),
-                  //     ),
-                  //     child: Text(
-                  //       "Popular",
-                  //       style: GoogleFonts.poppins(
-                  //         color: Colors.white,
-                  //         fontSize: 08,
-                  //         fontWeight: FontWeight.w600,
-                  //       ),
-                  //     ),
-                  //   ),
-                  // ),
-
                   /// Rating
                   Positioned(
                     left: 10,
@@ -187,18 +163,6 @@ class KitchenFoodItemCard extends StatelessWidget {
                               color: const Color(0xff2E7D32),
                             ),
                           ),
-                          // if (food.discountPrice != null &&
-                          //     food.discountPrice!.isNotEmpty) ...[
-                          //   const SizedBox(width: 8),
-                          //   Text(
-                          //     "₹${food.discountPrice}",
-                          //     style: GoogleFonts.poppins(
-                          //       fontSize: 13,
-                          //       color: Colors.grey,
-                          //       decoration: TextDecoration.lineThrough,
-                          //     ),
-                          //   ),
-                          // ],
                         ],
                       ),
                     ],

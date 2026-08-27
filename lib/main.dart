@@ -53,29 +53,6 @@ void main() async {
   await GetStorage.init();
   await Firebase.initializeApp();
   await _firebaseAnalytics.logAppOpen();
-  // Get and store device token
-  // final storage = GetStorage();
-  // final firebaseMessaging = FirebaseMessaging.instance;
-  // final deviceToken = await firebaseMessaging.getToken();
-  // if (deviceToken != null) {
-  //   await storage.write('device_token', deviceToken);
-  //   print('Device Token: $deviceToken');
-  //   Freshchat.setPushRegistrationToken(deviceToken);
-  // }
-  // // Listen for token refresh
-  // FirebaseMessaging.instance.onTokenRefresh.listen((newToken) async {
-  //   await storage.write('device_token', newToken);
-  //   print('Device Token Refreshed: $newToken');
-  //   Freshchat.setPushRegistrationToken(newToken);
-  // });
-  // // Handle foreground notifications
-  // FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-  //   handleFreshchatNotification(message.data);
-  //   print('Foreground Notification: ${message.data}');
-  // });
-
-  // // Handle background notifications
-  // FirebaseMessaging.onBackgroundMessage(myBackgroundMessageHandler);
 
   // Initialize Freshchat
   Freshchat.init(

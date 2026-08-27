@@ -47,42 +47,6 @@ class KitchenFoodCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            /// Offer
-            // Container(
-            //   padding: const EdgeInsets.symmetric(
-            //     horizontal: 14,
-            //     vertical: 5,
-            //   ),
-            //   decoration: BoxDecoration(
-            //     color: const Color(0xffEAF7E7),
-            //     borderRadius: BorderRadius.circular(30),
-            //   ),
-            //   child: Text(
-            //     "10% LOWER PRICES",
-            //     style: GoogleFonts.poppins(
-            //       color: const Color(0xff2E7D32),
-            //       fontWeight: FontWeight.w700,
-            //       fontSize: 10,
-            //     ),
-            //   ),
-            // ),
-            // ClipRRect(
-            //   borderRadius: BorderRadius.circular(16),
-            //   child: Container(
-            //     width: double.infinity,
-            //     height: 120,
-            //     decoration: BoxDecoration(
-            //       color: Colors.grey[100],
-            //       image: DecorationImage(
-            //         image: NetworkImage(restaurant.media.first.url ?? ""),
-            //         fit: BoxFit.fill,
-            //       ),
-            //     ),
-            //   ),
-            // ),
-
-            // const Gap(10),
-
             /// Restaurant Name
             Text(
               restaurant.name ?? "",
@@ -179,49 +143,6 @@ class KitchenFoodCard extends StatelessWidget {
                 const SizedBox(width: 6),
               ],
             ),
-            // Text(
-            //   restaurant.description ?? "",
-            //   maxLines: 1,
-            //   overflow: TextOverflow.ellipsis,
-            //   style: GoogleFonts.poppins(
-            //     fontSize: 14,
-            //   ),
-            // ),
-
-            /// Delivery Row
-            // Row(
-            //   children: [
-            //     const Icon(
-            //       Icons.delivery_dining,
-            //       color: Colors.green,
-            //       size: 18,
-            //     ),
-            //     const SizedBox(width: 5),
-            //     Text(
-            //       "Free Delivery",
-            //       style: GoogleFonts.poppins(
-            //         color: Colors.green,
-            //         fontWeight: FontWeight.w600,
-            //       ),
-            //     ),
-            //     const SizedBox(width: 10),
-            //     Container(
-            //       width: 4,
-            //       height: 4,
-            //       decoration: const BoxDecoration(
-            //         color: Colors.grey,
-            //         shape: BoxShape.circle,
-            //       ),
-            //     ),
-            //     const SizedBox(width: 10),
-            //     Text(
-            //       "Items at ₹99",
-            //       style: GoogleFonts.poppins(
-            //         fontWeight: FontWeight.w500,
-            //       ),
-            //     ),
-            //   ],
-            // ),
 
             /// Food Horizontal List
             if (restaurant.foods.isNotEmpty)
@@ -255,49 +176,6 @@ class KitchenFoodCard extends StatelessWidget {
                         },
                       ),
               ),
-
-            /// Lowest Price Banner
-            // Container(
-            //   padding: const EdgeInsets.symmetric(
-            //     horizontal: 14,
-            //     vertical: 10,
-            //   ),
-            //   decoration: BoxDecoration(
-            //     color: const Color(0xffFFF4E5),
-            //     borderRadius: BorderRadius.circular(14),
-            //   ),
-            //   child: Row(
-            //     children: [
-            //       const Icon(
-            //         Icons.local_offer,
-            //         color: Color(0xffF57C00),
-            //         size: 20,
-            //       ),
-            //       const SizedBox(width: 8),
-            //       Expanded(
-            //         child: RichText(
-            //           text: TextSpan(
-            //             style: GoogleFonts.poppins(
-            //               color: Colors.black87,
-            //               fontSize: 13,
-            //             ),
-            //             children: const [
-            //               TextSpan(
-            //                 text: "Lowest Price Guaranteed",
-            //                 style: TextStyle(
-            //                   fontWeight: FontWeight.w700,
-            //                 ),
-            //               ),
-            //               TextSpan(
-            //                 text: " • Better price than other delivery apps.",
-            //               ),
-            //             ],
-            //           ),
-            //         ),
-            //       ),
-            //     ],
-            //   ),
-            // ),
           ],
         ),
       ),

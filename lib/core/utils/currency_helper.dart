@@ -35,17 +35,40 @@ class CurrencyHelper {
     }
   }
 
-  /// Get currency symbol as string
-  static String getCurrencySymbolText() {
-    final languageController = Get.find<LanguageController>();
-    final isArabic =
-        languageController.currentLocale.value.languageCode == 'ar';
-    return isArabic ? 'ر.س' : '₹';
-  }
-
   /// Check if current language is Arabic
   static bool isArabic() {
     final languageController = Get.find<LanguageController>();
     return languageController.currentLocale.value.languageCode == 'ar';
+  }
+}
+
+class CurrencyAmount extends StatelessWidget {
+  final String amount;
+  final TextStyle? style;
+  final double iconSize;
+  final Color? iconColor;
+
+  const CurrencyAmount({
+    Key? key,
+    required this.amount,
+    this.style,
+    this.iconSize = 14,
+    this.iconColor,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Icon(
+          Icons.currency_rupee,
+          size: iconSize,
+          color: iconColor ?? style?.color,
+        ),
+        Text(amount, style: style),
+      ],
+    );
   }
 }
