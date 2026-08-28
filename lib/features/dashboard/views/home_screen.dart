@@ -301,6 +301,12 @@ class HomeScreen extends StatelessWidget {
 
                             return KitchenFoodCard(
                               restaurant: restaurant,
+                              deliveryTimeLabel:
+                                  controller.currentTabIndex.value == 0
+                                      ? '60-70 mins'
+                                      : controller.selectedDay.value == 'Today'
+                                          ? '3 hrs'
+                                          : 'Next day',
                               kitchenDistanceFuture:
                                   controller.calculateDisplayDistance(
                                 restaurant.latitude!,

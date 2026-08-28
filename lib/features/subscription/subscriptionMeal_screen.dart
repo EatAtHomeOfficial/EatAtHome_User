@@ -40,7 +40,7 @@ class SubscriptionMealScreen extends StatelessWidget {
                 child: GetBuilder<SubscriptionController>(
                   init: ctrl,
                   builder: (_) {
-                    switch (ctrl.tabController.index) {
+                    switch (ctrl.currentTabIndex) {
                       case 0:
                         return _subscriptionMealCard(
                           title: "Breakfast".tr,
@@ -475,7 +475,7 @@ class SubscriptionMealScreen extends StatelessWidget {
           init: ctrl,
           builder: (_) {
             return CustomSlidingSegmentedControl<int>(
-              initialValue: ctrl.tabController.index,
+              initialValue: ctrl.currentTabIndex,
               isStretch: true,
               // innerPadding: const EdgeInsets.all(4),
               height: 35,
@@ -502,24 +502,23 @@ class SubscriptionMealScreen extends StatelessWidget {
                   title: "Breakfast".tr,
                   icon: Icons.wb_sunny_rounded,
                   color: Colors.amber.shade700,
-                  selected: ctrl.tabController.index == 0,
+                  selected: ctrl.currentTabIndex == 0,
                 ),
                 1: _segmentItem(
                   title: "Lunch".tr,
                   icon: Icons.wb_sunny_outlined,
                   color: Colors.deepOrange,
-                  selected: ctrl.tabController.index == 1,
+                  selected: ctrl.currentTabIndex == 1,
                 ),
                 2: _segmentItem(
                   title: "Dinner".tr,
                   icon: Icons.nightlight_round,
                   color: Colors.deepPurple,
-                  selected: ctrl.tabController.index == 2,
+                  selected: ctrl.currentTabIndex == 2,
                 ),
               },
               onValueChanged: (value) {
-                ctrl.tabController.animateTo(value);
-                ctrl.update();
+                ctrl.changeTabBarView(value);
               },
             );
           },

@@ -251,8 +251,12 @@ class HomeController extends GetxController
 
       final response = await _apiService.getDeliveryAddresses(userId);
       if (response.success == true) {
-        savedAddresses.value =
-            response.data?.map((datum) => datum.toMap()).toList() ?? [];
+        savedAddresses.value = response.data
+                ?.map((datum) => datum.toMap())
+                .toList()
+                .reversed
+                .toList() ??
+            [];
 
         // FIXED: Only auto-select if user hasn't manually selected an address yet
         if (!_isUserAddressManuallySelected) {
@@ -465,7 +469,7 @@ class HomeController extends GetxController
         'longitude': address['longitude'].toString(),
       };
       final newAddress = await _apiService.addDeliveryAddress(addressData);
-      savedAddresses.add(newAddress.toMap());
+      savedAddresses.insert(0, newAddress.toMap());
       // if (newAddress.isDefault == true) {
       selectAddress(newAddress.toMap());
       // FIXED: Ensure id is not null

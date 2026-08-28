@@ -81,6 +81,7 @@ class SubscriptionController extends GetxController
       breakfastCount.value + lunchCount.value + dinnerCount.value > 0;
 
   late TabController tabController;
+  bool _isTabControllerDisposed = false;
   final RxBool isLoadingBanner = true.obs;
   final ApiService _apiService = Get.find<ApiService>();
   final List<String> bannerss = [];
@@ -122,6 +123,10 @@ class SubscriptionController extends GetxController
   }
 
   void changeTabBarView(int index) {
+    if (_isTabControllerDisposed) {
+      return;
+    }
+
     logger.d("getting tab value ====>$index");
     tabController.index = index;
     if (index == 0) {
@@ -137,6 +142,8 @@ class SubscriptionController extends GetxController
 
     update();
   }
+
+  int get currentTabIndex => _isTabControllerDisposed ? 0 : tabController.index;
 
   void changeCarouselIndex(int index) {
     currentCarouselIndex.value = index;
@@ -1100,7 +1107,10 @@ class SubscriptionController extends GetxController
   // ───────────────────────────────────────────────────────────
   @override
   void onClose() {
-    tabController.dispose();
+    if (!_isTabControllerDisposed) {
+      _isTabControllerDisposed = true;
+      tabController.dispose();
+    }
     userInstructionsController.dispose();
     super.onClose();
   }

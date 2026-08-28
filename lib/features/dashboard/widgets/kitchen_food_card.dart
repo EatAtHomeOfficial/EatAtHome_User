@@ -10,11 +10,13 @@ import 'kitchen_food_item_card.dart';
 class KitchenFoodCard extends StatelessWidget {
   final RestaurantElement restaurant;
   final Future<String>? kitchenDistanceFuture;
+  final String deliveryTimeLabel;
 
   const KitchenFoodCard({
     key,
     required this.restaurant,
     this.kitchenDistanceFuture,
+    required this.deliveryTimeLabel,
   });
 
   @override
@@ -141,6 +143,12 @@ class KitchenFoodCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 6),
+                Text(
+                  deliveryTimeLabel,
+                  style: GoogleFonts.poppins(
+                    fontSize: 14,
+                  ),
+                ),
               ],
             ),
 

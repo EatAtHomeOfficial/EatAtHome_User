@@ -1,3 +1,10 @@
+int? _asInt(dynamic value) {
+  if (value is num) {
+    return value.toInt();
+  }
+  return value == null ? null : int.tryParse(value.toString());
+}
+
 class GetHome {
   GetHome({
     required this.trending,
@@ -115,7 +122,7 @@ class RestaurantElement {
 
   factory RestaurantElement.fromJson(Map<String, dynamic> json) {
     return RestaurantElement(
-      id: json["id"],
+      id: _asInt(json["id"]),
       name: json["name"],
       description: json["description"],
       address: json["address"],
@@ -266,15 +273,15 @@ class TrendingDatum {
 
   factory TrendingDatum.fromJson(Map<String, dynamic> json) {
     return TrendingDatum(
-      id: json["id"],
+      id: _asInt(json["id"]),
       type: json["type"],
       name: json["name"],
       price: json["price"],
       discountPrice: json["discount_price"],
       description: json["description"],
-      packageItemsCount: json["package_items_count"],
+      packageItemsCount: _asInt(json["package_items_count"]),
       deliverable: json["deliverable"],
-      restaurantId: json["restaurant_id"],
+      restaurantId: _asInt(json["restaurant_id"]),
       cuisineId: json["cuisine_id"],
       categoryId: json["category_id"],
       foodPreparationTime: json["food_preparation_time"],
@@ -364,12 +371,12 @@ class Food {
 
   factory Food.fromJson(Map<String, dynamic> json) {
     return Food(
-      id: json["id"],
+      id: _asInt(json["id"]),
       name: json["name"],
-      price: json["price"],
+      price: _asInt(json["price"]),
       discountPrice: json["discount_price"],
       description: json["description"],
-      restaurantId: json["restaurant_id"],
+      restaurantId: _asInt(json["restaurant_id"]),
       cuisineId: json["cuisine_id"],
       categoryId: json["category_id"],
       timeSlots: json["time_slots"],
