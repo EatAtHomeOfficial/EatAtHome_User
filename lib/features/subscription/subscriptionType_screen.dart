@@ -137,6 +137,7 @@ class SubscriptionTypeScreen extends StatelessWidget {
                                 Get.to(() => SubscriptionMealScreen());
                               });
                             },
+                            locked: true,
                           ),
                           const SizedBox(width: spacing),
                           StandardPlanCard(

@@ -61,8 +61,7 @@ class DashboardScreen extends StatelessWidget {
     }
 
     final double screenWidth = MediaQuery.of(context).size.width;
-    final double iconSize =
-        screenWidth * 0.07; // Responsive icon size based on screen width
+    final double iconSize = (screenWidth * 0.07).clamp(20.0, 28.0).toDouble();
     const double bottomBarHeight = 60.0; // Match BottomAppBar height
 
     final List<Widget> pages = [
@@ -76,7 +75,8 @@ class DashboardScreen extends StatelessWidget {
     return PopScope<Object?>(
       canPop: false,
       onPopInvokedWithResult: (bool didPop, Object? result) {
-        if (!didPop) {
+        final isTopRoute = ModalRoute.of(context)?.isCurrent ?? true;
+        if (!didPop && isTopRoute && !(Get.isBottomSheetOpen ?? false)) {
           triggerBack();
         }
       },

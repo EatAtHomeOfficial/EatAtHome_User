@@ -72,7 +72,7 @@ class CartScreen extends StatelessWidget {
                     CartCouponCard(
                       controller: controller,
                     ),
-                    DeliveryInstructionCard(controller: controller),
+                    // DeliveryInstructionCard(controller: controller),
                     AddressCard(
                       controller: controller,
                     ),

@@ -82,20 +82,63 @@ class CookingInstructionCard extends StatelessWidget {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(24),
         ),
       ),
-      builder: (_) {
-        return Padding(
-          padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
-            top: 20,
-            bottom: MediaQuery.of(context).viewInsets.bottom + 20,
-          ),
+      builder: (sheetContext) {
+        return _CookingInstructionSheet(controller: controller);
+      },
+    );
+  }
+}
+
+class _CookingInstructionSheet extends StatefulWidget {
+  final CartController controller;
+
+  const _CookingInstructionSheet({required this.controller});
+
+  @override
+  State<_CookingInstructionSheet> createState() =>
+      _CookingInstructionSheetState();
+}
+
+class _CookingInstructionSheetState extends State<_CookingInstructionSheet> {
+  final FocusNode _instructionFocusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _instructionFocusNode.requestFocus();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _instructionFocusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final keyboardInset = MediaQuery.of(context).viewInsets.bottom;
+
+    return Padding(
+      padding: EdgeInsets.only(
+        left: 20,
+        right: 20,
+        top: 20,
+        bottom: keyboardInset + 20,
+      ),
+      child: SingleChildScrollView(
+        child: SafeArea(
+          top: false,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -117,7 +160,9 @@ class CookingInstructionCard extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               TextField(
-                controller: controller.deliveryInstructionsController,
+                controller: widget.controller.deliveryInstructionsController,
+                focusNode: _instructionFocusNode,
+                autofocus: true,
                 maxLines: 4,
                 decoration: InputDecoration(
                   hintText: "Write your special request...",
@@ -151,8 +196,8 @@ class CookingInstructionCard extends StatelessWidget {
               ),
             ],
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

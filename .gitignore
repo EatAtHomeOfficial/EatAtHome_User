@@ -12,3 +12,4 @@ lib/.DS_Store
 /.dart_tool
 .DS_Store
 .flutter-plugins-dependencies
+/.dart_tool
