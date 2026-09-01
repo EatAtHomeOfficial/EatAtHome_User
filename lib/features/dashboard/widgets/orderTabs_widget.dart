@@ -34,13 +34,13 @@ class OrderBookingWidget extends StatelessWidget {
               Expanded(
                   child: OrderTypeCard(
                 title: "Grand kitchens",
-                subtitle: "#Exclusive preparation\nparty and bulk orders",
+                subtitle: "#Exclusive orders\nParties & Events",
                 buttonText: "Order Now",
                 image: "assets/img/homescreen/preorder_bg.png",
                 isSelected: controller.currentTabIndex.value == 1,
                 onTap: () => controller.changeTab(1),
-                titleimg:
-                    Icon(Icons.calendar_month_rounded, color: Colors.white60),
+                // titleimg:
+                //     Icon(Icons.calendar_month_rounded, color: Colors.white60),
               )),
             ],
           ),
@@ -69,7 +69,7 @@ class OrderTypeCard extends StatelessWidget {
   final String image;
   final bool isSelected;
   final VoidCallback onTap;
-  final Icon titleimg;
+  final Icon? titleimg;
 
   const OrderTypeCard({
     key,
@@ -79,7 +79,7 @@ class OrderTypeCard extends StatelessWidget {
     required this.image,
     required this.isSelected,
     required this.onTap,
-    required this.titleimg,
+    this.titleimg,
   });
 
   @override
@@ -113,7 +113,7 @@ class OrderTypeCard extends StatelessWidget {
                       color: Colors.white,
                     ),
                   ),
-                  titleimg,
+                  if (titleimg != null) titleimg!,
                   // Image.asset(
                   //   titleimg,
                   //   height: 15,

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -63,11 +65,19 @@ class PushNotificationService {
   }
 
   Future<void> _initializeLocalNotification() async {
-    const AndroidInitializationSettings android =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
+    final AndroidInitializationSettings android =
+        const AndroidInitializationSettings('@mipmap/ic_launcher');
 
-    const InitializationSettings settings =
-        InitializationSettings(android: android);
+    final InitializationSettings settings = InitializationSettings(
+      android: android,
+      iOS: Platform.isIOS
+          ? const DarwinInitializationSettings(
+              requestAlertPermission: true,
+              requestBadgePermission: true,
+              requestSoundPermission: true,
+            )
+          : null,
+    );
 
     await _localNotification.initialize(
       settings,
@@ -76,16 +86,18 @@ class PushNotificationService {
       },
     );
 
-    final AndroidNotificationChannel channel = AndroidNotificationChannel(
-      'eatathome_channel',
-      'EatAtHome Notifications',
-      importance: Importance.high,
-    );
+    if (Platform.isAndroid) {
+      final AndroidNotificationChannel channel = AndroidNotificationChannel(
+        'eatathome_channel',
+        'EatAtHome Notifications',
+        importance: Importance.high,
+      );
 
-    await _localNotification
-        .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>()
-        ?.createNotificationChannel(channel);
+      await _localNotification
+          .resolvePlatformSpecificImplementation<
+              AndroidFlutterLocalNotificationsPlugin>()
+          ?.createNotificationChannel(channel);
+    }
   }
 
   Future<void> _getToken() async {
