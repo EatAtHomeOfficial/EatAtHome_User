@@ -73,8 +73,11 @@ class ApiService extends GetxService {
         return handler.next(options);
       },
       onError: (DioException e, handler) async {
+        // Coupon results are presented by the kitchen's centered dialog.
+        final suppressErrorToast =
+            e.requestOptions.extra['suppressErrorToast'] == true;
         // Show message from response if available
-        if (e.response?.data != null) {
+        if (!suppressErrorToast && e.response?.data != null) {
           final message = ApiService.getErrorMessage(e);
           if (message.isNotEmpty) {
             Get.snackbar('Error', message);
@@ -82,7 +85,9 @@ class ApiService extends GetxService {
         }
         if (e.response?.statusCode == 401 &&
             !e.requestOptions.path.contains('cashfree.com')) {
-          Get.snackbar("", 'Session expired. Please login again.');
+          if (!suppressErrorToast) {
+            Get.snackbar("", 'Session expired. Please login again.');
+          }
           storageService.removeUserToken();
           storageService.removeUserId();
           storageService.removeUserProfile();
@@ -1177,6 +1182,7 @@ class ApiService extends GetxService {
       final resp = await _dio.post(
         '/apply-coupon',
         data: data,
+        options: Options(extra: {'suppressErrorToast': true}),
         // options: Options(headers: {'Authorization': token}),
       );
 

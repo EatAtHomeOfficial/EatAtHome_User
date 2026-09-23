@@ -12,11 +12,13 @@ class GetHome {
     required this.nearbyText,
     required this.banner,
     required this.dynamicImage,
+    required this.exclusive,
   });
 
   final Trending? trending;
 
   final Popular? popular;
+  final Exclusive? exclusive;
 
   final String? nearbyText;
   final String? banner;
@@ -28,6 +30,9 @@ class GetHome {
           json["trending"] == null ? null : Trending.fromJson(json["trending"]),
       popular:
           json["popular"] == null ? null : Popular.fromJson(json["popular"]),
+      exclusive: json["exclusive"] == null
+          ? null
+          : Exclusive.fromJson(json["exclusive"]),
       nearbyText: json["nearby_text"],
       banner: json["banner_image_url"] == null
           ? null
@@ -44,6 +49,36 @@ class GetHome {
         "nearby_text": nearbyText,
         "banner": banner,
         "dynamic_image": dynamicImage,
+        "exclusive": exclusive?.toJson(),
+      };
+}
+
+class Exclusive {
+  Exclusive({
+    required this.success,
+    required this.data,
+    required this.message,
+  });
+
+  final bool? success;
+  final List<RestaurantElement> data;
+  final String? message;
+
+  factory Exclusive.fromJson(Map<String, dynamic> json) {
+    return Exclusive(
+      success: json["success"],
+      data: json["data"] == null
+          ? []
+          : List<RestaurantElement>.from(
+              json["data"]!.map((x) => RestaurantElement.fromJson(x))),
+      message: json["message"],
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        "success": success,
+        "data": data.map((x) => x.toJson()).toList(),
+        "message": message,
       };
 }
 

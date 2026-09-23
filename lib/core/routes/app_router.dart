@@ -155,9 +155,5 @@ class AppRoutes {
         }
       }),
     ),
-    // GetPage(name: signup, page: () => SignupScreen(), binding: AuthBinding()),
-    // GetPage(name: home, page: () => HomeScreen(), binding: HomeBinding()),
-    // GetPage(name: restaurantDetail, page: () => RestaurantDetailScreen(), binding: HomeBinding()),
-    // GetPage(name: cart, page: () => CartScreen(), binding: CartBinding()),
   ];
 }

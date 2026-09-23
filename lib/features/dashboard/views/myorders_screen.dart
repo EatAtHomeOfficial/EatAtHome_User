@@ -1,14 +1,12 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:gap/gap.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import '../../../core/controllers/myorders_controller.dart';
+import '../../../core/data/models/orderlist_model.dart';
 import '../../../core/routes/app_router.dart';
-import '../../../core/utils/constants/app_color_constants.dart';
 import '../../../core/utils/currency_helper.dart';
-import '../../../core/utils/widgets/animation_helpers.dart';
 
 class MyOrderScreen extends StatefulWidget {
   const MyOrderScreen({Key? key}) : super(key: key);
@@ -18,466 +16,308 @@ class MyOrderScreen extends StatefulWidget {
 }
 
 class _MyOrderScreenState extends State<MyOrderScreen> {
+  static const orange = Color(0xFFFF5900);
+  static const muted = Color(0xFF969AA4);
+  late final MyOrdersController controller;
+
   @override
   void initState() {
     super.initState();
-    // Initialize controller if not already registered
-    if (!Get.isRegistered<MyOrdersController>(tag: 'my_order')) {
-      Get.put(MyOrdersController(), tag: 'my_order');
+    final existing = Get.isRegistered<MyOrdersController>(tag: 'my_order');
+    controller = existing
+        ? Get.find<MyOrdersController>(tag: 'my_order')
+        : Get.put(MyOrdersController(), tag: 'my_order');
+    if (existing) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !controller.isLoading.value) controller.fetchOrders();
+      });
     }
-    // Fetch orders when screen is shown
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final controller = Get.find<MyOrdersController>(tag: 'my_order');
-      controller.fetchOrders();
-    });
   }
+
+  TextStyle textStyle(double size,
+          {Color color = const Color(0xFF343D50),
+          FontWeight weight = FontWeight.w400}) =>
+      GoogleFonts.poppins(fontSize: size, color: color, fontWeight: weight);
 
   @override
   Widget build(BuildContext context) {
-    return GetBuilder<MyOrdersController>(
-      tag: 'my_order',
-      builder: (controller) {
-        return Scaffold(
-          backgroundColor: AppColors.background,
-          appBar: AppBar(
-            centerTitle: true,
-            backgroundColor: AppColors.background,
-            title: Text(
-              "my_orders".tr,
-              style: GoogleFonts.poppins(
-                fontSize: 18,
-                fontWeight: FontWeight.w600,
-                color: AppColors.primary,
-              ),
-            ),
-          ),
-          body: Obx(() {
+    return Scaffold(
+      backgroundColor: const Color(0xFFFAF7EF),
+      appBar: AppBar(
+        centerTitle: true,
+        backgroundColor: const Color(0xFFFAF7EF),
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        title: Text('my_orders'.tr,
+            style: textStyle(18, color: orange, weight: FontWeight.w600)),
+      ),
+      body: SafeArea(
+          top: false,
+          child: Obx(() {
             if (controller.isLoading.value) {
-              return const Center(child: CircularProgressIndicator());
+              return const Center(
+                  child: CircularProgressIndicator(color: orange));
             }
             if (controller.orders.isEmpty) {
               return Center(
-                child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Image.asset(
-                        "assets/img/no-order-found.png",
-                      ),
-                      Text(
-                        'Couldn\'t find any orders',
-                        style: GoogleFonts.poppins(
-                          fontSize: 16,
-                          color: AppColors.text_color,
-                        ),
-                      ),
-                    ]),
-
-                // child: Text(
-                //   'No orders found',
-                //   style: GoogleFonts.poppins(
-                //     fontSize: 16,
-                //     color: AppColors.text_color,
-                //   ),
-                // ),
-              );
+                  child: SingleChildScrollView(
+                      child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Image.asset('assets/img/no-order-found.png', width: 220),
+                  const SizedBox(height: 16),
+                  Text("Couldn't find any orders", style: textStyle(16)),
+                ],
+              )));
             }
             return ListView.separated(
               controller: controller.scrollController,
-              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 20),
-              itemBuilder: (BuildContext context, int index) {
-                if (index < controller.orders.length) {
-                  final order = controller.orders[index];
-                  final foodOrders = order.foodOrders ?? [];
-                  final isRefundRequested =
-                      order.refundId != null || order.cfRefundId != null;
-                  return StaggeredAnimation(
-                    index: index,
-                    baseDuration: const Duration(milliseconds: 400),
-                    staggerDelay: const Duration(milliseconds: 50),
-                    child: HoverAnimation(
-                      scaleAmount: 0.98,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              ExpansionTile(
-                                tilePadding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 0),
-                                childrenPadding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 12),
-                                backgroundColor: AppColors.splashBackground,
-                                collapsedBackgroundColor:
-                                    AppColors.splashBackground,
-                                title: Column(
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            Row(
-                                              children: [
-                                                Text(
-                                                  'Order Id: #${order.id ?? 'N/A'}',
-                                                  style: GoogleFonts.poppins(
-                                                    fontSize: 18,
-                                                    fontWeight: FontWeight.w600,
-                                                    color: AppColors.primary,
-                                                  ),
-                                                ),
-                                                Gap(10),
-                                                Container(
-                                                  padding:
-                                                      const EdgeInsets.all(4),
-                                                  decoration: BoxDecoration(
-                                                    color: AppColors.green2,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            6),
-                                                  ),
-                                                  child: Text(
-                                                    order.payment?.status ??
-                                                        'Unknown',
-                                                    style: GoogleFonts.poppins(
-                                                      fontSize: 10,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      color: AppColors
-                                                          .splashBackground,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                            const Gap(8),
-                                            if (isRefundRequested)
-                                              Container(
-                                                padding:
-                                                    const EdgeInsets.all(6),
-                                                decoration: BoxDecoration(
-                                                  color: AppColors.text_color2,
-                                                  borderRadius:
-                                                      BorderRadius.circular(8),
-                                                ),
-                                                child: Text(
-                                                  'Refund Requested',
-                                                  style: GoogleFonts.poppins(
-                                                    fontSize: 14,
-                                                    fontWeight: FontWeight.w600,
-                                                    color:
-                                                        AppColors.text_color1,
-                                                  ),
-                                                ),
-                                              )
-                                          ],
-                                        ),
-                                        Row(
-                                          children: [
-                                            CurrencyHelper.getCurrencySymbol(
-                                              height: 12,
-                                              width: 12,
-                                              color: AppColors.text_color,
-                                            ),
-                                            Text(
-                                              '${order.total?.toStringAsFixed(2) ?? '0.00'}',
-                                              style: GoogleFonts.poppins(
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w600,
-                                                color: AppColors.text_color,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(
-                                          order.createdAt != null
-                                              ? DateFormat('dd-MM-yyyy')
-                                                  .format(order.createdAt!)
-                                              : 'N/A',
-                                          style: GoogleFonts.poppins(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w600,
-                                            color: AppColors.text_color1,
-                                          ),
-                                        ),
-                                        Text(
-                                          order.payment?.method ?? 'N/A',
-                                          style: GoogleFonts.poppins(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w600,
-                                            color: AppColors.text_color1,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                                children: [
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        foodOrders.isNotEmpty
-                                            ? foodOrders.first.food?.restaurant
-                                                    ?.name ??
-                                                'Unknown Kitchen'
-                                            : 'Unknown Kitchen',
-                                        style: GoogleFonts.poppins(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w600,
-                                          color: AppColors.primary,
-                                        ),
-                                      ),
-                                      // Text(
-                                      //   order.foodOrders?.isNotEmpty == true
-                                      //       ? order.foodOrders!.first.food
-                                      //               ?.restaurant?.name ??
-                                      //           'Unknown Kitchen'
-                                      //       : 'Unknown Kitchen',
-                                      //   style: GoogleFonts.poppins(
-                                      //     fontSize: 16,
-                                      //     fontWeight: FontWeight.w600,
-                                      //     color: AppColors.primary,
-                                      //   ),
-                                      // ),
-                                      const Gap(8),
-                                      if (foodOrders.isNotEmpty)
-                                        ...foodOrders
-                                            .asMap()
-                                            .entries
-                                            .map((entry) {
-                                          final foodOrder = entry.value;
-                                          final food = foodOrder.food;
-
-                                          return Padding(
-                                            padding: const EdgeInsets.only(
-                                                bottom: 8),
-                                            child: Row(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                ClipRRect(
-                                                  borderRadius:
-                                                      BorderRadius.circular(8),
-                                                  child: CachedNetworkImage(
-                                                    imageUrl: food?.media
-                                                                ?.isNotEmpty ==
-                                                            true
-                                                        ? food!.media!.first
-                                                                .url ??
-                                                            ''
-                                                        : 'https://via.placeholder.com/80',
-                                                    width: 80,
-                                                    height: 80,
-                                                    fit: BoxFit.cover,
-                                                    placeholder: (_, __) =>
-                                                        Container(
-                                                      width: 80,
-                                                      height: 80,
-                                                      color:
-                                                          AppColors.greyColor,
-                                                      child: const Center(
-                                                          child:
-                                                              CircularProgressIndicator()),
-                                                    ),
-                                                    errorWidget: (_, __, ___) =>
-                                                        const Icon(Icons
-                                                            .image_not_supported_outlined),
-                                                  ),
-                                                ),
-                                                const Gap(12),
-                                                Expanded(
-                                                  child: Column(
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .start,
-                                                    children: [
-                                                      Text(
-                                                        food?.name ?? 'N/A',
-                                                        style:
-                                                            GoogleFonts.poppins(
-                                                                fontSize: 14,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w600,
-                                                                color: AppColors
-                                                                    .text_color),
-                                                      ),
-                                                      Text(
-                                                        food?.description ??
-                                                            'No description',
-                                                        style:
-                                                            GoogleFonts.poppins(
-                                                                fontSize: 12,
-                                                                color: AppColors
-                                                                    .text_color1),
-                                                        maxLines: 2,
-                                                        overflow: TextOverflow
-                                                            .ellipsis,
-                                                      ),
-                                                      const Gap(4),
-                                                      Row(
-                                                        children: [
-                                                          CurrencyHelper
-                                                              .getCurrencySymbol(
-                                                            height: 12,
-                                                            width: 12,
-                                                            color: AppColors
-                                                                .text_color,
-                                                          ),
-                                                          Text(
-                                                            '${food?.price?.toStringAsFixed(2) ?? '0.00'}',
-                                                            style: GoogleFonts.poppins(
-                                                                fontSize: 12,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w600,
-                                                                color: AppColors
-                                                                    .text_color),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                      Text(
-                                                        'x${foodOrder.quantity ?? 1}',
-                                                        style:
-                                                            GoogleFonts.poppins(
-                                                                fontSize: 12,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w600,
-                                                                color: AppColors
-                                                                    .text_color1),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          );
-                                        }).toList()
-                                      else
-                                        Text('No food items available',
-                                            style: TextStyle(
-                                                fontSize: 14,
-                                                color: AppColors.text_color1)),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                              Positioned(
-                                top: -15,
-                                left: 15,
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 30, vertical: 3),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(12),
-                                    gradient: LinearGradient(
-                                      colors: [
-                                        AppColors.primaryColororange,
-                                        AppColors.primaryColorLiteorange,
-                                      ],
-                                    ),
-                                  ),
-                                  child: Text(
-                                    order.orderStatus?.status ?? 'Unknown',
-                                    style: GoogleFonts.poppins(
-                                        color: AppColors.splashBackground),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const Gap(8),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              GestureDetector(
-                                onTap: () {
-                                  Get.toNamed(
-                                    AppRoutes.orderDetail,
-                                    parameters: {
-                                      'orderId': order.id.toString()
-                                    },
-                                  );
-                                },
-                                child: Text(
-                                  'View',
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    decoration: TextDecoration.underline,
-                                    decorationColor: AppColors.primary,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                              ),
-                              const Gap(20),
-                              GestureDetector(
-                                onTap: () {
-                                  // Navigate to order details screen and open
-                                  // the "Track Order" tab by default.
-                                  Get.toNamed(
-                                    AppRoutes.orderDetail,
-                                    parameters: {
-                                      'orderId': order.id.toString(),
-                                      'initialTab': '1',
-                                    },
-                                  );
-                                },
-                                child: Text(
-                                  'Track Order',
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    decoration: TextDecoration.underline,
-                                    decorationColor: AppColors.text_color,
-                                    color: AppColors.text_color,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                } else {
-                  return Obx(() => controller.isLoadingMore.value
-                      ? const Padding(
-                          padding: EdgeInsets.all(16.0),
-                          child: Center(child: CircularProgressIndicator()),
-                        )
-                      : Padding(
-                          padding: EdgeInsets.all(16.0),
-                          child: Center(
-                            child: Text(
-                              'No more orders',
-                              style: TextStyle(
-                                  fontSize: 14, color: AppColors.text_color),
-                            ),
-                          ),
-                        ));
-                }
-              },
-              separatorBuilder: (BuildContext context, int index) {
-                return const Gap(10);
-              },
+              padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
               itemCount: controller.orders.length +
                   (controller.hasMoreOrders.value ? 1 : 0),
+              separatorBuilder: (_, __) => const SizedBox(height: 22),
+              itemBuilder: (_, index) {
+                if (index == controller.orders.length) {
+                  return Obx(() => Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Center(
+                            child: controller.isLoadingMore.value
+                                ? const CircularProgressIndicator(color: orange)
+                                : Text('No more orders',
+                                    style: textStyle(12, color: muted))),
+                      ));
+                }
+                return _orderCard(controller.orders[index], index);
+              },
             );
-          }),
-        );
-      },
+          })),
+    );
+  }
+
+  Widget _orderCard(Datum order, int index) {
+    final foods = order.foodOrders ?? <FoodOrder>[];
+    final refundRequested = order.refundId != null || order.cfRefundId != null;
+    final paymentStatus = order.payment?.status ?? 'Unknown';
+    final paid = paymentStatus.toLowerCase() == 'paid';
+    return Stack(clipBehavior: Clip.none, children: [
+      Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0xFFF4E9DD)),
+          boxShadow: const [
+            BoxShadow(
+                color: Color(0x0CBB7733), blurRadius: 12, offset: Offset(0, 4))
+          ],
+        ),
+        child: Column(children: [
+          Theme(
+            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+            child: ExpansionTile(
+              key: PageStorageKey('order-${order.id ?? index}'),
+              initiallyExpanded: index == 0,
+              tilePadding: const EdgeInsets.fromLTRB(14, 18, 10, 4),
+              childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+              iconColor: const Color(0xFF9B6EF3),
+              collapsedIconColor: muted,
+              shape: const Border(),
+              collapsedShape: const Border(),
+              title:
+                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                    flex: 3,
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Wrap(
+                              spacing: 6,
+                              runSpacing: 5,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text('Order Id: #${order.id ?? 'N/A'}',
+                                    style: textStyle(14,
+                                        color: orange,
+                                        weight: FontWeight.w500)),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 5, vertical: 2),
+                                  decoration: BoxDecoration(
+                                      color: paid
+                                          ? const Color(0xFF19C95A)
+                                          : const Color(0xFFFFF0D9),
+                                      borderRadius: BorderRadius.circular(5)),
+                                  child: Text(paymentStatus,
+                                      style: textStyle(9,
+                                          color: paid
+                                              ? Colors.white
+                                              : const Color(0xFFB77516),
+                                          weight: FontWeight.w600)),
+                                ),
+                              ]),
+                          const SizedBox(height: 4),
+                          Text(
+                              order.createdAt == null
+                                  ? 'N/A'
+                                  : DateFormat('dd-MM-yyyy')
+                                      .format(order.createdAt!),
+                              style: textStyle(11, color: muted)),
+                          if (refundRequested)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Text('Refund Requested',
+                                  style: textStyle(10,
+                                      color: const Color(0xFFB77516),
+                                      weight: FontWeight.w500)),
+                            ),
+                        ])),
+                const SizedBox(width: 8),
+                Flexible(
+                    flex: 2,
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    CurrencyHelper.getCurrencySymbol(
+                                        height: 10, width: 10),
+                                    const SizedBox(width: 2),
+                                    Text(
+                                        order.total?.toStringAsFixed(2) ??
+                                            '0.00',
+                                        style: textStyle(11,
+                                            weight: FontWeight.w500)),
+                                  ])),
+                          const SizedBox(height: 3),
+                          Text(order.payment?.method ?? 'N/A',
+                              textAlign: TextAlign.right,
+                              style: textStyle(10, color: muted)),
+                        ])),
+              ]),
+              children: [
+                const Divider(height: 18, color: Color(0xFFF4F1ED)),
+                Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      foods.isEmpty
+                          ? 'Unknown Kitchen'
+                          : foods.first.food?.restaurant?.name ??
+                              'Unknown Kitchen',
+                      style:
+                          textStyle(11, color: orange, weight: FontWeight.w600),
+                    )),
+                const SizedBox(height: 10),
+                if (foods.isEmpty)
+                  Text('No food items available',
+                      style: textStyle(12, color: muted)),
+                ...foods.map(_foodRow),
+              ],
+            ),
+          ),
+          const Divider(
+              height: 1, indent: 14, endIndent: 14, color: Color(0xFFF4F1ED)),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+              TextButton(
+                onPressed: () => Get.toNamed(AppRoutes.orderDetail,
+                    parameters: {'orderId': order.id.toString()}),
+                child: Text('View',
+                    style: textStyle(12, color: orange, weight: FontWeight.w500)
+                        .copyWith(
+                            decoration: TextDecoration.underline,
+                            decorationColor: orange)),
+              ),
+              TextButton(
+                onPressed: () => Get.toNamed(AppRoutes.orderDetail,
+                    parameters: {
+                      'orderId': order.id.toString(),
+                      'initialTab': '1'
+                    }),
+                child: Text('Track Order',
+                    style: textStyle(12, weight: FontWeight.w500)),
+              ),
+            ]),
+          ),
+        ]),
+      ),
+      Positioned(
+          top: -10,
+          left: 16,
+          child: Container(
+            constraints:
+                BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width - 80),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              gradient: const LinearGradient(
+                  colors: [Color(0xFFFF650B), Color(0xFFFF9C1A)]),
+            ),
+            child: Text(order.orderStatus?.status ?? 'Unknown',
+                style: textStyle(10,
+                    color: Colors.white, weight: FontWeight.w600)),
+          )),
+    ]);
+  }
+
+  Widget _foodRow(FoodOrder foodOrder) {
+    final food = foodOrder.food;
+    final image =
+        food?.media?.isNotEmpty == true ? food!.media!.first.url ?? '' : '';
+    return Container(
+      margin: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.all(9),
+      decoration: BoxDecoration(
+          color: const Color(0xFFF8F8F9),
+          borderRadius: BorderRadius.circular(12)),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        ClipRRect(
+            borderRadius: BorderRadius.circular(9),
+            child: CachedNetworkImage(
+              imageUrl: image,
+              width: 62,
+              height: 62,
+              fit: BoxFit.cover,
+              placeholder: (_, __) => const SizedBox(
+                  width: 62,
+                  height: 62,
+                  child:
+                      Center(child: CircularProgressIndicator(strokeWidth: 2))),
+              errorWidget: (_, __, ___) => const SizedBox(
+                  width: 62,
+                  height: 62,
+                  child: Icon(Icons.restaurant, color: muted)),
+            )),
+        const SizedBox(width: 10),
+        Expanded(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(food?.name ?? 'N/A',
+              style: textStyle(12, weight: FontWeight.w500)),
+          const SizedBox(height: 3),
+          Text(food?.description ?? 'No description',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: textStyle(10, color: muted)),
+          const SizedBox(height: 7),
+          Row(children: [
+            CurrencyHelper.getCurrencySymbol(height: 10, width: 10),
+            const SizedBox(width: 2),
+            Expanded(
+                child: Text(food?.price?.toStringAsFixed(2) ?? '0.00',
+                    style: textStyle(11, weight: FontWeight.w500))),
+            Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(4)),
+                child: Text('x${foodOrder.quantity ?? 1}',
+                    style: textStyle(10, color: muted))),
+          ]),
+        ])),
+      ]),
     );
   }
 }

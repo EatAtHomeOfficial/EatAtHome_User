@@ -30,6 +30,7 @@ class HomeController extends GetxController
   final Rx<LatLng?> currentPosition = Rx<LatLng?>(null);
   final RxList<TrendingDatum> trendingKitchens = <TrendingDatum>[].obs;
   final RxList<RestaurantElement> popularKitchens = <RestaurantElement>[].obs;
+  final RxList<RestaurantElement> exclusiveKitchens = <RestaurantElement>[].obs;
   final List<String> banners = [];
   final RxString nearbyText = ''.obs;
   final RxBool isLoading = true.obs;
@@ -215,6 +216,7 @@ class HomeController extends GetxController
 
       trendingKitchens.value = response.trending?.data ?? [];
       popularKitchens.value = response.popular?.data ?? [];
+      exclusiveKitchens.value = response.exclusive?.data ?? [];
       // Replace "Spots" with "Kitchens" in nearbyText
       final rawNearbyText = response.nearbyText ?? 'Nearby Snacks Spots';
       nearbyText.value = rawNearbyText.replaceAll('Spots', 'Kitchens');

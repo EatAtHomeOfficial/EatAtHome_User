@@ -25,16 +25,13 @@ class InitialBinding extends Bindings {
     Get.lazyPut(() => AppColors());
 
     Get.lazyPut<SplashController>(() => SplashController());
-    Get.lazyPut<DashboardController>(
-        () => DashboardController()); // AuthController
+    Get.lazyPut<DashboardController>(() => DashboardController());
     Get.lazyPut<CartController>(() => CartController(), tag: 'cart');
     Get.lazyPut<KitchenController>(() => KitchenController());
     Get.lazyPut<KitchenListController>(() => KitchenListController());
-    // Get.lazyPut<HomeController>(() => HomeController(initialTab: 0));
     Get.put<AuthController>(AuthController(), permanent: true);
     Get.lazyPut(() => FavouritesController());
     Get.lazyPut(() => OrderDetailsController());
     Get.put<OrderStatusController>(OrderStatusController(), permanent: true);
-    // Get.put(()=>KitchenController(),permanent: true);
   }
 }

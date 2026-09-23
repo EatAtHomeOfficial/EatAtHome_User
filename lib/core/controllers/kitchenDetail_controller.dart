@@ -11,7 +11,7 @@ import '../data/models/kitchen_detailBy_category.dart';
 import '../data/models/kitchen_detail_model.dart';
 
 import '../data/services/api_service.dart';
-import '../utils/notification_helper.dart';
+import '../../features/kitchen/widget/coupon_result_dialog.dart';
 import '../data/services/location_service.dart';
 import '../data/services/storage_service.dart';
 import '../routes/app_router.dart';
@@ -213,24 +213,37 @@ class KitchenController extends GetxController
     isApplyingCoupon.value = true;
     appliedCoupon.value = coupon;
 
-    final result = await apiService.applyCoupon(
-      kitchenId: Get.arguments?['kitchen_id'] ?? 293,
-      couponCode: coupon.code!,
-    );
-    final bool success = result['success'] == true;
-    final String? message = result['message'] as String?;
-
-    if (success) {
-      NotificationHelper.show('Success', 'Coupon ${coupon.code} applied!');
-      appliedCoupon.refresh();
-    } else {
-      appliedCoupon.value = null;
-      appliedCoupon.refresh();
-      if (message != null && message.isNotEmpty) {
-        NotificationHelper.show('Error', message, isError: true);
+    bool success = false;
+    String message = 'Unable to apply this coupon. Please try again.';
+    try {
+      final result = await apiService.applyCoupon(
+        kitchenId: Get.arguments?['kitchen_id'] ?? 293,
+        couponCode: coupon.code!,
+      );
+      success = result['success'] == true;
+      final apiMessage = result['message']?.toString().trim();
+      if (apiMessage != null && apiMessage.isNotEmpty) {
+        message = apiMessage;
+      } else if (success) {
+        message = 'Coupon ${coupon.code} applied successfully!';
       }
+    } catch (error) {
+      Logger().e('Failed to apply coupon: $error');
+    } finally {
+      if (!success) appliedCoupon.value = null;
+      appliedCoupon.refresh();
+      isApplyingCoupon.value = false;
     }
-    isApplyingCoupon.value = false;
+
+    if (isClosed) return;
+    await Get.dialog<void>(
+      CouponResultDialog(
+        success: success,
+        message: message,
+        minimumOrder: coupon.minOrder,
+      ),
+      barrierColor: Colors.black54,
+    );
   }
 
   Future<void> fetchKitchenDetails(int kitchenId) async {

@@ -276,7 +276,6 @@ class ProfileController extends GetxController {
   }
 
   Future pickImage(ImageSource source) async {
-    profileImageUrl.value = '';
     final pickedFile = await picker.pickImage(source: source);
 
     if (pickedFile != null) {

@@ -14,6 +14,7 @@ import '../../../core/utils/widgets/locationList_modal.dart';
 import '../widgets/SearchContainerWidget.dart';
 import '../widgets/containerShimmer.dart';
 import '../widgets/fooditemCard.dart';
+import '../widgets/exclusive_kitchens_section.dart';
 
 import '../widgets/home_feature_widget.dart';
 import '../widgets/home_location_widget.dart';
@@ -229,6 +230,7 @@ class HomeScreen extends StatelessWidget {
                         ),
                       ),
                     ),
+                    ExclusiveKitchensSection(controller: controller),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [

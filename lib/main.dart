@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -20,20 +19,6 @@ import 'core/services/push_notification_service.dart';
 import 'core/utils/translations/app_translations.dart';
 import 'package:freshchat_sdk/freshchat_sdk.dart';
 import 'package:app_links/app_links.dart';
-
-void handleFreshchatNotification(Map<String, dynamic> message) async {
-  if (await Freshchat.isFreshchatNotification(message)) {
-    print("Is Freshchat notification");
-    Freshchat.handlePushNotification(message);
-  }
-}
-
-Future<void> myBackgroundMessageHandler(RemoteMessage message) async {
-  if (Platform.isAndroid) {
-    await Firebase.initializeApp();
-  }
-  handleFreshchatNotification(message.data);
-}
 
 final FirebaseAnalytics _firebaseAnalytics = FirebaseAnalytics.instance;
 final FirebaseAnalyticsObserver _firebaseObserver =
@@ -101,16 +86,7 @@ class _MyAppState extends State<MyApp> {
   @override
   void initState() {
     super.initState();
-
     initDeepLinks();
-    _logAppOpenOnResume();
-  }
-
-  void _logAppOpenOnResume() {
-    // Log app open when app comes to foreground
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      FacebookAppEventsService().logAppOpen();
-    });
   }
 
   @override
@@ -124,7 +100,6 @@ class _MyAppState extends State<MyApp> {
     // Handle links
     _linkSubscription = AppLinks().uriLinkStream.listen((uri) {
       debugPrint('onAppLink: $uri');
-      // openAppLink(uri);
     });
   }
 
@@ -156,13 +131,11 @@ class _MyAppState extends State<MyApp> {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          // getPages: AppPages.routes,
           defaultTransition: Transition.fadeIn,
           transitionDuration: const Duration(milliseconds: 300),
           initialBinding: InitialBinding(),
           initialRoute: AppRoutes.splash,
-          getPages: AppRoutes
-              .routes, // Assuming you have a Splash screen to show initially
+          getPages: AppRoutes.routes,
         ));
   }
 }

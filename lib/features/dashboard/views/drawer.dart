@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:freshchat_sdk/freshchat_user.dart';
-import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:logger/web.dart';
@@ -73,7 +72,7 @@ class SideDrawer extends StatelessWidget {
 
     // Modular menu items
     final List<Widget> menuItems = [
-      ListTile(
+      _menuTile(
         leading: Icon(Icons.home, color: AppColors.greyColor),
         title: Text(
           'home'.tr,
@@ -88,7 +87,7 @@ class SideDrawer extends StatelessWidget {
           Navigator.pop(context);
         },
       ),
-      ListTile(
+      _menuTile(
         leading: Icon(Icons.shopping_bag, color: AppColors.greyColor),
         title: Text(
           'my_orders'.tr,
@@ -108,7 +107,7 @@ class SideDrawer extends StatelessWidget {
           }
         },
       ),
-      ListTile(
+      _menuTile(
         leading: Icon(Icons.calendar_month, color: AppColors.greyColor),
         title: Text(
           'my_subscription'.tr,
@@ -128,7 +127,7 @@ class SideDrawer extends StatelessWidget {
           }
         },
       ),
-      ListTile(
+      _menuTile(
         leading: Icon(Icons.location_on, color: AppColors.greyColor),
         title: Text(
           'My Addresses'.tr,
@@ -149,7 +148,7 @@ class SideDrawer extends StatelessWidget {
           }
         },
       ),
-      ListTile(
+      _menuTile(
         leading: Icon(Icons.favorite, color: AppColors.greyColor),
         title: Text(
           'favourites'.tr,
@@ -169,7 +168,7 @@ class SideDrawer extends StatelessWidget {
           }
         },
       ),
-      ListTile(
+      _menuTile(
         leading: Icon(Icons.support_agent, color: AppColors.greyColor),
         title: Text(
           'help_and_support'.tr,
@@ -190,7 +189,7 @@ class SideDrawer extends StatelessWidget {
           }
         },
       ),
-      ListTile(
+      _menuTile(
         leading: Icon(Icons.language, color: AppColors.greyColor),
         title: Text(
           'language'.tr,
@@ -208,13 +207,24 @@ class SideDrawer extends StatelessWidget {
                 lang['code'] ==
                 languageController.currentLocale.value.languageCode,
           );
-          return Text(
-            currentLang?['name'] ?? 'English',
-            style: GoogleFonts.poppins(
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
-              color: AppColors.text_color4,
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF0F6FF),
+              border: Border.all(color: const Color(0xFFD5E5FF)),
+              borderRadius: BorderRadius.circular(20),
             ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 76),
+                child: Text(currentLang?['name'] ?? 'English',
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.poppins(
+                        fontSize: 11, color: const Color(0xFF2864ED))),
+              ),
+              const Icon(Icons.keyboard_arrow_down,
+                  size: 14, color: Color(0xFF2864ED)),
+            ]),
           );
         }),
         onTap: () {
@@ -224,7 +234,7 @@ class SideDrawer extends StatelessWidget {
         },
       ),
       if (!isLoggedIn)
-        ListTile(
+        _menuTile(
           leading: Icon(Icons.login, color: AppColors.greyColor),
           title: Text(
             'login'.tr,
@@ -241,7 +251,7 @@ class SideDrawer extends StatelessWidget {
           },
         ),
       if (!isLoggedIn)
-        ListTile(
+        _menuTile(
           leading: Icon(Icons.person_add, color: AppColors.greyColor),
           title: Text(
             'register'.tr,
@@ -258,7 +268,7 @@ class SideDrawer extends StatelessWidget {
           },
         ),
       if (isLoggedIn)
-        ListTile(
+        _menuTile(
           leading: Icon(Icons.logout, color: AppColors.greyColor),
           title: Text(
             'logout'.tr,
@@ -334,19 +344,18 @@ class SideDrawer extends StatelessWidget {
         ),
     ];
 
-    return Drawer(
-      shape: BeveledRectangleBorder(),
-      backgroundColor: AppColors.background,
-      child: Container(
-        decoration: BoxDecoration(
-            image: DecorationImage(
-                image: AssetImage(
-                  "assets/img/sidemenu_bg.jpg",
-                ),
-                fit: BoxFit.fill)),
-        child: Column(
-          children: [
-            // Grey header
+    return Padding(
+      padding: const EdgeInsets.only(right: 12, top: 12, bottom: 12),
+      child: Drawer(
+        width: MediaQuery.sizeOf(context).width * 0.78,
+        elevation: 0,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(32)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        backgroundColor: const Color(0xFFFFFCF7),
+        child: SafeArea(
+          child: Column(children: [
             InkWell(
               onTap: () {
                 if (isLoggedIn) {
@@ -356,100 +365,143 @@ class SideDrawer extends StatelessWidget {
                   Get.toNamed(AppRoutes.login);
                 }
               },
-              child: SizedBox(
-                height: 150,
-                child: DrawerHeader(
-                  child: storageService.getUserToken() != null
-                      ? Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 24, 18, 22),
+                child: Row(children: [
+                  Container(
+                    width: 58,
+                    height: 58,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: const Color(0xFFFFF6DF),
+                      border: Border.all(
+                          color: const Color(0xFFFF6818), width: 1.5),
+                    ),
+                    alignment: Alignment.center,
+                    child: Text(
+                        isLoggedIn && userName != null && userName.isNotEmpty
+                            ? userName.characters.first.toUpperCase()
+                            : 'G',
+                        style: GoogleFonts.poppins(
+                            fontSize: 23,
+                            fontWeight: FontWeight.w500,
+                            color: const Color(0xFFFF5900))),
+                  ),
+                  const SizedBox(width: 13),
+                  Expanded(
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            CircleAvatar(
-                              radius: 35,
-                              backgroundColor: AppColors.primary,
-                              child: CircleAvatar(
-                                radius: 30,
-                                backgroundColor: Colors.white,
-                                child: Text(
-                                  userName != null && userName.isNotEmpty
-                                      ? userName[0].toUpperCase()
-                                      : 'J',
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                                // child: Icon(
-                                //   Icons.person_3,
-                                //   color: AppColors.primary,
-                                // ),
-                              ),
-                            ),
-                            Gap(10),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  userName ?? 'John Doe',
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                                const Gap(4),
-                                Text(
-                                  userMobileNumber ?? '+91 123-456-7890',
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w400,
-                                    color: AppColors.text_color4,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        )
-                      : Row(
-                          children: [
-                            Icon(
-                              Icons.person,
-                              color: AppColors.orangeColor,
-                            ),
-                            Gap(10),
-                            Text(
-                              "guest".tr,
-                              style: GoogleFonts.poppins(
-                                  color: AppColors.orangeColor,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold),
-                            )
-                          ],
-                        ),
-                ),
+                        Text(
+                            isLoggedIn
+                                ? (userName?.isNotEmpty == true
+                                    ? userName!
+                                    : 'My Profile'.tr)
+                                : 'guest'.tr,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.poppins(
+                                fontSize: 17,
+                                fontWeight: FontWeight.w600,
+                                color: const Color(0xFFFF5900))),
+                        const SizedBox(height: 3),
+                        Text(isLoggedIn ? userMobileNumber ?? '' : 'login'.tr,
+                            style: GoogleFonts.poppins(
+                                fontSize: 12, color: const Color(0xFF77716B))),
+                      ])),
+                  const Icon(Icons.chevron_right,
+                      color: Color(0xFFA8A39D), size: 20),
+                ]),
               ),
             ),
-
-            // Menu items
+            const Divider(height: 1, color: Color(0xFFF0EBE3)),
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(vertical: 8.0),
-                children: menuItems,
+                child: ListView(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+              children: menuItems,
+            )),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(12, 16, 12, 20),
+              decoration: const BoxDecoration(
+                border: Border(top: BorderSide(color: Color(0xFFF0EBE3))),
+                gradient: LinearGradient(
+                    colors: [Color(0xFFFFF9E9), Color(0xFFFFFCF7)]),
               ),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Image.asset('assets/img/HOME-FOOD-LOGO1.png',
+                    width: 68, height: 54, fit: BoxFit.contain),
+                const SizedBox(height: 7),
+                Text('HOME FOOD INDIA',
+                    style: GoogleFonts.poppins(
+                        fontSize: 11,
+                        letterSpacing: 1.8,
+                        fontWeight: FontWeight.w600,
+                        color: const Color(0xFF332D28))),
+                const SizedBox(height: 3),
+                Text('“Fresh home food, made with love”',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.lora(
+                        fontSize: 10,
+                        fontStyle: FontStyle.italic,
+                        color: const Color(0xFF878079))),
+                const SizedBox(height: 7),
+                Text('Handcrafted for Foodies',
+                    style: GoogleFonts.poppins(
+                        fontSize: 9, color: const Color(0xFFA29C95))),
+              ]),
             ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 100),
-              child: Image.asset(
-                'assets/img/HOME-FOOD-LOGO1.png',
-                width: 80,
-                height: 80,
-                fit: BoxFit.contain,
-              ),
-            ),
-          ],
+          ]),
         ),
       ),
     );
+  }
+
+  Widget _menuTile(
+      {required Icon leading,
+      required Text title,
+      Widget? trailing,
+      required VoidCallback onTap}) {
+    final selected = leading.icon == Icons.home;
+    final logout = leading.icon == Icons.logout;
+    const orange = Color(0xFFFF5900);
+    final tile = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+        minLeadingWidth: 28,
+        horizontalTitleGap: 12,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        tileColor: selected ? const Color(0xFFFFF5EA) : Colors.transparent,
+        leading: Container(
+          width: 30,
+          height: 32,
+          decoration: BoxDecoration(
+            color: selected ? const Color(0xFFFFEBDD) : Colors.transparent,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(leading.icon,
+              size: 20,
+              color: selected || logout ? orange : const Color(0xFF827C76)),
+        ),
+        title: Text(title.data ?? '',
+            style: GoogleFonts.poppins(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: logout ? orange : const Color(0xFF37322E))),
+        trailing: trailing ??
+            (selected
+                ? const Icon(Icons.circle, color: orange, size: 6)
+                : null),
+        onTap: onTap,
+      ),
+    );
+    if (!logout) return tile;
+    return Column(children: [
+      const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Divider(height: 1, color: Color(0xFFF0EBE3))),
+      tile,
+    ]);
   }
 }
