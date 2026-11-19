@@ -45,8 +45,12 @@ class Data {
   @JsonKey(name: 'is_hrs')
   final int? isHrs;
 
+  @JsonKey(name: 'reward_summary')
+  final RewardSummary? rewardSummary;
+
   Data(
-      {required this.items,
+      {this.rewardSummary,
+      required this.items,
       required this.deliveryAddressText,
       required this.deliveryDistance,
       required this.addressType,
@@ -223,3 +227,34 @@ class Restaurant {
 // Helper functions for DateTime serialization
 DateTime? _dateTimeFromJson(String? date) => DateTime.tryParse(date ?? '');
 String? _dateTimeToJson(DateTime? date) => date?.toIso8601String();
+
+@JsonSerializable()
+class RewardSummary {
+  const RewardSummary(
+      {this.isSystemEnabled,
+      this.availablePoints,
+      this.appliedPoints,
+      this.rewardDiscountAmount,
+      this.canRedeem,
+      this.minOrderRequired,
+      this.pointToInrRate});
+
+  @JsonKey(name: 'is_system_enabled')
+  final bool? isSystemEnabled;
+  @JsonKey(name: 'available_points')
+  final int? availablePoints;
+  @JsonKey(name: 'applied_points')
+  final int? appliedPoints;
+  @JsonKey(name: 'reward_discount_amount')
+  final double? rewardDiscountAmount;
+  @JsonKey(name: 'can_redeem')
+  final bool? canRedeem;
+  @JsonKey(name: 'min_order_required')
+  final double? minOrderRequired;
+  @JsonKey(name: 'point_to_inr_rate')
+  final double? pointToInrRate;
+
+  factory RewardSummary.fromJson(Map<String, dynamic> json) =>
+      _$RewardSummaryFromJson(json);
+  Map<String, dynamic> toJson() => _$RewardSummaryToJson(this);
+}

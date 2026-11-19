@@ -37,6 +37,7 @@ class Datum {
         required this.createdAt,
         required this.updatedAt,
         required this.customFields,
+        this.isApplied = false,
     });
 
     final int? id;
@@ -71,6 +72,9 @@ class Datum {
 
     @JsonKey(name: 'custom_fields') 
     final List<dynamic>? customFields;
+
+    @JsonKey(name: 'is_applied', defaultValue: false)
+    final bool isApplied;
 
     factory Datum.fromJson(Map<String, dynamic> json) => _$DatumFromJson(json);
 

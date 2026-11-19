@@ -32,8 +32,10 @@ import '../models/subscriptionMyOrders_model.dart';
 import '../models/currentOrders_model.dart';
 import '../models/ordersStatus_model.dart' as order_status_model;
 import '../models/profile_model.dart';
+import '../models/wallet_rewards_model.dart';
 import 'connectivity_service.dart';
 import 'storage_service.dart';
+import '../../utils/notification_helper.dart';
 
 class ApiService extends GetxService {
   final Dio _dio = Dio();
@@ -59,10 +61,11 @@ class ApiService extends GetxService {
         }
         // Check connectivity before request
         if (!await connectivityService.checkConnection()) {
-          Get.dialog(
-            const NoInternetWidget(),
-            barrierDismissible: false,
-          );
+          if (options.extra['handlePaymentErrors'] != true)
+            Get.dialog(
+              const NoInternetWidget(),
+              barrierDismissible: false,
+            );
           return handler.reject(
             DioException(
               requestOptions: options,
@@ -76,24 +79,32 @@ class ApiService extends GetxService {
         // Coupon results are presented by the kitchen's centered dialog.
         final suppressErrorToast =
             e.requestOptions.extra['suppressErrorToast'] == true;
+        final isUnauthorized = e.response?.statusCode == 401 &&
+            !e.requestOptions.path.contains('cashfree.com');
+        final isAuthenticationRequest = RegExp(
+          r'login|register|otp|verify',
+          caseSensitive: false,
+        ).hasMatch(e.requestOptions.path);
         // Show message from response if available
-        if (!suppressErrorToast && e.response?.data != null) {
+        if (!suppressErrorToast &&
+            (!isUnauthorized || isAuthenticationRequest) &&
+            e.response?.data != null) {
           final message = ApiService.getErrorMessage(e);
           if (message.isNotEmpty) {
-            Get.snackbar('Error', message);
+            NotificationHelper.show('Error', message);
           }
         }
-        if (e.response?.statusCode == 401 &&
-            !e.requestOptions.path.contains('cashfree.com')) {
+        if (isUnauthorized && !isAuthenticationRequest) {
           if (!suppressErrorToast) {
-            Get.snackbar("", 'Session expired. Please login again.');
+            NotificationHelper.showLoginRequired();
           }
           storageService.removeUserToken();
           storageService.removeUserId();
           storageService.removeUserProfile();
-          Get.toNamed('/login');
-        } else if (e.type == DioExceptionType.connectionTimeout ||
-            e.type == DioExceptionType.receiveTimeout) {
+          if (Get.currentRoute != '/login') Get.toNamed('/login');
+        } else if (e.requestOptions.extra['handlePaymentErrors'] != true &&
+            (e.type == DioExceptionType.connectionTimeout ||
+                e.type == DioExceptionType.receiveTimeout)) {
           // Show no internet widget for slow connection
           Get.dialog(
             NoInternetWidget(
@@ -134,6 +145,17 @@ class ApiService extends GetxService {
     if (error is DioException) {
       final data = error.response?.data;
       if (data is Map<String, dynamic>) {
+        if (data['errors'] != null && data['errors'] is Map) {
+          final errMap = data['errors'] as Map;
+          final errDetails = errMap.entries
+              .map((e) =>
+                  '${e.key}: ${(e.value is List) ? (e.value as List).join(", ") : e.value}')
+              .join('; ');
+          if (data['message'] != null) {
+            return '${data['message']} ($errDetails)';
+          }
+          return errDetails;
+        }
         if (data['message'] != null) {
           return data['message'].toString();
         }
@@ -364,13 +386,17 @@ class ApiService extends GetxService {
 
   //register screen
   Future<Map<String, dynamic>?> register(
-      {required String phone, required String deviceToken}) async {
+      {required String phone,
+      required String deviceToken,
+      String? referralCode}) async {
     try {
       final response = await _dio.post(
         '/v2/register',
         data: FormData.fromMap({
           'phone': phone,
           'device_token': deviceToken,
+          if (referralCode?.trim().isNotEmpty == true)
+            'referral_code': referralCode!.trim(),
         }),
       );
       if (response.statusCode == 200) {
@@ -782,7 +808,7 @@ class ApiService extends GetxService {
           response.data['success'] == false) {
         final message = response.data['message'] ?? 'An error occurred';
         Logger().w('Cart fetch failed: $message');
-        Get.snackbar('Error', message);
+        NotificationHelper.show('Error', message);
         return null;
       }
 
@@ -808,7 +834,7 @@ class ApiService extends GetxService {
       return resp.statusCode == 200 && resp.data['success'] == true;
     } catch (e) {
       Logger().e('Error removing cart coupon: $e');
-      Get.snackbar('Error', 'Failed to remove coupon');
+      NotificationHelper.show('Error', 'Failed to remove coupon');
       return false;
     }
   }
@@ -908,19 +934,29 @@ class ApiService extends GetxService {
     }
   }
 
-  Future<Map<String, dynamic>> createOrder(Map<String, dynamic> payload) async {
+  Future<Map<String, dynamic>> createOrder(Map<String, dynamic> payload,
+      {bool handlePaymentErrors = false}) async {
     try {
       _logger.d('Create order payload: $payload');
       final response = await _dio.post(
         '/orders',
         data: payload,
+        options: Options(extra: {
+          'suppressErrorToast': handlePaymentErrors,
+          'handlePaymentErrors': handlePaymentErrors
+        }),
       );
       _logger.d('Create order response: ${response.realUri}');
       if (response.statusCode == 200 || response.statusCode == 201) {
         if (response.data['success'] == true && response.data['data'] is Map) {
+          final orderData = response.data['data'];
+          final numId = orderData['id'] ?? orderData['order_id'];
           return {
             'success': true,
-            'orderId': response.data['data']['custom_payment_id']?.toString(),
+            'orderId':
+                orderData['custom_payment_id']?.toString() ?? numId?.toString(),
+            'numericOrderId': numId,
+            'data': orderData,
             'message': response.data['message'] ?? 'Order created successfully',
           };
         } else {
@@ -946,14 +982,15 @@ class ApiService extends GetxService {
       return {
         'success': false,
         'orderId': null,
-        'message': 'Error creating order: $e',
+        'message': getErrorMessage(e),
       };
     }
   }
 
   // CHANGED: Log payload and handle 401 errors
   Future<Map<String, dynamic>?> createCashfreeSession(
-      Map<String, dynamic> payload) async {
+      Map<String, dynamic> payload,
+      {bool handlePaymentErrors = false}) async {
     try {
       Logger().d('Cashfree session payload: $payload'); // ADDED: Log payload
       final response = await _dio.post(
@@ -961,6 +998,10 @@ class ApiService extends GetxService {
         data: payload,
         options: Options(
           headers: APIConfig.cashfreeHeaders(),
+          extra: {
+            'suppressErrorToast': handlePaymentErrors,
+            'handlePaymentErrors': handlePaymentErrors
+          },
           validateStatus: (status) =>
               status != null &&
               status < 500, // ADDED: Allow 4xx for specific handling
@@ -972,9 +1013,15 @@ class ApiService extends GetxService {
         return response.data;
       } else if (response.statusCode == 401) {
         Logger().e('Cashfree authentication failed: ${response.data}');
-        Get.snackbar('Error',
-            'Payment gateway authentication failed. Please try again later.');
-        return null;
+        if (!handlePaymentErrors)
+          NotificationHelper.show('Error',
+              'Payment gateway authentication failed. Please try again later.');
+        return {
+          'message': response.data is Map
+              ? response.data['message'] ??
+                  'Payment gateway authentication failed.'
+              : 'Payment gateway authentication failed.'
+        };
       } else if (response.statusCode == 409 &&
           response.data is Map &&
           response.data['code'] == 'order_already_exists') {
@@ -989,29 +1036,49 @@ class ApiService extends GetxService {
       }
       Logger().e(
           'Failed to create Cashfree session: ${response.statusCode}, Response: ${response.data}');
-      return null;
+      if (response.data is Map) {
+        final error = Map<String, dynamic>.from(response.data as Map);
+        return {
+          if (error['code'] != null) 'code': error['code'],
+          if (error['type'] != null) 'type': error['type'],
+          'message': error['message'] ?? 'Failed to create payment session',
+        };
+      }
+      return {'message': 'Failed to create payment session'};
     } catch (e) {
       Logger().e('Error creating Cashfree session: $e');
-      return null;
+      return {'message': getErrorMessage(e)};
     }
   }
 
   // ADDED: Update order payment status
-  Future<bool> updateOrderPayment(Map<String, dynamic> data) async {
+  Future<bool> updateOrderPayment(Map<String, dynamic> data,
+      {bool handlePaymentErrors = false}) async {
     try {
       final response = await _dio.post(
         '/orders-update-payment',
         data: FormData.fromMap(data),
         options: Options(
+          extra: {
+            'suppressErrorToast': handlePaymentErrors,
+            'handlePaymentErrors': handlePaymentErrors
+          },
           headers: {
             'Content-Type': 'multipart/form-data',
           },
         ),
       );
       Logger().d('Order payment update response: ${response.data}');
+      if (handlePaymentErrors &&
+          response.data is Map &&
+          response.data['success'] == false) {
+        throw Exception(
+            response.data['message'] ?? 'Unable to confirm payment status.');
+      }
       return response.statusCode == 200 || response.statusCode == 201;
     } catch (e) {
       Logger().e('Error updating order payment: $e');
+      if (handlePaymentErrors) rethrow;
       return false;
     }
   }
@@ -1160,7 +1227,7 @@ class ApiService extends GetxService {
       final couponResp = coupon_model.Coupon.fromJson(resp.data);
       return couponResp.data ?? [];
     } on DioException catch (e) {
-      Get.snackbar('Error', 'Failed to load coupons');
+      NotificationHelper.show('Error', 'Failed to load coupons');
       Logger().e(e);
       return [];
     }
@@ -1168,6 +1235,47 @@ class ApiService extends GetxService {
 
   /// Attempts to apply a coupon and returns a result map
   /// { 'success': bool, 'message': String? }
+  Future<Map<String, dynamic>> applyCartRewardPoints({int? points}) async {
+    if (points != null && points <= 0) {
+      throw ArgumentError.value(points, 'points', 'Must be positive');
+    }
+    final response = await _dio.post(
+      'carts/apply-reward-points',
+      data: <String, dynamic>{if (points != null) 'points': points},
+      options: Options(extra: {'suppressErrorToast': true}),
+    );
+    return Map<String, dynamic>.from(response.data as Map);
+  }
+
+  Future<Map<String, dynamic>> removeCartRewardPoints() async {
+    final response = await _dio.post(
+      'carts/remove-reward-points',
+      options: Options(extra: {'suppressErrorToast': true}),
+    );
+    return Map<String, dynamic>.from(response.data as Map);
+  }
+
+  Future<WalletRewards> getWalletRewards() async {
+    final token = storageService.getUserToken();
+    if (token == null || token.isEmpty) {
+      throw Exception('Please sign in to view your rewards.');
+    }
+    final response = await _dio.get(
+      'user/wallet-rewards',
+      options: Options(
+        headers: {'Authorization': 'Bearer $token'},
+        extra: {'suppressErrorToast': true},
+      ),
+    );
+    final body = response.data;
+    if (body is! Map || body['success'] != true || body['data'] is! Map) {
+      throw Exception(body is Map
+          ? body['message']?.toString() ?? 'Unable to load rewards.'
+          : 'Unable to load rewards.');
+    }
+    return WalletRewards.fromJson(Map<String, dynamic>.from(body['data']));
+  }
+
   Future<Map<String, dynamic>> applyCoupon({
     required int kitchenId,
     required String couponCode,

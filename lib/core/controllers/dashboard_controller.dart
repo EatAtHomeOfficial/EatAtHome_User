@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:logger/logger.dart';
 
+import '../utils/app_exit.dart';
+import '../data/services/storage_service.dart';
+import '../utils/notification_helper.dart';
 import 'cart_controller.dart';
 import 'home_controller.dart';
 import 'subscription_controller.dart';
@@ -17,6 +20,9 @@ class DashboardController extends GetxController {
 
   /// This stack maintains the bottom navigation history
   List<int> tabStack = [1]; // default first tab = Home,
+  String? _cartReturnRoute;
+  Map<String, dynamic>? _cartReturnArguments;
+  List<int>? _cartReturnTabStack;
 
   @override
   void onInit() {
@@ -42,6 +48,15 @@ class DashboardController extends GetxController {
   }
 
   void changeIndex(int index) {
+    if (index != 2) {
+      clearCartReturnTarget();
+    }
+
+    if (index == 2 && !Get.find<StorageService>().isLoggedIn()) {
+      NotificationHelper.showLoginRequired();
+      return;
+    }
+
     if (currentIndex.value == index) {
       // When already on home tab, still refresh home data
       if (index == 1) {
@@ -104,6 +119,21 @@ class DashboardController extends GetxController {
     }
   }
 
+  void setCartReturnTarget({
+    required String route,
+    required Map<String, dynamic> arguments,
+  }) {
+    _cartReturnRoute = route;
+    _cartReturnArguments = Map<String, dynamic>.from(arguments);
+    _cartReturnTabStack = List<int>.from(tabStack);
+  }
+
+  void clearCartReturnTarget() {
+    _cartReturnRoute = null;
+    _cartReturnArguments = null;
+    _cartReturnTabStack = null;
+  }
+
   void updateBottomBarVisibility(bool isVisible) {
     isBottomBarVisible.value = isVisible;
   }
@@ -111,6 +141,20 @@ class DashboardController extends GetxController {
   Future<bool> handleBackPress() async {
     Logger().i(
         "Back pressed. Current index: ${currentIndex.value}, Stack = $tabStack");
+
+    if (currentIndex.value == 2 && _cartReturnRoute != null) {
+      final route = _cartReturnRoute!;
+      final arguments = _cartReturnArguments;
+      final previousTabStack = _cartReturnTabStack;
+      clearCartReturnTarget();
+
+      tabStack = previousTabStack?.isNotEmpty == true
+          ? List<int>.from(previousTabStack!)
+          : [1];
+      currentIndex.value = tabStack.last;
+      Get.toNamed(route, arguments: arguments);
+      return false;
+    }
 
     /// Go back within tab history if more than one screen has been visited
     if (tabStack.length > 1) {
@@ -133,56 +177,120 @@ class DashboardController extends GetxController {
 
   void _showExitConfirmationDialog() {
     Get.dialog(
-      AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        title: const Text(
-          'Exit App',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        content: const Text(
-          'Are you sure you want to exit the app?',
-          style: TextStyle(fontSize: 16),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(),
-            child: const Text(
-              'No',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
+      Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 28),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(22, 24, 22, 20),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFFCF7),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: const Color(0xFFF4E9DD)),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x1ABB7733),
+                blurRadius: 24,
+                offset: Offset(0, 10),
               ),
-            ),
+            ],
           ),
-          Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(6),
-              gradient: const LinearGradient(
-                colors: [
-                  Color(0xFFFF9500),
-                  Color(0xFFFFB84D),
-                ],
-              ),
-            ),
-            child: TextButton(
-              onPressed: () {
-                SystemNavigator.pop();
-              },
-              child: const Text(
-                'Yes',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.white,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 58,
+                height: 58,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF0E5),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: const Icon(
+                  Icons.exit_to_app_rounded,
+                  color: Color(0xFFFF5900),
+                  size: 28,
                 ),
               ),
-            ),
+              const SizedBox(height: 16),
+              Text(
+                'Exit app?',
+                style: GoogleFonts.dmSerifDisplay(
+                  fontSize: 22,
+                  color: const Color(0xFF2B2118),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Are you sure you want to leave Home Food India?',
+                textAlign: TextAlign.center,
+                style: GoogleFonts.poppins(
+                  fontSize: 13,
+                  color: const Color(0xFF77716B),
+                ),
+              ),
+              const SizedBox(height: 22),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: Get.back,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: const Color(0xFF343D50),
+                        side: const BorderSide(color: Color(0xFFE9DED2)),
+                        minimumSize: const Size.fromHeight(46),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      child: Text(
+                        'Stay',
+                        style: GoogleFonts.poppins(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        gradient: const LinearGradient(
+                          colors: [
+                            Color(0xFFFF650B),
+                            Color(0xFFFF9C1A),
+                          ],
+                        ),
+                      ),
+                      child: TextButton(
+                        onPressed: () async {
+                          Get.back();
+                          await AppExit.close();
+                        },
+                        style: TextButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size.fromHeight(46),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        child: Text(
+                          'Exit',
+                          style: GoogleFonts.poppins(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
-        ],
+        ),
       ),
+      barrierDismissible: false,
     );
   }
 }

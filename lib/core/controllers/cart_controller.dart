@@ -1,6 +1,8 @@
+import '../utils/widgets/payment_error_dialog.dart';
 // ignore_for_file: deprecated_member_use
 
 import 'package:flutter/material.dart';
+import 'package:dio/dio.dart' show DioException;
 import 'package:flutter_cashfree_pg_sdk/api/cfpayment/cfdropcheckoutpayment.dart';
 import 'package:flutter_cashfree_pg_sdk/api/cfpaymentcomponents/cfpaymentcomponent.dart';
 import 'package:flutter_cashfree_pg_sdk/api/cfpaymentgateway/cfpaymentgatewayservice.dart';
@@ -12,7 +14,6 @@ import 'package:get/get.dart';
 import 'package:logger/logger.dart';
 import 'package:intl/intl.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../../core/data/services/paytabs_service.dart';
 import '../config/app_config.dart';
 import '../data/models/cart_model.dart';
 
@@ -60,6 +61,43 @@ class CartController extends GetxController {
   Worker? _addressIdWorker;
   bool _wasCartInitiallyEmpty =
       true; // Track if cart was empty when screen loaded
+
+  final rewardSummary = Rxn<RewardSummary>();
+  final isUpdatingRewards = false.obs;
+  final rewardError = ''.obs;
+  final rewardsNeedRefresh = false.obs;
+  double get rewardDiscount => rewardSummary.value?.rewardDiscountAmount ?? 0;
+
+  Future<void> setRewardsApplied(bool apply) async {
+    if (isUpdatingRewards.value || isLoading.value) return;
+    final summary = rewardSummary.value;
+    if (apply &&
+        (summary?.isSystemEnabled != true ||
+            summary?.canRedeem != true ||
+            (summary?.availablePoints ?? 0) <= 0)) return;
+    isUpdatingRewards.value = true;
+    rewardError.value = '';
+    try {
+      final result = apply
+          ? await apiService.applyCartRewardPoints()
+          : await apiService.removeCartRewardPoints();
+      if (result['success'] != true) {
+        rewardError.value =
+            result['message']?.toString() ?? 'Unable to update reward points.';
+      }
+    } on DioException catch (error) {
+      final body = error.response?.data;
+      rewardError.value = body is Map
+          ? body['message']?.toString() ?? 'Unable to update reward points.'
+          : 'Unable to update reward points. Please try again.';
+    } catch (_) {
+      rewardError.value = 'Unable to update reward points. Please try again.';
+    } finally {
+      rewardsNeedRefresh.value = true;
+      await fetchCart();
+      isUpdatingRewards.value = false;
+    }
+  }
 
   RxBool isCouponLoading = false.obs;
 
@@ -109,6 +147,12 @@ class CartController extends GetxController {
   }
 
   Future<void> fetchCart() async {
+    if (!apiService.storageService.isLoggedIn()) {
+      cartItems.clear();
+      isLoading.value = false;
+      return;
+    }
+
     isLoading.value = true;
     try {
       Logger().i(
@@ -123,12 +167,14 @@ class CartController extends GetxController {
 
       Logger().i(queryParams);
       final response = await apiService.getCart(queryParams);
+      Logger().i("response ==>${response.toString()}");
 
       if (response != null) {
         final cart = Cart.fromJson(response);
         if (cart.success == true && cart.data != null) {
           final previousItemCount = cartItems.length;
           cartItems.assignAll(cart.data!.items);
+          rewardSummary.value = cart.data!.rewardSummary;
 
           // Track initial cart state on first fetch (when previous count is 0)
           if (previousItemCount == 0) {
@@ -153,16 +199,22 @@ class CartController extends GetxController {
           averagePreparationTime.value =
               cart.data!.averagePreparationTime.toString();
           isHrs.value = cart.data!.isHrs ?? 0; // Set is_hrs
+          final previousPreOrderTime = selectedPreOrderTime.value;
           deliverySlots.assignAll(cart.data!.deliverySlots);
           deliverySlots.assignAll(cart.data!.deliverySlots.map((slot) {
             return slot.split(' on ')[0]; // Keep only "1:30 PM to 2:00 PM"
           }).toList());
           selectedPreOrderTime.value =
-              deliverySlots.isNotEmpty ? deliverySlots.first : '';
+              deliverySlots.contains(previousPreOrderTime)
+                  ? previousPreOrderTime
+                  : deliverySlots.isNotEmpty
+                      ? deliverySlots.first
+                      : '';
           enjoy.value = cartItems.isNotEmpty
               ? int.tryParse(cartItems[0].enjoy ?? '1') ?? 1
               : 1;
           await calculateTotals(showCouponAutoRemoveInfo: false);
+          rewardsNeedRefresh.value = false;
           logger.i('Cart fetched successfully: ${cartItems.length} items');
           fetchCoupons();
 
@@ -174,20 +226,17 @@ class CartController extends GetxController {
           }
         } else {
           logger.e('Cart fetch failed: ${cart.message}');
-          Get.snackbar('Error', cart.message ?? 'Failed to fetch cart');
+          if (cart.message != null && cart.message!.trim().isNotEmpty) {
+            NotificationHelper.show(
+                'Error', cart.message!,
+                isError: true);
+          }
         }
       } else {
         logger.e('Cart fetch failed: No response');
-        if (StorageService().getUserToken() != null) {
-          Get.snackbar('Error', 'Failed to fetch cart');
-        }
-        // else{
-        //   Get.snackbar('Error', 'Failed to fetch cart');
-        // }
       }
     } catch (e) {
       logger.e('Error fetching cart: $e');
-      Get.snackbar('Error', 'An error occurred while fetching the cart');
     } finally {
       isLoading.value = false;
     }
@@ -234,9 +283,12 @@ class CartController extends GetxController {
         }
         cartItems.refresh();
         await calculateTotals(showCouponAutoRemoveInfo: true);
+        final returnHome = cartItems.isEmpty && !_wasCartInitiallyEmpty;
+        rewardsNeedRefresh.value = true;
+        await fetchCart();
 
         // Navigate to dashboard home if cart becomes empty and was initially not empty
-        if (cartItems.isEmpty && !_wasCartInitiallyEmpty) {
+        if (returnHome) {
           _wasCartInitiallyEmpty = true; // Reset flag
           // Navigate to dashboard home after a short delay to allow UI to update
           Future.delayed(const Duration(milliseconds: 300), () {
@@ -250,11 +302,14 @@ class CartController extends GetxController {
         }
       } else {
         logger.e('Update cart failed');
-        Get.snackbar('Error', 'Failed to update cart');
+        NotificationHelper.show('Error', 'Failed to update cart',
+            isError: true);
       }
     } catch (e) {
       logger.e('Error updating cart: $e');
-      Get.snackbar('Error', 'An error occurred while updating the cart');
+      NotificationHelper.show(
+          'Error', 'An error occurred while updating the cart',
+          isError: true);
     }
   }
 
@@ -313,16 +368,12 @@ class CartController extends GetxController {
         taxAmount.value +
         kitchenChargeAmount.value +
         porterDeliveryCharge.value -
-        couponAmount.value;
+        couponAmount.value -
+        rewardDiscount;
+    if (total.value < 0) total.value = 0;
   }
 
-  int get displayTotal {
-    return subtotal.value.round() +
-        porterDeliveryCharge.value.round() +
-        kitchenChargeAmount.value.round() +
-        taxAmount.value.round() -
-        couponAmount.value.round();
-  }
+  int get displayTotal => total.value.round();
 
   void changePreOrderTime(String time) {
     selectedPreOrderTime.value = time;
@@ -345,22 +396,42 @@ class CartController extends GetxController {
   /// Calls the API then reloads the cart and shows feedback.
   Future<void> applyCouponCode(String code) async {
     if (code.isEmpty) {
-      Get.snackbar('Error', 'Please enter a coupon code');
+      NotificationHelper.show('Error', 'Please enter a coupon code',
+          isError: true);
       return;
     }
-    //cartItems[0]!.food!.restaurant!.id!, code
+    if (cartItems.isEmpty) {
+      NotificationHelper.show(
+          'Error', 'Add items to your cart before applying a coupon',
+          isError: true);
+      return;
+    }
+
+    final kitchenId = cartItems.first.food?.restaurant?.id;
+    if (kitchenId == null) {
+      NotificationHelper.show(
+          'Error', 'Unable to apply coupon: kitchen information is unavailable',
+          isError: true);
+      return;
+    }
+
     final result = await apiService.applyCoupon(
-        kitchenId: cartItems[0].food!.restaurant!.id!, couponCode: code);
+      kitchenId: kitchenId,
+      couponCode: code,
+    );
     final bool success = result['success'] == true;
-    final String? message = result['message'] as String?;
+    final String? message = result['message']?.toString();
 
     if (success) {
       NotificationHelper.show('Success', 'Coupon applied');
       // refresh cart details to update totals/coupon fields
       await fetchCart();
     } else {
-      // NotificationHelper.show('Error', message ?? 'Invalid coupon code',
-      //     isError: true);
+      NotificationHelper.show(
+        'Error',
+        message ?? 'Invalid coupon code',
+        isError: true,
+      );
     }
   }
 
@@ -390,21 +461,30 @@ class CartController extends GetxController {
     if (!confirmed) return;
     final success = await apiService.removeCartCoupon();
     if (success) {
-      Get.snackbar('Success', 'Coupon removed');
+      NotificationHelper.show('Success', 'Coupon removed');
       couponId.value = '';
       couponAmount.value = 0;
 
       await fetchCart();
       await fetchCoupons();
     } else {
-      Get.snackbar('Error', 'Failed to remove coupon');
+      NotificationHelper.show('Error', 'Failed to remove coupon',
+          isError: true);
     }
   }
 
   // Initiate payment
   Future<void> initiatePayment(BuildContext context) async {
+    if (isUpdatingRewards.value ||
+        isLoading.value ||
+        rewardsNeedRefresh.value) {
+      _showFailurePopup(context, null,
+          message: 'Refresh your cart before proceeding to payment.');
+      return;
+    }
+
     if (cartItems.isEmpty) {
-      Get.snackbar('Error', 'Your cart is empty');
+      _showFailurePopup(context, null, message: 'Your cart is empty');
       return;
     }
 
@@ -415,7 +495,7 @@ class CartController extends GetxController {
 
     final payload = {
       "payment": {
-        "method": APIConfig.countryCode == 'IN' ? "Cashfree" : "PayTabs",
+        "method": "Cashfree",
       },
       "enjoy": _homeController.currentTabIndex.value == 0 ? "1" : "2",
       "day_duration": _homeController.currentTabIndex.value == 1
@@ -459,7 +539,7 @@ class CartController extends GetxController {
     };
 
     try {
-      // final orderId = await apiService.createOrder(payload);
+      // final orderId = await apiService.createOrder(payload, handlePaymentErrors: true);
       // if (orderId == null) {
       //   logger.e('Failed to create order');
       //   Get.snackbar('Error', 'Failed to create order');
@@ -467,116 +547,105 @@ class CartController extends GetxController {
       //   return;
       // }
       // logger.i('Order created successfully: ID $orderId');
-      final orderResponse = await apiService.createOrder(payload);
+      final orderResponse =
+          await apiService.createOrder(payload, handlePaymentErrors: true);
       if (orderResponse['success'] != true ||
           orderResponse['orderId'] == null) {
         logger.e('Failed to create order: ${orderResponse['message']}');
-        Get.snackbar('Error', orderResponse['message']);
+        _showFailurePopup(context, () => initiatePayment(context),
+            message: orderResponse['message']?.toString() ??
+                'Failed to create order');
         // _showFailurePopup(context, () => initiatePayment(context));
         return;
       }
       final orderId = orderResponse['orderId'];
-      logger.i('Order created successfully: ID $orderId');
+      final cashfreePayload = {
+        "order_amount": total.value.round(),
+        "order_id": orderId,
+        "order_currency": "INR",
+        "customer_details": {
+          "customer_id":
+              apiService.storageService.getUserId()?.toString() ?? "1321",
+          "customer_name":
+              apiService.storageService.getUserProfile()?["user_name"] ??
+                  "Unknown",
+          "customer_email":
+              apiService.storageService.getUserProfile()?["user_email"] ??
+                  "user@example.com",
+          "customer_phone": apiService.storageService
+                  .getUserProfile()?["user_mobile_number"] ??
+              "1234567890",
+        },
+        "order_meta": {
+          "notify_url": "https://test.cashfree.com",
+          "return_url": "https://eatathome.in/payment-callback",
+        },
+        "order_note": orderId,
+      };
 
-      if (APIConfig.countryCode == 'IN') {
-        final cashfreePayload = {
-          "order_amount": total.value.round(),
-          "order_id": orderId,
-          "order_currency": "INR",
-          "customer_details": {
-            "customer_id":
-                apiService.storageService.getUserId()?.toString() ?? "1321",
-            "customer_name":
-                apiService.storageService.getUserProfile()?["user_name"] ??
-                    "Unknown",
-            "customer_email":
-                apiService.storageService.getUserProfile()?["user_email"] ??
-                    "user@example.com",
-            "customer_phone": apiService.storageService
-                    .getUserProfile()?["user_mobile_number"] ??
-                "1234567890",
-          },
-          "order_meta": {
-            "notify_url": "https://test.cashfree.com",
-            "return_url": "https://eatathome.in/payment-callback",
-          },
-          "order_note": orderId,
-        };
+      final sessionResponse = await apiService
+          .createCashfreeSession(cashfreePayload, handlePaymentErrors: true);
+      if (sessionResponse == null ||
+          sessionResponse['payment_session_id'] == null) {
+        logger.e('Failed to create Cashfree session');
+        _showFailurePopup(context, () => initiatePayment(context),
+            message: sessionResponse?['message']?.toString() ??
+                'Failed to create payment session');
+        return;
+      }
 
-        final sessionResponse =
-            await apiService.createCashfreeSession(cashfreePayload);
-        if (sessionResponse == null ||
-            sessionResponse['payment_session_id'] == null) {
-          logger.e('Failed to create Cashfree session');
-          Get.snackbar('Error', 'Failed to create payment session');
-          _showFailurePopup(context, () => initiatePayment(context));
-          return;
-        }
+      final session = CFSessionBuilder()
+          .setEnvironment(APIConfig.environmentBuild == Environments.PRO
+              ? CFEnvironment.PRODUCTION
+              : CFEnvironment.SANDBOX)
+          .setOrderId(sessionResponse['order_id'])
+          .setPaymentSessionId(sessionResponse['payment_session_id'])
+          .build();
 
-        final session = CFSessionBuilder()
-            .setEnvironment(APIConfig.environmentBuild == Environments.PRO
-                ? CFEnvironment.PRODUCTION
-                : CFEnvironment.SANDBOX)
-            .setOrderId(sessionResponse['order_id'])
-            .setPaymentSessionId(sessionResponse['payment_session_id'])
-            .build();
+      final paymentComponent = CFPaymentComponentBuilder().setComponents([
+        CFPaymentModes.CARD,
+        CFPaymentModes.NETBANKING,
+        CFPaymentModes.WALLET,
+        CFPaymentModes.UPI,
+        CFPaymentModes.EMI,
+      ]).build();
+      final theme = CFThemeBuilder()
+          .setNavigationBarBackgroundColorColor("#C73C1B")
+          .setPrimaryFont("Menlo")
+          .setSecondaryFont("Futura")
+          .build();
 
-        final paymentComponent = CFPaymentComponentBuilder().setComponents([
-          CFPaymentModes.CARD,
-          CFPaymentModes.NETBANKING,
-          CFPaymentModes.WALLET,
-          CFPaymentModes.UPI,
-          CFPaymentModes.EMI,
-        ]).build();
-        final theme = CFThemeBuilder()
-            .setNavigationBarBackgroundColorColor("#C73C1B")
-            .setPrimaryFont("Menlo")
-            .setSecondaryFont("Futura")
-            .build();
+      final cfDropCheckoutPayment = CFDropCheckoutPaymentBuilder()
+          .setSession(session)
+          .setPaymentComponent(paymentComponent)
+          .setTheme(theme)
+          .build();
 
-        final cfDropCheckoutPayment = CFDropCheckoutPaymentBuilder()
-            .setSession(session)
-            .setPaymentComponent(paymentComponent)
-            .setTheme(theme)
-            .build();
+      final cfPaymentGatewayService = CFPaymentGatewayService();
+      cfPaymentGatewayService.setCallback(
+        (String orderId) {
+          logger.i('Cashfree payment verified for order: $orderId');
+          _verifyOrderStatus(context, orderId);
+        },
+        (error, String orderId) {
+          logger.e(
+              'Cashfree payment error: ${error.getMessage()} for order: $orderId');
+          _showFailurePopup(context, () => initiatePayment(context),
+              message: error.getMessage());
+        },
+      );
 
-        // FIXED: Use instance method for setCallback
-        final cfPaymentGatewayService = CFPaymentGatewayService();
-        cfPaymentGatewayService.setCallback(
-          (String orderId) {
-            logger.i('Cashfree payment verified for order: $orderId');
-            // ADDED: Verify order status via API to ensure payment success
-            _verifyOrderStatus(context, orderId);
-          },
-          (error, String orderId) {
-            logger.e(
-                'Cashfree payment error: ${error.getMessage()} for order: $orderId');
-            Get.snackbar('Error', 'Payment failed: ${error.getMessage()}');
-            _showFailurePopup(context, () => initiatePayment(context));
-          },
-        );
-
-        try {
-          await cfPaymentGatewayService.doPayment(cfDropCheckoutPayment);
-        } on CFException catch (e) {
-          logger.e('Cashfree payment exception: ${e.message}');
-          Get.snackbar('Error', 'Payment failed: ${e.message}');
-          _showFailurePopup(context, () => initiatePayment(context));
-        }
-      } else {
-        // PayTabs for KSA
-        PayTabsUtils.initiatePayTabsPayment(
-          amount: total.value,
-          orderId: orderId,
-          description: 'Order from Eat At Home',
-          context: context,
-          currencyCode: 'SAR',
-        );
+      try {
+        await cfPaymentGatewayService.doPayment(cfDropCheckoutPayment);
+      } on CFException catch (e) {
+        logger.e('Cashfree payment exception: ${e.message}');
+        _showFailurePopup(context, () => initiatePayment(context),
+            message: e.message);
       }
     } catch (e) {
       logger.e('Error initiating payment: $e');
-      Get.snackbar('Error', 'An error occurred while initiating payment: $e');
-      _showFailurePopup(context, () => initiatePayment(context));
+      _showFailurePopup(context, () => initiatePayment(context),
+          message: ApiService.getErrorMessage(e));
     }
   }
 
@@ -591,13 +660,26 @@ class CartController extends GetxController {
         'payment_id': orderId,
         'method': 'Cashfree',
       };
-      final updateSuccess = await apiService.updateOrderPayment(updatePayload);
+      final updateSuccess = await apiService.updateOrderPayment(updatePayload,
+          handlePaymentErrors: true);
       if (updateSuccess) {
+        final cartCleared = await apiService.removeAllCartItems();
+        _clearLocalCart();
         _showSuccessPopup(context);
-        cartItems.clear();
+        if (!cartCleared) {
+          logger.e(
+              'Order $orderId was paid, but the server cart was not cleared');
+          NotificationHelper.show(
+            'Cart could not be refreshed',
+            'Your order was placed, but some items may still appear in your cart.',
+            isError: true,
+          );
+        }
       } else {
         logger.e('Failed to update order payment for order: $orderId');
-        _showFailurePopup(context, () => initiatePayment(context));
+        _showFailurePopup(context, () => _verifyOrderStatus(context, orderId),
+            message:
+                'Unable to confirm payment status. Please retry verification.');
       }
       // } else {
       //   logger.e('Order verification failed for order: $orderId');
@@ -605,9 +687,22 @@ class CartController extends GetxController {
       // }
     } catch (e) {
       logger.e('Error verifying order status: $e');
-      Get.snackbar('Error', 'Failed to verify order status');
-      _showFailurePopup(context, () => initiatePayment(context));
+      _showFailurePopup(context, () => _verifyOrderStatus(context, orderId),
+          message: ApiService.getErrorMessage(e));
     }
+  }
+
+  void _clearLocalCart() {
+    cartItems.clear();
+    couponId.value = '';
+    couponAmount.value = 0;
+    rewardSummary.value = null;
+    rewardsNeedRefresh.value = false;
+    subtotal.value = 0;
+    taxAmount.value = 0;
+    kitchenChargeAmount.value = 0;
+    total.value = 0;
+    _wasCartInitiallyEmpty = true;
   }
 
   Future<void> notifyCartUpdate() async {
@@ -673,30 +768,29 @@ class CartController extends GetxController {
     );
   }
 
-  void _showFailurePopup(BuildContext context, VoidCallback onRetry) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(
-          'Payment Failed',
-          style: TextStyle(fontWeight: FontWeight.bold),
+  bool _paymentErrorVisible = false;
+  Future<void> _showFailurePopup(BuildContext context, VoidCallback? onRetry,
+      {String? message}) async {
+    if (!context.mounted || _paymentErrorVisible) return;
+    _paymentErrorVisible = true;
+    try {
+      await showDialog<void>(
+        context: context,
+        builder: (_) => PaymentErrorDialog(
+          message: message?.trim().isNotEmpty == true
+              ? message!
+              : 'Payment could not be completed. Please try again.',
+          onRetry: onRetry == null
+              ? null
+              : () {
+                  _paymentErrorVisible = false;
+                  onRetry();
+                },
         ),
-        content: Text('An error occurred during payment. Please try again.'),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              onRetry();
-            },
-            child: Text('Retry'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text('Cancel'),
-          ),
-        ],
-      ),
-    );
+      );
+    } finally {
+      _paymentErrorVisible = false;
+    }
   }
 
   /// Show dialog to prompt user to add a delivery address

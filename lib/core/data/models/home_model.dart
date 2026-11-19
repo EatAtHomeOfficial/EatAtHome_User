@@ -16,7 +16,6 @@ class GetHome {
   });
 
   final Trending? trending;
-
   final Popular? popular;
   final Exclusive? exclusive;
 

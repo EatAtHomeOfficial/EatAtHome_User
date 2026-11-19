@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EatAtHome / Home Food India - API Documentation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    :root {
+      --primary: #FF5900;
+      --primary-hover: #e04e00;
+      --primary-light: #FFF5EA;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --border: #e2e8f0;
+      --code-bg: #0f172a;
+      --code-text: #f8fafc;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 0;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    .logo-badge {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: #0f172a;
+    }
+    .logo-badge .badge {
+      background: var(--primary);
+      color: white;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: white;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .btn:hover {
+      border-color: #cbd5e1;
+      background: #f1f5f9;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      color: white;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 32px auto;
+      padding: 40px 48px;
+      background: var(--card-bg);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+    }
+    #content h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+    }
+    #content h2 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #1e293b;
+      margin-top: 40px;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    #content h3 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #334155;
+      margin-top: 28px;
+      margin-bottom: 12px;
+    }
+    #content p {
+      margin-bottom: 16px;
+      color: #334155;
+    }
+    #content ul, #content ol {
+      margin-left: 24px;
+      margin-bottom: 16px;
+      color: #334155;
+    }
+    #content li {
+      margin-bottom: 6px;
+    }
+    #content code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88em;
+      background: #f1f5f9;
+      color: #d946ef;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    #content pre {
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 16px 20px;
+      border-radius: 10px;
+      overflow-x: auto;
+      margin-bottom: 20px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    #content pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      border-radius: 0;
+    }
+    #content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 24px 0;
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    #content th, #content td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+    #content th:last-child, #content td:last-child {
+      border-right: none;
+    }
+    #content th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    #content tr:nth-child(even) {
+      background-color: #fbfcfe;
+    }
+    #content tr:hover {
+      background-color: #f1f5f9;
+    }
+    #content hr {
+      border: none;
+      height: 1px;
+      background: var(--border);
+      margin: 36px 0;
+    }
+    @media print {
+      .topbar {
+        display: none !important;
+      }
+      body {
+        background: white !important;
+      }
+      .container {
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      #content pre {
+        background: #f8fafc !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+        page-break-inside: avoid;
+      }
+      #content table {
+        page-break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="logo-badge">
+      <span>Home Food India</span>
+      <span class="badge">API Spec v1.0</span>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="downloadMarkdown()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+        Download .MD
+      </button>
+      <button class="btn btn-primary" onclick="window.print()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+        Print / Save as PDF
+      </button>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="content">Loading API Documentation...</div>
+  </div>
+
+  <script>
+    const markdownData = "# EatAtHome (Home Food India) - Complete API & Data Documentation\n\nThis document provides a comprehensive end-to-end reference for all APIs consumed by the **EatAtHome / Home Food India** Flutter application. It details every endpoint, HTTP method, request payload, response data model, and an in-depth breakdown of which response fields are actively consumed in the UI/controllers versus unused fields in the model.\n\n---\n\n## 1. Architecture & Global Configurations\n\n* **Base URL**: `https://eatathome.in/app/api/` (configured in [`lib/core/config/app_config.dart`](file:///Volumes/bioera/source_code_ind_ksa/EatAtHome_User/lib/core/config/app_config.dart))\n* **Cashfree PG URL**:\n  * Development / UAT Sandbox: `https://sandbox.cashfree.com/pg/orders`\n  * Production: `https://api.cashfree.com/pg/orders`\n* **Google Distance Matrix URL**: `https://maps.googleapis.com/maps/api/distancematrix/json`\n* **Network Client**: Dio (`_dio`) with 45s connect timeout and 35s receive timeout.\n* **Global Headers & Interceptor**:\n  * Authorization: `Bearer <token>` automatically attached if `storageService.getUserToken()` exists (except for Cashfree requests).\n  * `Content-Type: application/json` or `multipart/form-data` (FormData).\n\n---\n\n## 2. Module 1: Authentication & User Profile\n\n### 2.1 Send Login OTP\n* **Endpoint**: `POST /v2/login`\n* **Method**: `POST` (FormData)\n* **Payload**:\n  ```json\n  {\n    \"phone\": \"+919876543210\",\n    \"device_token\": \"<FCM_DEVICE_TOKEN>\"\n  }\n  ```\n* **Response**:\n  ```json\n  {\n    \"success\": true,\n    \"message\": \"OTP sent successfully\",\n    \"data\": { ... }\n  }\n  ```\n* **Fields Used in App**: `success`, `message`.\n\n---\n\n### 2.2 Verify Login OTP\n* **Endpoint**: `POST /v2/verify-login`\n* **Method**: `POST` (FormData)\n* **Payload**:\n  ```json\n  {\n    \"phone\": \"+919876543210\",\n    \"code\": \"1234\"\n  }\n  ```\n* **Response Model**: [`OtpResponse`](file:///Volumes/bioera/source_code_ind_ksa/EatAtHome_User/lib/core/data/models/otp_model.dart)\n* **Model vs Used Fields Comparison**:\n  | Response Field | In Model | Used in App? | Where & How Used |\n  | :--- | :---: | :---: | :--- |\n  | `success` | Yes | **Yes** | Validates successful login flow |\n  | `message` | Yes | **Yes** | Displayed in error toasts/snackbars |\n  | `data.id` | Yes | **Yes** | Saved to local storage via `storageService.saveUserId()` |\n  | `data.api_token` | Yes | **Yes** | Saved to local storage via `storageService.saveUserToken()` |\n  | `data.name` | Yes | **Yes** | Saved in profile cache `storageService.saveUserProfile()` |\n  | `data.email` | Yes | **Yes** | Saved in profile cache `storageService.saveUserProfile()` |\n  | `data.custom_fields.phone.value` | Yes | **Yes** | Saved in profile cache (`user_mobile_number`) |\n  | `data.custom_fields.address.value` | Yes | **Yes** | Saved in profile cache (`user_address`) |\n  | `data.device_token` | Yes | No | Unused in UI (handled on login payload) |\n  | `data.media` | Yes | No | Unused in OTP verification step |\n  | `data.created_at` / `updated_at` | Yes | No | Unused in client app |\n\n---\n\n### 2.3 Resend Verification OTP\n* **Endpoint**: `POST /v2/resend-verification-code`\n* **Method**: `POST` (FormData)\n* **Payload**:\n  ```json\n  {\n    \"phone\": \"+919876543210\"\n  }\n  ```\n* **Response**: `{\"success\": true, \"message\": \"OTP resent successfully\"}`\n* **Fields Used in App**: `success`, `message`.\n\n---\n\n### 2.4 Register New User\n* **Endpoint**: `POST /v2/register`\n* **Method**: `POST` (FormData)\n* **Payload**:\n  ```json\n  {\n    \"phone\": \"+919876543210\",\n    \"device_token\": \"<FCM_DEVICE_TOKEN>\",\n    \"referral_code\": \"REF123\" // Optional\n  }\n  ```\n* **Response**: `{\"success\": true, \"message\": \"OTP sent\"}`\n* **Fields Used in App**: `success`, `message`.\n\n---\n\n### 2.5 Verify Registration OTP\n* **Endpoint**: `POST /v2/verify-code`\n* **Method**: `POST` (FormData)\n* **Payload**:\n  ```json\n  {\n    \"phone\": \"+919876543210\",\n    \"code\": \"1234\",\n    \"type\": \"Registration\"\n  }\n  ```\n* **Response Model**: [`OtpResponse`](file:///Volumes/bioera/source_code_ind_ksa/EatAtHome_User/lib/core/data/models/otp_model.dart)\n* **Fields Used in App**: `data.api_token`, `data.id`, `data.name`, `data.email`, `data.custom_fields.phone.value`, `data.custom_fields.address.value`. Navigates user to `InitialProfileScreen`.\n\n---\n\n### 2.6 Get User Profile\n* **Endpoint**: `GET /profile`\n* **Method**: `GET`\n* **Query Parameters**: `api_token=<API_TOKEN>`\n* **Response Model**: [`ProfileResponse` / `ProfileData`](file:///Volumes/bioera/source_code_ind_ksa/EatAtHome_User/lib/core/data/models/profile_model.dart)\n* **Model vs Used Fields Comparison**:\n  | Response Field | In Model | Used in App? | Where & How Used |\n  | :--- | :---: | :---: | :--- |\n  | `data.id` | Yes | **Yes** | User identity & API calls |\n  | `data.name` | Yes | **Yes** | Displayed in Profile screen, Drawer, Order tracking |\n  | `data.email` | Yes | **Yes** | Displayed in Profile Screen |\n  | `data.custom_fields.phone.value` | Yes | **Yes** | Displayed in Profile Screen & Drawer |\n  | `data.custom_fields.address.value`| Yes | **Yes** | Displayed in Profile Screen & default address forms |\n  | `data.custom_fields.bio.value` | Yes | **Yes** | Displayed in profile bio text field |\n  | `data.media[0].url` / `thumb` | Yes | **Yes** | User avatar image in profile screen & drawer |\n  | `data.latitude` / `longitude` | Yes | **Yes** | Fallback user coordinate location |\n  | `data.country` | Yes | **Yes** | Country code detection (`IN` / `SA`) |\n  | `data.is_profile_complete` | Yes | **Yes** | Checks whether to show profile completion screen |\n  | `data.bank_name`, `bank_customer_name`, `bank_account_id`, `bank_ifsc` | Yes | No | Backend/Cook fields, unused in Customer UI |\n  | `data.stripe_id`, `braintree_id`, `paypal_email` | Yes | No | Unused payment fields in India build |\n  | `data.card_brand`, `card_last_four` | Yes | No | Unused in customer app |\n\n---\n\n### 2.7 Update Profile\n* **Endpoint**: `POST /profile/update`\n* **Method**: `POST` (FormData / Multipart)\n* **Payload**:\n  ```json\n  {\n    \"api_token\": \"<API_TOKEN>\",\n    \"name\": \"John Doe\",\n    \"phone\": \"9876543210\",\n    \"email\": \"john@example.com\",\n    \"address\": \"123 Street\",\n    \"bio\": \"Food lover\",\n    \"is_profile_complete\": 1,\n    \"latitude\": 13.0827,\n    \"longitude\": 80.2707,\n    \"country\": \"IN\",\n    \"avatar\": \"<File_Binary>\" // Optional image file\n  }\n  ```\n* **Response**: `{\"success\": true, \"data\": { ... }, \"message\": \"Profile updated\"}`\n* **Fields Used in App**: Updates `StorageService` user profile cache and refreshes UI.\n\n---\n\n### 2.8 Logout\n* **Endpoint**: `GET /logout`\n* **Method**: `GET`\n* **Payload (Body / Query)**: `{\"api_token\": \"<API_TOKEN>\"}`\n* **Response**: `{\"success\": true, \"message\": \"Logged out\"}`\n* **Action in App**: Clears local token, user ID, kitchen ID, and profile cache; redirects to login.\n\n---\n\n### 2.9 Delete Account\n* **Endpoint**: `GET /delete-account`\n* **Method**: `GET`\n* **Payload (Body)**: `{\"email\": \"<USER_EMAIL>\"}`\n* **Response**: `{\"success\": true, \"message\": \"Account deletion scheduled\"}`\n* **Action in App**: Clears user session and navigates out.\n\n---\n\n## 3. Module 2: Delivery Addresses & Location\n\n### 3.1 Get Delivery Addresses\n* **Endpoint**: `GET /delivery_addresses`\n* **Method**: `GET`\n* **Query Parameters**: `user_id=<USER_ID>`\n* **Response Model**: [`Addressmodel` / `Datum`](file:///Volumes/bioera/source_code_ind_ksa/EatAtHome_User/lib/core/data/models/address_model.dart)\n* **Model vs Used Fields Comparison**:\n  | Response Field | In Model | Used in App? | Where & How Used |\n  | :--- | :---: | :---: | :--- |\n  | `data[].id` | Yes | **Yes** | Selected address ID for cart and order creation |\n  | `data[].description` | Yes | **Yes** | Complete formatted address shown in address selection |\n  | `data[].address` | Yes | **Yes** | Street/Landmark detail |\n  | `data[].flat_number` | Yes | **Yes** | House/Flat/Door number |\n  | `data[].address_type` | Yes | **Yes** | Address label (\"Home\", \"Work\", \"Other\") |\n  | `data[].latitude` | Yes | **Yes** | Used for kitchen distance calculations & maps |\n  | `data[].longitude` | Yes | **Yes** | Used for kitchen distance calculations & maps |\n  | `data[].is_default` | Yes | **Yes** | Auto-selects default delivery destination |\n  | `data[].name` | Yes | **Yes** | Recipient contact name |\n  | `data[].address_conact` | Yes | **Yes** | Recipient phone number for delivery |\n  | `data[].user_id` | Yes | No | Unused (already queried by logged in user) |\n  | `data[].created_at`, `updated_at`, `custom_fields` | Yes | No | Unused metadata |\n\n---\n\n### 3.2 Add Delivery Address\n* **Endpoint**: `POST /delivery_addresses`\n* **Method**: `POST` (JSON)\n* **Payload**:\n  ```json\n  {\n    \"description\": \"Anna Nagar, Chennai, Tamil Nadu\",\n    \"address\": \"2nd Avenue\",\n    \"flat_number\": \"Flat 4B\",\n    \"latitude\": 13.0850,\n    \"longitude\": 80.2100,\n    \"is_default\": true,\n    \"user_id\": 123,\n    \"address_type\": \"Home\",\n    \"name\": \"John Doe\",\n    \"address_conact\": \"9876543210\"\n  }\n  ```\n* **Response Model**: `address_model.Datum`\n\n---\n\n### 3.3 Update Delivery Address\n* **Endpoint**: `PUT /delivery_addresses/{addressId}`\n* **Method**: `PUT` (JSON)\n* **Payload**: Same schema as Add Delivery Address.\n* **Response Model**: `address_model.Datum`\n\n---\n\n### 3.4 Google Distance Matrix\n* **Endpoint**: `GET https://maps.googleapis.com/maps/api/distancematrix/json`\n* **Query Parameters**: `origins=<lat,lng>&destinations=<lat,lng>&key=<API_KEY>&units=metric`\n* **Response Fields Used**: `rows[0].elements[0].distance.value` (converted to kilometers).\n\n---\n\n## 4. Module 3: App Configuration & Settings\n\n### 4.1 Get Version\n* **Endpoint**: `GET /version`\n* **Method**: `GET`\n* **Response Fields Used**: `version`, `build_number`, `force_update`.\n\n### 4.2 Get App Settings\n* **Endpoint**: `GET /settings`\n* **Method**: `GET`\n* **Response Model**: [`SettingsModel`](file:///Volumes/bioera/source_code_ind_ksa/EatAtHome_User/lib/core/data/models/settings_model.dart)\n* **Model vs Used Fields Comparison**:\n  | Response Field | In Model | Used in App? | Where & How Used |\n  | :--- | :---: | :---: | :--- |\n  | `app_name` | Yes | **Yes** | Fallback app title |\n  | `default_currency` | Yes | **Yes** | Currency symbol formatting (`\u20b9` or `SAR`) |\n  | `currency_right` | Yes | **Yes** | Currency position (prefix vs suffix) |\n  | `enable_version` | Yes | **Yes** | Controls version update banner |\n  | `google_maps_key` | Yes | **Yes** | Google map initialization fallback |\n  | `mobile_language` | Yes | **Yes** | Default language configuration |\n  | `theme_contrast_color` | Yes | No | Handled by static app theme colors |\n\n---\n\n## 5. Module 4: Home, Kitchens, Banners & Food Discovery\n\n### 5.1 Get Kitchens (Home Screen)\n* **Endpoint**: `GET /kitchens`\n* **Method**: `GET`\n* **Query Parameters**:\n  ```\n  with=active,popular&main_content=true&limit=8&trending=week&kitchenType=2&kitchenList=true\n  &myLat=13.0827&myLon=80.2707&areaLat=13.0827&areaLon=80.2707\n  &is_veg_all_resturants=0&is_veg_resturant=0&popularKitchenType=2&enjoy=1\n  ```\n* **Response Model**: [`GetHome`](file:///Volumes/bioera/source_code_ind_ksa/EatAtHome_User/lib/core/data/models/home_model.dart)\n* **Model vs Used Fields Comparison**:\n  | Response Field | In Model | Used in App? | Where & How Used |\n  | :--- | :---: | :---: | :--- |\n  | `banner` / `banner_image_url` | Yes | **Yes** | Home screen promotional header banner |\n  | `nearby_text` | Yes | **Yes** | Headline for nearby kitchens |\n  | `popular.data[]` | Yes | **Yes** | List of popular home kitchens |\n  | `exclusive.data[]` | Yes | **Yes** | List of exclusive kitchens |\n  | `trending` | Yes | No | Unused in currently active UI |\n  | **RestaurantElement Fields**: | | | |\n  | `id` | Yes | **Yes** | Kitchen ID for navigation & details |\n  | `name` | Yes | **Yes** | Kitchen name displayed on card |\n  | `description` | Yes | **Yes** | Kitchen short bio / chef info |\n  | `address` | Yes | **Yes** | Kitchen address / location |\n  | `latitude`, `longitude` | Yes | **Yes** | Distance calculation |\n  | `is_open` | Yes | **Yes** | Kitchen open/closed status badge |\n  | `is_veg` | Yes | **Yes** | Pure veg indicator tag |\n  | `rate` | Yes | **Yes** | Star rating |\n  | `custom_rate` | Yes | **Yes** | Number of reviews count |\n  | `prepration_time` | Yes | **Yes** | Estimated prep time (e.g., \"30-45 mins\") |\n  | `media[0].url` | Yes | **Yes** | Kitchen banner image |\n  | `foods[]` | Yes | **Yes** | Showcase food items listed under kitchen card |\n  | `foods[].id`, `name`, `price`, `media` | Yes | **Yes** | Food item preview card |\n\n---\n\n### 5.2 Get Offers / Promotional Banners\n* **Endpoint**: `GET /offers`\n* **Method**: `GET`\n* **Response Model**: [`Offers` / `Datum`](file:///Volumes/bioera/source_code_ind_ksa/EatAtHome_User/lib/core/data/models/offers_model.dart)\n* **Fields Used in App**: `data[].media[0].url` (displayed in top image carousel slider).\n\n---\n\n### 5.3 Kitchen Listing (Paginated)\n* **Endpoint**: `GET /restaurants`\n* **Method**: `GET`\n* **Query Parameters**: `kitchenList=true`\n* **Response Model**: [`KitchenList` / `Datum`](file:///Volumes/bioera/source_code_ind_ksa/EatAtHome_User/lib/core/data/models/kitchenList_model.dart)\n* **Fields Used in App**: `id`, `name`, `description`, `address`, `is_open`, `is_veg`, `rate`, `custom_rate`, `media[0].url`.\n\n---\n\n### 5.4 Kitchen Details\n* **Endpoint**: `GET /restaurants/{kitchenId}`\n* **Method**: `GET`\n* **Query Parameters**: `myLat=<LAT>&myLong=<LON>&areaLat=<LAT>&areaLong=<LON>&with=users&enjoy=<1|2>`\n* **Response Model**: [`KitchenDetail` / `Data`](file:///Volumes/bioera/source_code_ind_ksa/EatAtHome_User/lib/core/data/models/kitchen_detail_model.dart)\n* **Model vs Used Fields Comparison**:\n  | Response Field | In Model | Used in App? | Where & How Used |\n  | :--- | :---: | :---: | :--- |\n  | `data.id` | Yes | **Yes** | Kitchen ID |\n  | `data.name` | Yes | **Yes** | Kitchen title in header |\n  | `data.description` | Yes | **Yes** | About kitchen description |\n  | `data.address` | Yes | **Yes** | Kitchen address |\n  | `data.is_open` | Yes | **Yes** | Availability banner & order button enabled/disabled |\n  | `data.rate`, `custom_rate` | Yes | **Yes** | Rating and review count |\n  | `data.prepration_time` | Yes | **Yes** | Average cooking time |\n  | `data.restaurant_distance` | Yes | **Yes** | Distance badge (e.g. \"3.2 km\") |\n  | `data.average_price` | Yes | **Yes** | Cost for two (e.g. \"\u20b9250 for two\") |\n  | `data.category_format[]` | Yes | **Yes** | Category tabs (e.g., Breakfast, Lunch, Dinner, Snacks) |\n  | `data.media[0].url` | Yes | **Yes** | Kitchen cover photo |\n  | `data.admin_commission`, `default_tax` | Yes | No | Backend calculation values (handled by Cart API) |\n\n---\n\n### 5.5 Foods by Category\n* **Endpoint**: `GET /kitchens/{kitchenId}`\n* **Method**: `GET`\n* **Query Parameters**:\n  ```\n  with=foods&date=2026-11-17&category=<CATEGORY_ID>&limit=100&offset=0&is_veg=<0|1>&enjoy=<1|2>\n  ```\n* **Response Model**: [`KitchenDetailfromCategory` / `The9`](file:///Volumes/bioera/source_code_ind_ksa/EatAtHome_User/lib/core/data/models/kitchen_detailBy_category.dart)\n* **Model vs Used Fields Comparison**:\n  | Response Field | In Model | Used in App? | Where & How Used |\n  | :--- | :---: | :---: | :--- |\n  | `foods[].id` | Yes | **Yes** | Food ID used for adding to cart & favorites |\n  | `foods[].name` | Yes | **Yes** | Food item title |\n  | `foods[].price` | Yes | **Yes** | Selling price |\n  | `foods[].discount_price` | Yes | **Yes** | Strikethrough original price if discounted |\n  | `foods[].description` | Yes | **Yes** | Item description |\n  | `foods[].is_veg` | Yes | **Yes** | Green veg / red non-veg badge |\n  | `foods[].is_available` | Yes | **Yes** | Out-of-stock badge & Add button disable |\n  | `foods[].media[0].url` | Yes | **Yes** | Food item photo |\n  | `foods[].ingredients` | Yes | **Yes** | Ingredients breakdown popup |\n  | `foods[].package_items_count` | Yes | No | Unused |\n  | `foods[].weight`, `unit` | Yes | No | Unused |\n\n---\n\n### 5.6 Search Kitchens & Foods\n* **Endpoint**: `GET /kitchen-search`\n* **Method**: `GET`\n* **Query Parameters**: `search=<KEYWORD>&myLat=<LAT>&myLon=<LON>&enjoy=<1|2>`\n* **Response Model**: [`Search` / `Data`](file:///Volumes/bioera/source_code_ind_ksa/EatAtHome_User/lib/core/data/models/search_model.dart)\n* **Fields Used in App**:\n  * `kitchens[]`: `id`, `name`, `address`, `media[0].url`, `rate`, `prepration_time`, `is_open`.\n  * `foods{category}[]`: `id`, `name`, `price`, `description`, `media[0].url`, `is_veg`, `is_available`, `restaurant_id`.\n\n---\n\n## 6. Module 5: Favorites\n\n### 6.1 Toggle Kitchen Favorite\n* **Endpoint**: `GET /favorites`\n* **Query Parameters**: `restaurant_id=<RESTAURANT_ID>&user_id=<USER_ID>`\n* **Response**: `{\"success\": true}`\n\n### 6.2 Add Food to Favorites\n* **Endpoint**: `POST /favorites/add-food-favorite`\n* **Method**: `POST` (FormData)\n* **Payload**: `{\"food_id\": 101, \"user_id\": 123}`\n* **Response**: `{\"success\": true}`\n\n### 6.3 Get Favorite Kitchens\n* **Endpoint**: `GET /favorites`\n* **Response Model**: [`FavouiteKitchen` / `Datum`](file:///Volumes/bioera/source_code_ind_ksa/EatAtHome_User/lib/core/data/models/favourite_kitchen_model.dart)\n* **Fields Used in App**: `id`, `restaurant_id`, `name`, `description`, `image`, `min_price`, `max_price`, `favorite_id`.\n\n### 6.4 Get Favorite Foods\n* **Endpoint**: `GET /favorites/food-favorite`\n* **Response Model**: [`FavouiteFood` / `Datum`](file:///Volumes/bioera/source_code_ind_ksa/EatAtHome_User/lib/core/data/models/favourite_food_model.dart)\n* **Fields Used in App**: `id`, `food_id`, `restaurant_id`, `kitchen_id`, `name`, `description`, `image`, `favorite_id`.\n\n### 6.5 Delete Favorite\n* **Endpoint**: `DELETE /favorites/{favoriteId}`\n* **Response**: `{\"success\": true}`\n\n---\n\n## 7. Module 6: Cart & Coupons\n\n### 7.1 Add Item to Cart\n* **Endpoint**: `POST /carts`\n* **Method**: `POST` (JSON)\n* **Payload**:\n  ```json\n  {\n    \"food_id\": 101,\n    \"user_id\": 123,\n    \"quantity\": 1,\n    \"food_category_type\": \"Lunch\",\n    \"day_duration\": \"1\",\n    \"enjoy\": \"1\", // 1 = Order Now, 2 = Pre Order\n    \"category_id\": 5,\n    \"extras\": []\n  }\n  ```\n* **Response**: `{\"success\": true, \"message\": \"Item added to cart\"}`\n\n---\n\n### 7.2 Get Cart Details\n* **Endpoint**: `GET /carts`\n* **Method**: `GET`\n* **Query Parameters**:\n  ```\n  api_token=<API_TOKEN>&with=food;food.restaurant;food.media;extras\n  &search=user_id:<USER_ID>&searchFields=user_id:=&delivery_address_id=<ADDRESS_ID>\n  ```\n* **Response Model**: [`Cart` / `Data`](file:///Volumes/bioera/source_code_ind_ksa/EatAtHome_User/lib/core/data/models/cart_model.dart)\n* **Model vs Used Fields Comparison**:\n  | Response Field | In Model | Used in App? | Where & How Used |\n  | :--- | :---: | :---: | :--- |\n  | `data.items[]` | Yes | **Yes** | List of cart line items |\n  | `data.items[].id` | Yes | **Yes** | Cart row ID (for update & delete) |\n  | `data.items[].quantity` | Yes | **Yes** | Stepper counter (+ / -) |\n  | `data.items[].food.id` | Yes | **Yes** | Food ID reference |\n  | `data.items[].food.name` | Yes | **Yes** | Food item name |\n  | `data.items[].food.price` | Yes | **Yes** | Unit price |\n  | `data.items[].food.media[0].url` | Yes | **Yes** | Food thumbnail |\n  | `data.items[].food.restaurant.id` | Yes | **Yes** | Kitchen ID for coupon validation |\n  | `data.items[].food.restaurant.name`| Yes | **Yes** | Kitchen header card in cart |\n  | `data.items[].food.restaurant.is_open` | Yes | **Yes** | Kitchen open status check |\n  | `data.items[].food.restaurant.kitchen_charge` | Yes | **Yes** | Packaging / kitchen fee |\n  | `data.items[].food.restaurant.default_tax` | Yes | **Yes** | Tax percentage calculation |\n  | `data.delivery_address_text` | Yes | **Yes** | Active delivery address display |\n  | `data.address_type` | Yes | **Yes** | Address type badge (Home/Work) |\n  | `data.delivery_distance` | Yes | **Yes** | Distance badge |\n  | `data.porter_delivery_charge` | Yes | **Yes** | Live delivery partner fee |\n  | `data.delivery_charge` | Yes | **Yes** | Delivery fee fallback |\n  | `data.coupon.coupon_amount` | Yes | **Yes** | Coupon discount deduction in bill |\n  | `data.coupon.coupon_code` | Yes | **Yes** | Applied coupon tag |\n  | `data.delivery_slots[]` | Yes | **Yes** | Time slot dropdown for pre-orders |\n  | `data.average_preparation_time` | Yes | **Yes** | Cooking preparation timer |\n  | `data.reward_summary` | Yes | **Yes** | Loyalty points balance & discount rate |\n  | `data.items[].custom_fields` | Yes | No | Unused |\n\n---\n\n### 7.3 Update Cart Item Quantity\n* **Endpoint**: `PUT /carts/{cartId}`\n* **Method**: `PUT` (JSON)\n* **Payload**: `{\"quantity\": 2}`\n* **Response**: `{\"success\": true}`\n\n### 7.4 Clear Cart\n* **Endpoint**: `GET /carts/remove-all`\n* **Response**: `{\"success\": true}`\n\n### 7.5 Get Kitchen Coupons\n* **Endpoint**: `GET /coupons`\n* **Query Parameters**: `kitchen_id=<KITCHEN_ID>`\n* **Response Model**: [`Coupon` / `Datum`](file:///Volumes/bioera/source_code_ind_ksa/EatAtHome_User/lib/core/data/models/couponList_model.dart)\n* **Fields Used in App**: `id`, `code`, `discount`, `discount_type`, `description`, `expires_at`, `min_order_amount`.\n\n### 7.6 Apply Coupon Code\n* **Endpoint**: `POST /apply-coupon`\n* **Method**: `POST` (FormData)\n* **Payload**: `{\"kitchen_id\": \"12\", \"coupon_code\": \"WELCOME50\"}`\n* **Response**: `{\"success\": true, \"message\": \"Coupon applied successfully\"}`\n\n### 7.7 Remove Coupon\n* **Endpoint**: `POST /remove-coupon`\n* **Method**: `POST`\n* **Response**: `{\"success\": true, \"message\": \"Coupon removed\"}`\n\n---\n\n## 8. Module 7: Wallet & Reward Points\n\n### 8.1 Get Wallet & Rewards Summary\n* **Endpoint**: `GET /user/wallet-rewards`\n* **Method**: `GET`\n* **Headers**: `Authorization: Bearer <TOKEN>`\n* **Response Model**: [`WalletRewards`](file:///Volumes/bioera/source_code_ind_ksa/EatAtHome_User/lib/core/data/models/wallet_rewards_model.dart)\n* **Model vs Used Fields Comparison**:\n  | Response Field | In Model | Used in App? | Where & How Used |\n  | :--- | :---: | :---: | :--- |\n  | `reward_points` | Yes | **Yes** | Displayed in Drawer, Profile, & Cart Rewards Card |\n  | `points_value_inr` | Yes | **Yes** | Equivalent rupee cash value |\n  | `point_to_inr_rate` | Yes | **Yes** | Conversion multiplier |\n  | `is_system_enabled` | Yes | **Yes** | Toggles rewards section visibility |\n  | `min_order_to_redeem` | Yes | **Yes** | Minimum cart value check before redeem |\n  | `max_points_per_order`| Yes | **Yes** | Limits maximum points usable per transaction |\n  | `referral_code` | Yes | **Yes** | Displayed in \"Refer & Earn\" tile |\n  | `referral_url` | Yes | **Yes** | Native share intent text |\n  | `total_friends_referred` | Yes | **Yes** | Referral counter |\n  | `recent_transactions[]` | Yes | **Yes** | Transaction history ledger (credit/debit) |\n\n---\n\n### 8.2 Apply Reward Points to Cart\n* **Endpoint**: `POST /carts/apply-reward-points`\n* **Method**: `POST` (JSON)\n* **Payload**: `{\"points\": 50}` (Optional; if omitted, backend applies max eligible points)\n* **Response**: `{\"success\": true, \"message\": \"Points applied\"}`\n\n### 8.3 Remove Reward Points from Cart\n* **Endpoint**: `POST /carts/remove-reward-points`\n* **Method**: `POST`\n* **Response**: `{\"success\": true, \"message\": \"Points removed\"}`\n\n---\n\n## 9. Module 8: Orders & Payment Processing\n\n### 9.1 Create Order\n* **Endpoint**: `POST /orders`\n* **Method**: `POST` (JSON)\n* **Payload**:\n  ```json\n  {\n    \"user_id\": 123,\n    \"order_status_id\": 1,\n    \"tax\": 15.0,\n    \"delivery_fee\": 40.0,\n    \"kitchen_charge\": 20.0,\n    \"delivery_address_id\": 858,\n    \"delivery_address\": \"Flat 4B, 2nd Avenue\",\n    \"delivery_slot\": \"1:30 PM to 2:00 PM\",\n    \"food_orders\": [\n      {\n        \"food_id\": 101,\n        \"quantity\": 2,\n        \"price\": 200.0,\n        \"extras\": []\n      }\n    ],\n    \"hint\": \"Please avoid spicy ingredients\",\n    \"payment\": {\n      \"method\": \"Cashfree\",\n      \"status\": \"Waiting for Client\"\n    }\n  }\n  ```\n* **Response**:\n  ```json\n  {\n    \"success\": true,\n    \"data\": {\n      \"id\": 1054,\n      \"order_id\": 1054,\n      \"custom_payment_id\": \"ORD_1054_171000\",\n      \"total\": 475.0\n    },\n    \"message\": \"Order created successfully\"\n  }\n  ```\n* **Fields Used in App**: `data.id`, `data.custom_payment_id`, `data.total`.\n\n---\n\n### 9.2 Create Cashfree PG Session\n* **Endpoint**: `POST https://api.cashfree.com/pg/orders` (or Sandbox)\n* **Headers**:\n  ```\n  x-client-id: <CASHFREE_APP_ID>\n  x-client-secret: <CASHFREE_SECRET_KEY>\n  x-api-version: 2023-08-01\n  ```\n* **Payload**:\n  ```json\n  {\n    \"order_id\": \"ORD_1054_171000\",\n    \"order_amount\": 475.00,\n    \"order_currency\": \"INR\",\n    \"customer_details\": {\n      \"customer_id\": \"123\",\n      \"customer_name\": \"John Doe\",\n      \"customer_phone\": \"9876543210\",\n      \"customer_email\": \"john@example.com\"\n    },\n    \"order_meta\": {\n      \"return_url\": \"https://eatathome.in/payment-callback\"\n    }\n  }\n  ```\n* **Response**:\n  ```json\n  {\n    \"payment_session_id\": \"session_abc123xyz...\",\n    \"order_id\": \"ORD_1054_171000\",\n    \"order_status\": \"ACTIVE\"\n  }\n  ```\n* **Fields Used in App**: `payment_session_id` (passed into Cashfree Drop Checkout SDK).\n\n---\n\n### 9.3 Update Order Payment\n* **Endpoint**: `POST /orders-update-payment`\n* **Method**: `POST` (FormData)\n* **Payload**:\n  ```json\n  {\n    \"id\": \"1054\",\n    \"payment_id\": \"ORD_1054_171000\",\n    \"method\": \"Cashfree\"\n  }\n  ```\n* **Response**: `{\"success\": true, \"message\": \"Payment updated\"}`\n* **Action in App**: Marks order paid, triggers `removeAllCartItems()`, shows Success dialog.\n\n---\n\n### 9.4 Get User Orders List (History)\n* **Endpoint**: `GET /orders`\n* **Method**: `GET`\n* **Query Parameters**:\n  ```\n  api_token=<API_TOKEN>&with=user;foodOrders;foodOrders.food;foodOrders.extras;orderStatus;payment\n  &search=user.id:<USER_ID>&searchFields=user.id:=&orderBy=id&sortedBy=desc&delivery_dinein=1&limit=6&offset=0\n  ```\n* **Response Model**: [`Orderlist` / `Datum`](file:///Volumes/bioera/source_code_ind_ksa/EatAtHome_User/lib/core/data/models/orderlist_model.dart)\n* **Model vs Used Fields Comparison**:\n  | Response Field | In Model | Used in App? | Where & How Used |\n  | :--- | :---: | :---: | :--- |\n  | `data[].id` | Yes | **Yes** | Order ID reference |\n  | `data[].total` | Yes | **Yes** | Total bill amount |\n  | `data[].order_status.status` | Yes | **Yes** | Order progress (Placed, Preparing, Delivered) |\n  | `data[].order_status_id` | Yes | **Yes** | Status ID mapping for progress stepper |\n  | `data[].payment.status` | Yes | **Yes** | \"Paid\", \"Pending\", or \"Failed\" |\n  | `data[].food_orders[]` | Yes | **Yes** | List of items ordered |\n  | `data[].food_orders[].food.name` | Yes | **Yes** | Item names |\n  | `data[].food_orders[].quantity` | Yes | **Yes** | Item quantities |\n  | `data[].created_at` | Yes | **Yes** | Order placed date and time |\n  | `data[].restaurant_id` | Yes | **Yes** | Re-order kitchen reference |\n  | `data[].refund_id`, `cf_refund_id` | Yes | **Yes** | Refund status badge if cancelled |\n\n---\n\n### 9.5 Get Order Details\n* **Endpoint**: `GET /orders/{orderId}`\n* **Method**: `GET`\n* **Query Parameters**:\n  ```\n  api_token=<API_TOKEN>&with=user;foodOrders;foodOrders.food;foodOrders.extras;orderStatus;deliveryAddress;payment\n  ```\n* **Response Model**: [`OrderDetail` / `Data`](file:///Volumes/bioera/source_code_ind_ksa/EatAtHome_User/lib/core/data/models/order_detail_model.dart)\n* **Fields Used in App**:\n  * Bill Breakdown: `tax_amount`, `kitchen_charge_amount`, `sub_total`, `delivery_fee`, `coupon_amount`, `total`.\n  * Status Tracking: `order_status_id`, `order_status.status`, `order_status_track` (timeline milestones).\n  * Delivery Info: `delivery_address_text`, `delivery_slot`, `hint` (cooking instructions).\n  * Food Items: `food_orders[].food.name`, `price`, `quantity`, `extras`.\n\n---\n\n### 9.6 Get Current (Active) Orders\n* **Endpoint**: `GET /current-orders`\n* **Method**: `GET`\n* **Response Model**: [`CurrentOrderStatus` / `Datum`](file:///Volumes/bioera/source_code_ind_ksa/EatAtHome_User/lib/core/data/models/currentOrders_model.dart)\n* **Fields Used in App**: `id`, `restaurant_id`, `total`, `order_status_id`, `order_status_track`, `delivery_address_text`. Used to show persistent active order tracking banner on Home screen.\n\n---\n\n### 9.7 Order Statuses Streaming & List\n* **Endpoints**:\n  * One-time: `GET /api/order_statuses?api_token=<TOKEN>`\n  * Live Stream: `GET /order_statuses?api_token=<TOKEN>`\n* **Response Model**: [`OrderStatus` / `Datum`](file:///Volumes/bioera/source_code_ind_ksa/EatAtHome_User/lib/core/data/models/ordersStatus_model.dart)\n* **Fields Used in App**: `id`, `status`, `priority`.\n\n---\n\n## 10. Module 9: Meal Subscriptions\n\n### 10.1 Get Subscription Plans\n* **Endpoint**: `GET /plan`\n* **Method**: `GET`\n* **Response Model**: [`SubscriptionList` / `PlanType`](file:///Volumes/bioera/source_code_ind_ksa/EatAtHome_User/lib/core/data/models/subscriptionList_model.dart)\n* **Fields Used in App**:\n  * `data.banner`: Subscription header graphic.\n  * `data.plan_type[]`:\n    * `Plan_id`: Plan identifier (Standard vs Premium).\n    * `plan_name`: \"Breakfast\", \"Lunch\", \"Dinner\", or \"All Meal Combo\".\n    * `description`: Plan details / inclusions.\n    * `price`: Base price per meal.\n    * `duration_days`: Plan length.\n    * `is_enabled`: Whether plan can be selected.\n\n---\n\n### 10.2 Get Subscription Meal Details\n* **Endpoint**: `GET /subscriptionmeal/{planId}`\n* **Method**: `GET`\n* **Response Model**: [`SubscriptionDetail` / `Data`](file:///Volumes/bioera/source_code_ind_ksa/EatAtHome_User/lib/core/data/models/subscriptionDetail_model.dart)\n* **Model vs Used Fields Comparison**:\n  | Response Field | In Model | Used in App? | Where & How Used |\n  | :--- | :---: | :---: | :--- |\n  | `data.meals[]` | Yes | **Yes** | Meal selection cards |\n  | `data.meals[].id` | Yes | **Yes** | Meal ID |\n  | `data.meals[].name` | Yes | **Yes** | \"Breakfast\", \"Lunch\", \"Dinner\" |\n  | `data.meals[].price` | Yes | **Yes** | Meal price |\n  | `data.meals[].image` | Yes | **Yes** | Meal graphic |\n  | `data.duration_options[]` | Yes | **Yes** | 3-Day, 7-Day, or 30-Day duration chips |\n  | `data.duration_options[].label` | Yes | **Yes** | Display title (e.g., \"7 Days\") |\n  | `data.duration_options[].min_days` | Yes | **Yes** | Duration calculation limit |\n  | `data.duration_options[].max_days` | Yes | **Yes** | Calendar selection range limit |\n  | `data.duration_options[].required_weekdays` | Yes | **Yes** | Weekend exclusion logic |\n\n---\n\n### 10.3 Create Meal Subscription\n* **Endpoint**: `POST /meal-subscriptions`\n* **Method**: `POST` (JSON)\n* **Payload**:\n  ```json\n  {\n    \"user_id\": 123,\n    \"plan_id\": 2,\n    \"address_id\": 858,\n    \"latitude\": 13.0850,\n    \"longitude\": 80.2100,\n    \"breakfast_quantity\": 1,\n    \"lunch_quantity\": 2,\n    \"dinner_quantity\": 0,\n    \"duration_option_id\": 3,\n    \"start_date\": \"2026-11-20\",\n    \"end_date\": \"2026-12-19\",\n    \"total_amount\": 4200.0,\n    \"delivery_fee\": 300.0,\n    \"taxes\": 150.0,\n    \"payment_status\": \"Pending\",\n    \"is_exclude_saturday_sunday\": \"1\",\n    \"added_instruction\": \"Less spicy please\"\n  }\n  ```\n* **Response Model**: [`SubscriptionCreateResponse`](file:///Volumes/bioera/source_code_ind_ksa/EatAtHome_User/lib/core/data/models/subscriptionCreate_model.dart)\n* **Fields Used in App**: `success`, `message`.\n\n---\n\n### 10.4 Get Pending Subscription\n* **Endpoint**: `GET /subscription/pending/{userId}`\n* **Method**: `GET`\n* **Response Model**: [`SubscriptionPendingResponse` / `SubscriptionPendingData`](file:///Volumes/bioera/source_code_ind_ksa/EatAtHome_User/lib/core/data/models/subscriptionPending_model.dart)\n* **Fields Used in App**:\n  * Loads active subscription draft in `subscription_cart.dart`:\n  * `id`, `plan_id`, `order_id`, `breakfast_quantity`, `lunch_quantity`, `dinner_quantity`, `duration_option_id`, `start_date`, `end_date`, `total_amount`, `delivery_fee`, `taxes`, `added_instruction`, `is_exclude_saturday_sunday`.\n\n---\n\n### 10.5 Create Subscription Order\n* **Endpoint**: `POST /subscriptionorder/create-order`\n* **Method**: `POST` (JSON)\n* **Payload**:\n  ```json\n  {\n    \"user_id\": 123,\n    \"subscription_id\": 45,\n    \"total_amount\": 4650.0,\n    \"payment_method\": \"Cashfree\"\n  }\n  ```\n* **Response**: `{\"success\": true, \"order_id\": \"SUB_ORD_45_981\", \"data\": { ... }}`\n* **Fields Used in App**: `order_id` (used to generate Cashfree session and initiate payment).\n\n---\n\n### 10.6 Update Subscription Payment\n* **Endpoint**: `POST /subscriptionorder/update-payment`\n* **Method**: `POST` (JSON)\n* **Payload**:\n  ```json\n  {\n    \"order_id\": \"SUB_ORD_45_981\",\n    \"payment_id\": \"CF_PAY_881923\",\n    \"status\": \"PAID\"\n  }\n  ```\n* **Response**: `{\"success\": true}`\n* **Action in App**: Navigates to Subscription Order Success screen.\n\n---\n\n### 10.7 Get User's Subscription Orders\n* **Endpoint**: `GET /subscriptionorder/my-orders/{userId}`\n* **Method**: `GET`\n* **Response Model**: [`SubscriptionMyOrdersResponse` / `SubscriptionMyOrderData`](file:///Volumes/bioera/source_code_ind_ksa/EatAtHome_User/lib/core/data/models/subscriptionMyOrders_model.dart)\n* **Fields Used in App**:\n  * `id`: Subscription order ID.\n  * `plan_id`: Meal plan reference.\n  * `order_id`: Custom order string.\n  * `meal_type` / quantities (`breakfast_quantity`, `lunch_quantity`, `dinner_quantity`).\n  * `start_date` / `end_date`: Active subscription dates.\n  * `total_amount`: Total bill paid.\n  * `payment_status`: \"PAID\" badge.\n  * `is_exclude_saturday_sunday`: Weekend delivery tag.\n  * `added_instruction`: Chef note.\n\n---\n\n## 11. Master API & Data Consumption Summary Matrix\n\n| # | Feature / Action | HTTP Method | Endpoint URL | Request Format | Response Model | Key Fields Consumed in App |\n| :-: | :--- | :-: | :--- | :--- | :--- | :--- |\n| **1** | Login OTP Request | `POST` | `/v2/login` | FormData | Map | `success`, `message` |\n| **2** | Verify Login OTP | `POST` | `/v2/verify-login` | FormData | `OtpResponse` | `data.api_token`, `data.id`, `name`, `custom_fields` |\n| **3** | Resend OTP | `POST` | `/v2/resend-verification-code` | FormData | Map | `success`, `message` |\n| **4** | Register User | `POST` | `/v2/register` | FormData | Map | `success`, `message` |\n| **5** | Verify Register OTP | `POST` | `/v2/verify-code` | FormData | `OtpResponse` | `data.api_token`, `data.id`, `name`, `custom_fields` |\n| **6** | Get Profile | `GET` | `/profile` | Query Param | `ProfileResponse` | `name`, `email`, `phone`, `avatar`, `address`, `bio` |\n| **7** | Update Profile | `POST` | `/profile/update` | FormData / MultiPart | Map | `name`, `email`, `address`, `bio`, `avatar` |\n| **8** | Logout | `GET` | `/logout` | Body / Query | Map | `success` (clears storage) |\n| **9** | Delete Account | `GET` | `/delete-account` | Body | Map | `success`, `message` |\n| **10** | App Version | `GET` | `/version` | None | Map | `version`, `build_number`, `force_update` |\n| **11** | App Settings | `GET` | `/settings` | None | `SettingsModel` | `default_currency`, `currency_right`, `google_maps_key` |\n| **12** | Get Addresses | `GET` | `/delivery_addresses` | Query Param | `Addressmodel` | `id`, `description`, `flat_number`, `lat`, `lng`, `is_default` |\n| **13** | Add Address | `POST` | `/delivery_addresses` | JSON | `address_model.Datum`| `id`, `description`, `lat`, `lng`, `address_type` |\n| **14** | Update Address | `PUT` | `/delivery_addresses/{id}`| JSON | `address_model.Datum`| `id`, `description`, `lat`, `lng`, `address_type` |\n| **15** | Google Distance | `GET` | Distance Matrix API | Query Params | JSON Map | `rows.elements.distance.value` |\n| **16** | Home Kitchens | `GET` | `/kitchens` | Query Params | `GetHome` | `banner`, `popular.data[]`, `exclusive.data[]` |\n| **17** | Promotional Offers | `GET` | `/offers` | None | `Offers` | `data[].media[0].url` |\n| **18** | Kitchen List | `GET` | `/restaurants` | Query Params | `KitchenList` | `id`, `name`, `rate`, `prepration_time`, `media` |\n| **19** | Kitchen Details | `GET` | `/restaurants/{id}` | Query Params | `KitchenDetail` | `name`, `address`, `distance`, `category_format` |\n| **20** | Foods by Category | `GET` | `/kitchens/{id}` | Query Params | `KitchenDetailfromCategory` | `id`, `name`, `price`, `is_veg`, `is_available`, `media` |\n| **21** | Search | `GET` | `/kitchen-search` | Query Params | `Search` | `kitchens[]`, `foods{category}[]` |\n| **22** | Favorite Kitchen | `GET` | `/favorites` | Query Params | Map | `success` |\n| **23** | Favorite Food | `POST` | `/favorites/add-food-favorite` | FormData | Map | `success` |\n| **24** | Get Fav Kitchens | `GET` | `/favorites` | Query Params | `FavouiteKitchen` | `restaurant_id`, `name`, `image`, `min_price` |\n| **25** | Get Fav Foods | `GET` | `/favorites/food-favorite` | None | `FavouiteFood` | `food_id`, `name`, `image`, `currency` |\n| **26** | Remove Favorite | `DELETE`| `/favorites/{id}` | None | Map | `success` |\n| **27** | Add to Cart | `POST` | `/carts` | JSON | Map | `success`, `message` |\n| **28** | Get Cart | `GET` | `/carts` | Query Params | `Cart` | `items[]`, `porter_delivery_charge`, `slots`, `coupon` |\n| **29** | Update Cart Item | `PUT` | `/carts/{id}` | JSON | Map | `success` |\n| **30** | Clear Cart | `GET` | `/carts/remove-all` | None | Map | `success` |\n| **31** | Kitchen Coupons | `GET` | `/coupons` | Query Params | `coupon_model.Coupon` | `code`, `discount`, `min_order_amount` |\n| **32** | Apply Coupon | `POST` | `/apply-coupon` | FormData | Map | `success`, `message` |\n| **33** | Remove Coupon | `POST` | `/remove-coupon` | None | Map | `success` |\n| **34** | Wallet & Rewards | `GET` | `/user/wallet-rewards` | Headers | `WalletRewards` | `reward_points`, `points_value_inr`, `rate`, `history` |\n| **35** | Apply Points | `POST` | `/carts/apply-reward-points` | JSON | Map | `success`, `message` |\n| **36** | Remove Points | `POST` | `/carts/remove-reward-points` | None | Map | `success` |\n| **37** | Place Order | `POST` | `/orders` | JSON | Map | `data.id`, `data.custom_payment_id`, `total` |\n| **38** | Cashfree PG Session| `POST` | Cashfree API | JSON / Headers | Map | `payment_session_id`, `order_id` |\n| **39** | Update Payment | `POST` | `/orders-update-payment` | FormData | Map | `success` |\n| **40** | Order History | `GET` | `/orders` | Query Params | `Orderlist` | `id`, `total`, `order_status`, `food_orders[]`, `date` |\n| **41** | Order Details | `GET` | `/orders/{id}` | Query Params | `OrderDetail` | `sub_total`, `tax`, `delivery_fee`, `order_status_track` |\n| **42** | Active Orders | `GET` | `/current-orders` | None | `CurrentOrderStatus`| `id`, `total`, `order_status_id`, `order_status_track` |\n| **43** | Order Status Stream| `GET` | `/order_statuses` | Query Params | `order_status_model` | `id`, `status`, `priority` |\n| **44** | Subscription Plans | `GET` | `/plan` | None | `SubscriptionList` | `plan_id`, `plan_name`, `price`, `duration_days` |\n| **45** | Subscription Meals | `GET` | `/subscriptionmeal/{id}` | None | `SubscriptionDetail` | `meals[]`, `duration_options[]` |\n| **46** | Create Meal Sub | `POST` | `/meal-subscriptions` | JSON | `SubscriptionCreateResponse` | `success`, `message` |\n| **47** | Pending Sub | `GET` | `/subscription/pending/{userId}` | None | `SubscriptionPendingResponse` | `id`, `quantities`, `dates`, `totals`, `instructions` |\n| **48** | Sub Create Order | `POST` | `/subscriptionorder/create-order` | JSON | Map | `order_id` |\n| **49** | Sub Update Payment| `POST` | `/subscriptionorder/update-payment` | JSON | Map | `success` |\n| **50** | My Sub Orders | `GET` | `/subscriptionorder/my-orders/{userId}` | None | `SubscriptionMyOrdersResponse` | `id`, `order_id`, `meal_type`, `dates`, `status` |\n";
+    document.getElementById('content').innerHTML = marked.parse(markdownData);
+
+    function downloadMarkdown() {
+      const blob = new Blob([markdownData], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'EatAtHome_API_Documentation.md';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>

@@ -17,7 +17,8 @@ class CouponItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final applied = controller.couponId.value == coupon.id.toString();
+    final applied =
+        coupon.isApplied || controller.couponId.value == coupon.id.toString();
 
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),

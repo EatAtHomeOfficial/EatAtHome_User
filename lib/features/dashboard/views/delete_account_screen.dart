@@ -12,6 +12,7 @@ import '../../../core/utils/constants/app_color_constants.dart';
 import '../../../core/utils/widgets/custom_TextFormField.dart';
 import '../../../core/utils/widgets/custom_buttons.dart';
 import 'package:get/get.dart';
+import '../../../core/utils/notification_helper.dart';
 
 class DeleteAccount extends StatelessWidget {
    DeleteAccount({Key? key}) : super(key: key);
@@ -48,16 +49,15 @@ class DeleteAccount extends StatelessWidget {
           // Reset Freshchat user
           Freshchat.resetUser();
           logger.i('Account deleted successfully for email: ${_emailController.text}');
-          Get.snackbar('Success', 'Account deleted successfully');
           Get.offAllNamed(AppRoutes.dashboard);
         } else {
           final errorMessage = response?['message'] ?? 'Failed to delete account';
           logger.e('Failed to delete account: $errorMessage');
-          Get.snackbar('Error', errorMessage);
+          NotificationHelper.show('Error', errorMessage);
         }
       } catch (e) {
         logger.e('Error deleting account: $e');
-        Get.snackbar('Error', 'An error occurred while deleting the account');
+        NotificationHelper.show('Error', 'An error occurred while deleting the account');
       }
     }
 

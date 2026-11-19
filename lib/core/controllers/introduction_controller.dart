@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:logger/logger.dart';
 
 import '../data/services/api_service.dart';
+import '../utils/notification_helper.dart';
 class IntroductionController extends GetxController {
 
   final RxBool isLoadingBanner = true.obs;
@@ -37,7 +38,7 @@ class IntroductionController extends GetxController {
       }
     } catch (e) {
       logger.e('Error fetching banners: $e');
-      Get.snackbar('Error', 'Failed to load banners');
+      NotificationHelper.show('Error', 'Failed to load banners');
     } finally {
       isLoadingBanner.value = false;
     }

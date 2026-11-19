@@ -37,139 +37,113 @@ class KitchenFoodItemCard extends StatelessWidget {
         child: Card(
           elevation: 2,
           margin: EdgeInsets.zero,
-          color: Colors.white,
+          color: Colors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              /// Image
-              Stack(
-                children: [
-                  ClipRRect(
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(18),
-                      topRight: Radius.circular(18),
-                    ),
-                    child: CachedNetworkImage(
-                      imageUrl: image,
-                      width: double.infinity,
-                      height: 120,
-                      fit: BoxFit.cover,
-                      placeholder: (_, __) => Container(
-                        color: Colors.grey.shade200,
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color.fromARGB(255, 247, 247, 246),
+                  Color.fromARGB(255, 239, 226, 205),
+                ],
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                /// Image
+                Stack(
+                  children: [
+                    ClipRRect(
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(18),
+                        topRight: Radius.circular(18),
                       ),
-                      errorWidget: (_, __, ___) => Image.asset(
-                        "assets/img/user.png",
+                      child: CachedNetworkImage(
+                        imageUrl: image,
                         width: double.infinity,
                         height: 120,
                         fit: BoxFit.cover,
-                      ),
-                    ),
-                  ),
-
-                  /// Rating
-                  Positioned(
-                    left: 10,
-                    bottom: 10,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(18),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(.08),
-                            blurRadius: 8,
-                          )
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.star_rounded,
-                            color: Colors.orange,
-                            size: 12,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            restaurant.rate ?? "4.5",
-                            style: GoogleFonts.poppins(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 10,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 8,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      /// Food Name
-                      Text(
-                        food.name ?? "",
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.poppins(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.black87,
+                        placeholder: (_, __) => Container(
+                          color: Colors.grey.shade200,
+                        ),
+                        errorWidget: (_, __, ___) => Image.asset(
+                          "assets/img/no_food_available.png",
+                          width: double.infinity,
+                          height: 120,
+                          fit: BoxFit.contain,
                         ),
                       ),
+                    ),
+                  ],
+                ),
 
-                      const Gap(4),
-
-                      /// Restaurant Name
-                      Text(
-                        restaurant.name ?? "",
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.poppins(
-                          fontSize: 10,
-                          color: Colors.grey.shade600,
-                          fontWeight: FontWeight.w500,
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        /// Food Name
+                        Text(
+                          food.name ?? "",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.poppins(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.black87,
+                          ),
                         ),
-                      ),
 
-                      const Spacer(),
+                        const Gap(4),
 
-                      /// Price
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.currency_rupee,
-                            size: 12,
-                            color: Color(0xff2E7D32),
+                        /// Restaurant Name
+                        Text(
+                          restaurant.name ?? "",
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.poppins(
+                            fontSize: 10,
+                            color: Colors.grey.shade600,
+                            fontWeight: FontWeight.w500,
                           ),
-                          Text(
-                            "${food.price ?? 0}",
-                            style: GoogleFonts.poppins(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 14,
-                              color: const Color(0xff2E7D32),
+                        ),
+
+                        const Spacer(),
+
+                        /// Price
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.currency_rupee,
+                              size: 12,
+                              color: Color(0xff2E7D32),
                             ),
-                          ),
-                        ],
-                      ),
-                    ],
+                            Text(
+                              "${food.price ?? 0}",
+                              style: GoogleFonts.poppins(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 14,
+                                color: const Color(0xff2E7D32),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

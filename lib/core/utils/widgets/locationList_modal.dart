@@ -8,6 +8,7 @@ import '../../data/services/location_service.dart';
 import '../../data/services/storage_service.dart';
 import '../../routes/app_router.dart';
 import '../constants/app_color_constants.dart';
+import '../notification_helper.dart';
 
 class AddressSelectionModal extends StatefulWidget {
   const AddressSelectionModal({Key? key}) : super(key: key);
@@ -274,7 +275,7 @@ class _AddressSelectionModalState extends State<AddressSelectionModal> {
                                         Get.toNamed(AppRoutes.addAddress,
                                             arguments: {'address': address});
                                       } else {
-                                        Get.snackbar('Error',
+                                        NotificationHelper.show('Error',
                                             'Cannot edit address with invalid ID');
                                       }
                                     },

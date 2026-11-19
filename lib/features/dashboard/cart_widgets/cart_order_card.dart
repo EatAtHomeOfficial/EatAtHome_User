@@ -61,17 +61,17 @@ class CartOrderCard extends StatelessWidget {
                     ),
                   ),
                   const Spacer(),
-                  InkWell(
-                    onTap: () {},
-                    child: Text(
-                      "Edit",
-                      style: GoogleFonts.poppins(
-                        color: const Color(0xffF97316),
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ),
+                  // InkWell(
+                  //   onTap: () {},
+                  //   child: Text(
+                  //     "Edit",
+                  //     style: GoogleFonts.poppins(
+                  //       color: const Color(0xffF97316),
+                  //       fontWeight: FontWeight.w600,
+                  //       fontSize: 14,
+                  //     ),
+                  //   ),
+                  // ),
                 ],
               ),
 
@@ -102,19 +102,32 @@ class CartOrderCard extends StatelessWidget {
                 return Container(
                   padding: const EdgeInsets.all(10.0),
                   decoration: BoxDecoration(
-                    color: AppColors.splashBackground,
-                    borderRadius: BorderRadius.circular(8.0),
+                    color: const Color(0xFFFFF5EC),
+                    borderRadius: BorderRadius.circular(14.0),
+                    border: Border.all(
+                      color: const Color(0xFFF58220).withOpacity(0.45),
+                    ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Select pre order time'.tr,
-                        style: GoogleFonts.poppins(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.text_color4,
-                        ),
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.schedule_rounded,
+                            size: 18,
+                            color: Color(0xFFF58220),
+                          ),
+                          const Gap(8),
+                          Text(
+                            'Select pre order time'.tr,
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF2B2118),
+                            ),
+                          ),
+                        ],
                       ),
                       const Gap(10),
                       DropdownButtonFormField<String>(
@@ -124,6 +137,11 @@ class CartOrderCard extends StatelessWidget {
                             : null,
                         dropdownColor: AppColors.splashBackground,
                         alignment: Alignment.bottomCenter,
+                        style: GoogleFonts.poppins(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFFF58220),
+                        ),
                         onChanged: (String? newValue) {
                           if (newValue != null) {
                             controller.changePreOrderTime(newValue);
@@ -148,6 +166,20 @@ class CartOrderCard extends StatelessWidget {
                               EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           filled: true,
                           fillColor: Colors.white,
+                          enabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                              color: Color(0xFFF58220),
+                              width: 1.2,
+                            ),
+                            borderRadius: BorderRadius.all(Radius.circular(10)),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                              color: Color(0xFFF58220),
+                              width: 1.6,
+                            ),
+                            borderRadius: BorderRadius.all(Radius.circular(10)),
+                          ),
                         ),
                       ),
                     ],

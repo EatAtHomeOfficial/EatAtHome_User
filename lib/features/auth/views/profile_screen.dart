@@ -1,3 +1,4 @@
+import '../widgets/wallet_rewards_section.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -27,6 +28,7 @@ class _MyProfileState extends State<MyProfile> {
     controller = Get.isRegistered<ProfileController>()
         ? Get.find<ProfileController>()
         : Get.put(ProfileController());
+    controller.fetchWalletRewards();
     controller.isEditable.value = true;
     home = Get.isRegistered<HomeController>()
         ? Get.find<HomeController>()
@@ -286,7 +288,7 @@ class _MyProfileState extends State<MyProfile> {
                                 : const Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                        Text('Save & Update Profile',
+                                        Text('Save Profile',
                                             style: TextStyle(
                                                 fontWeight: FontWeight.w600)),
                                         SizedBox(width: 12),
@@ -294,6 +296,7 @@ class _MyProfileState extends State<MyProfile> {
                                       ])))),
                   ])),
               const SizedBox(height: 20),
+              WalletRewardsSection(controller: controller),
               const Padding(
                   padding: EdgeInsets.only(left: 4, bottom: 10),
                   child: Text('PREFERENCES & KITCHENS',

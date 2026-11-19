@@ -17,6 +17,11 @@ class CartItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final foodMedia = item.food?.media;
+    final foodImage = foodMedia != null && foodMedia.isNotEmpty
+        ? foodMedia.first.url ?? ""
+        : "";
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
@@ -29,7 +34,7 @@ class CartItemCard extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(14),
             child: Image.network(
-              item.food?.media.first.url ?? "",
+              foodImage,
               width: 72,
               height: 72,
               fit: BoxFit.cover,

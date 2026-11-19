@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:gap/gap.dart';
 import '../../../core/controllers/introduction_controller.dart';
+import '../../../core/utils/app_exit.dart';
 import '../../../core/utils/constants/app_color_constants.dart';
 import '../widgets/introductiontile.dart';
 import '../widgets/meal_subscription_card.dart';
 import '../widgets/trustbadge_row.dart';
 import '../widgets/trusted_by_widget.dart';
+import '../../../core/utils/notification_helper.dart';
 
 class IntroductionScreen extends StatelessWidget {
   const IntroductionScreen({Key? key}) : super(key: key);
@@ -27,7 +28,7 @@ class IntroductionScreen extends StatelessWidget {
 
         if (!isBackQuick) {
           // First back press → show toast
-          Get.snackbar(
+          NotificationHelper.show(
             "Exit",
             "Press back again to confirm exit",
             // snackPosition: SnackPosition.BOTTOM,
@@ -169,12 +170,9 @@ class IntroductionScreen extends StatelessWidget {
             child: Text("No"),
           ),
           TextButton(
-            onPressed: () {
+            onPressed: () async {
               Get.back();
-              Future.delayed(const Duration(milliseconds: 200), () {
-                // Exit app
-                Get.close(10);
-              });
+              await AppExit.close();
             },
             child: Text("Yes"),
           ),

@@ -440,12 +440,6 @@
       "languageVersion": "3.7"
     },
     {
-      "name": "flutter_paytabs_bridge",
-      "rootUri": "file:///Users/chennaimac/.pub-cache/hosted/pub.dev/flutter_paytabs_bridge-2.7.1",
-      "packageUri": "lib/",
-      "languageVersion": "2.12"
-    },
-    {
       "name": "flutter_phoenix",
       "rootUri": "file:///Users/chennaimac/.pub-cache/hosted/pub.dev/flutter_phoenix-1.1.1",
       "packageUri": "lib/",
@@ -1038,6 +1032,18 @@
       "rootUri": "file:///Users/chennaimac/.pub-cache/hosted/pub.dev/sanitize_html-2.1.0",
       "packageUri": "lib/",
       "languageVersion": "2.12"
+    },
+    {
+      "name": "share_plus",
+      "rootUri": "file:///Users/chennaimac/.pub-cache/hosted/pub.dev/share_plus-10.1.4",
+      "packageUri": "lib/",
+      "languageVersion": "3.4"
+    },
+    {
+      "name": "share_plus_platform_interface",
+      "rootUri": "file:///Users/chennaimac/.pub-cache/hosted/pub.dev/share_plus_platform_interface-5.0.2",
+      "packageUri": "lib/",
+      "languageVersion": "2.18"
     },
     {
       "name": "shared_preferences",

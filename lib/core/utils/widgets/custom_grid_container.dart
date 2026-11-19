@@ -57,17 +57,24 @@ class CustomGridContainer extends StatelessWidget {
               children: [
                 Hero(
                   tag: heroTag ?? 'kitchen_image_${kitchenName.hashCode}',
-                  child: Container(
-                    height: 75,
-                    width: width,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      // color: Colors.amberAccent,
-                      image: DecorationImage(
-                        image: CachedNetworkImageProvider(kitchenImg),
-                        fit: BoxFit.fill,
-                        onError: (error, stackTrace) =>
-                            AssetImage('assets/img/user.png'),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: CachedNetworkImage(
+                      imageUrl: kitchenImg,
+                      height: 75,
+                      width: width,
+                      fit: BoxFit.cover,
+                      placeholder: (_, __) => Image.asset(
+                        'assets/img/ic_kitchen.png',
+                        height: 75,
+                        width: width,
+                        fit: BoxFit.contain,
+                      ),
+                      errorWidget: (_, __, ___) => Image.asset(
+                        'assets/img/ic_kitchen.png',
+                        height: 75,
+                        width: width,
+                        fit: BoxFit.contain,
                       ),
                     ),
                   ),

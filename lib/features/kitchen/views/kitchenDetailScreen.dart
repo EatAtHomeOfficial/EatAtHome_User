@@ -10,8 +10,32 @@ import '../widget/kitchen_background_image.dart';
 import '../widget/kitchen_bottom_cart.dart';
 import '../widget/kitchen_main_container.dart';
 
-class KitchenDetailScreen extends StatelessWidget {
+class KitchenDetailScreen extends StatefulWidget {
   const KitchenDetailScreen({Key? key}) : super(key: key);
+
+  @override
+  State<KitchenDetailScreen> createState() => _KitchenDetailScreenState();
+}
+
+class _KitchenDetailScreenState extends State<KitchenDetailScreen> {
+  late final int kitchenId;
+  late final KitchenController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    kitchenId = Get.arguments?['kitchen_id'] ?? 293;
+    final controllerTag = 'kitchen_$kitchenId';
+    final wasRegistered =
+        Get.isRegistered<KitchenController>(tag: controllerTag);
+    controller = wasRegistered
+        ? Get.find<KitchenController>(tag: controllerTag)
+        : Get.put(KitchenController(), tag: controllerTag);
+
+    if (wasRegistered) {
+      controller.loadCoupons(kitchenId);
+    }
+  }
 
   void _showOutsideDeliveryRangePopup(BuildContext context) {
     Get.dialog(
@@ -85,13 +109,8 @@ class KitchenDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final int kitchenId = Get.arguments?['kitchen_id'] ?? 293;
     final Future<String>? kitchenDistanceFuture =
         Get.arguments?['kitchen_distance_future'];
-    final controller = Get.put(
-      KitchenController(),
-      tag: 'kitchen_$kitchenId',
-    );
 
     return Obx(() {
       if (controller.isKitchenLoading.value) {

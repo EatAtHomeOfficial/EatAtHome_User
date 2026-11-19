@@ -13,7 +13,13 @@ class CartKitchenCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final restaurant = controller.cartItems.first.food?.restaurant;
+    final restaurant = controller.cartItems.isNotEmpty
+        ? controller.cartItems.first.food?.restaurant
+        : null;
+    final restaurantMedia = restaurant?.media;
+    final restaurantImage = restaurantMedia != null && restaurantMedia.isNotEmpty
+        ? restaurantMedia.first.url ?? ""
+        : "";
 
     return SliverToBoxAdapter(
       child: Padding(
@@ -38,7 +44,7 @@ class CartKitchenCard extends StatelessWidget {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(40),
                     child: Image.network(
-                      restaurant?.media.first.url ?? "",
+                      restaurantImage,
                       width: 60,
                       height: 60,
                       fit: BoxFit.cover,

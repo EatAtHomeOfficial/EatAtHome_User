@@ -10,6 +10,7 @@ import 'package:get/get.dart';
 
 import '../data/services/storage_service.dart';
 import '../routes/app_router.dart';
+import '../utils/notification_helper.dart';
 
 class SplashController extends GetxController {
   final SettingsService _settingsService = Get.find<SettingsService>();
@@ -98,7 +99,7 @@ class SplashController extends GetxController {
 
       Logger().i('App initialized successfully');
     } catch (e) {
-      Get.snackbar('Error', ApiService.getErrorMessage(e));
+      NotificationHelper.show('Error', ApiService.getErrorMessage(e));
     }
   }
 }

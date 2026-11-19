@@ -86,6 +86,12 @@ class BillSummaryCard extends StatelessWidget {
                   ),
                 ],
 
+                if (controller.rewardDiscount > 0) ...[
+                  const SizedBox(height: 12),
+                  _row('Reward Points Discount', -controller.rewardDiscount,
+                      valueColor: Colors.green.shade700,
+                      titleColor: Colors.green.shade700),
+                ],
                 const SizedBox(height: 18),
 
                 Divider(

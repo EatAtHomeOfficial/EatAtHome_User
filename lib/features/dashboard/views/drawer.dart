@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:logger/web.dart';
 import '../../../core/controllers/language_controller.dart';
+import '../../../core/controllers/profile_controller.dart';
 import '../../../core/data/services/api_service.dart';
 import '../../../core/data/services/storage_service.dart';
 import '../../../core/utils/constants/app_color_constants.dart';
@@ -12,6 +13,7 @@ import '../../../core/routes/app_router.dart';
 import 'package:freshchat_sdk/freshchat_sdk.dart';
 
 import '../../../core/utils/widgets/locationList_modal.dart';
+import '../../../core/utils/notification_helper.dart';
 
 class SideDrawer extends StatelessWidget {
   // final String? userName;
@@ -66,7 +68,7 @@ class SideDrawer extends StatelessWidget {
             filteredViewTitle: "Premium Support", tags: ["premium"]);
       } catch (e) {
         logger.e('Error starting Freshchat conversation: $e');
-        Get.snackbar('Error', 'Failed to start support chat');
+        NotificationHelper.show('Error', 'Failed to start support chat');
       }
     }
 
@@ -148,26 +150,26 @@ class SideDrawer extends StatelessWidget {
           }
         },
       ),
-      _menuTile(
-        leading: Icon(Icons.favorite, color: AppColors.greyColor),
-        title: Text(
-          'favourites'.tr,
-          style: GoogleFonts.poppins(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-            color: AppColors.textPrimary,
-          ),
-        ),
-        onTap: () {
-          if (isLoggedIn) {
-            logger.i('My Orders menu tapped');
-            Navigator.pop(context);
-            Get.toNamed(AppRoutes.favourites);
-          } else {
-            Get.toNamed(AppRoutes.login);
-          }
-        },
-      ),
+      // _menuTile(
+      //   leading: Icon(Icons.favorite, color: AppColors.greyColor),
+      //   title: Text(
+      //     'favourites'.tr,
+      //     style: GoogleFonts.poppins(
+      //       fontSize: 16,
+      //       fontWeight: FontWeight.w500,
+      //       color: AppColors.textPrimary,
+      //     ),
+      //   ),
+      //   onTap: () {
+      //     if (isLoggedIn) {
+      //       logger.i('My Orders menu tapped');
+      //       Navigator.pop(context);
+      //       Get.toNamed(AppRoutes.favourites);
+      //     } else {
+      //       Get.toNamed(AppRoutes.login);
+      //     }
+      //   },
+      // ),
       _menuTile(
         leading: Icon(Icons.support_agent, color: AppColors.greyColor),
         title: Text(
@@ -306,12 +308,11 @@ class SideDrawer extends StatelessWidget {
                         await storageService.removeUserId();
                         await storageService.removeCurrentKitchenId();
                         await storageService.removeUserProfile();
-                        Get.snackbar('Success', 'Logged out successfully');
                         // Get.offAllNamed(AppRoutes.introduction);
                         Get.offAllNamed(AppRoutes.dashboard,
                             arguments: {'initialIndex': 0});
                       } else {
-                        Get.snackbar(
+                        NotificationHelper.show(
                           'Error',
                           'Failed to log out. Please try again.',
                           mainButton: TextButton(
@@ -321,8 +322,6 @@ class SideDrawer extends StatelessWidget {
                                 await storageService.removeUserToken();
                                 await storageService.removeUserId();
                                 await storageService.removeCurrentKitchenId();
-                                Get.snackbar(
-                                    'Success', 'Logged out successfully');
                                 Get.offAllNamed(AppRoutes.dashboard);
                               }
                             },
@@ -366,54 +365,83 @@ class SideDrawer extends StatelessWidget {
                 }
               },
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 24, 18, 22),
-                child: Row(children: [
-                  Container(
-                    width: 58,
-                    height: 58,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: const Color(0xFFFFF6DF),
-                      border: Border.all(
-                          color: const Color(0xFFFF6818), width: 1.5),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(
-                        isLoggedIn && userName != null && userName.isNotEmpty
-                            ? userName.characters.first.toUpperCase()
-                            : 'G',
-                        style: GoogleFonts.poppins(
-                            fontSize: 23,
-                            fontWeight: FontWeight.w500,
-                            color: const Color(0xFFFF5900))),
-                  ),
-                  const SizedBox(width: 13),
-                  Expanded(
-                      child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                        Text(
-                            isLoggedIn
-                                ? (userName?.isNotEmpty == true
-                                    ? userName!
-                                    : 'My Profile'.tr)
-                                : 'guest'.tr,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
+                padding: const EdgeInsets.fromLTRB(20, 24, 18, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(children: [
+                      Container(
+                        width: 58,
+                        height: 58,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: const Color(0xFFFFF6DF),
+                          border: Border.all(
+                              color: const Color(0xFFFF6818), width: 1.5),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                            isLoggedIn &&
+                                    userName != null &&
+                                    userName.isNotEmpty
+                                ? userName.characters.first.toUpperCase()
+                                : 'G',
                             style: GoogleFonts.poppins(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w600,
+                                fontSize: 23,
+                                fontWeight: FontWeight.w500,
                                 color: const Color(0xFFFF5900))),
-                        const SizedBox(height: 3),
-                        Text(isLoggedIn ? userMobileNumber ?? '' : 'login'.tr,
-                            style: GoogleFonts.poppins(
-                                fontSize: 12, color: const Color(0xFF77716B))),
-                      ])),
-                  const Icon(Icons.chevron_right,
-                      color: Color(0xFFA8A39D), size: 20),
-                ]),
+                      ),
+                      const SizedBox(width: 13),
+                      Expanded(
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                            Text(
+                                isLoggedIn
+                                    ? (userName?.isNotEmpty == true
+                                        ? userName!
+                                        : 'My Profile'.tr)
+                                    : 'guest'.tr,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.poppins(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w600,
+                                    color: const Color(0xFFFF5900))),
+                            const SizedBox(height: 3),
+                            Text(
+                                isLoggedIn
+                                    ? userMobileNumber ?? ''
+                                    : 'login'.tr,
+                                style: GoogleFonts.poppins(
+                                    fontSize: 12,
+                                    color: const Color(0xFF77716B))),
+                          ])),
+                      Container(
+                        width: 30,
+                        height: 30,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFFFEBDD),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.chevron_right,
+                            color: Color(0xFFFF5900), size: 22),
+                      ),
+                    ]),
+                  ],
+                ),
               ),
             ),
+            if (isLoggedIn) ...[
+              const SizedBox(height: 7),
+              Align(
+                  alignment: Alignment.centerLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 20),
+                    child: const _DrawerWalletRewards(),
+                  )),
+              const SizedBox(height: 7),
+            ],
             const Divider(height: 1, color: Color(0xFFF0EBE3)),
             Expanded(
                 child: ListView(
@@ -504,4 +532,75 @@ class SideDrawer extends StatelessWidget {
       tile,
     ]);
   }
+}
+
+class _DrawerWalletRewards extends StatefulWidget {
+  const _DrawerWalletRewards();
+
+  @override
+  State<_DrawerWalletRewards> createState() => _DrawerWalletRewardsState();
+}
+
+class _DrawerWalletRewardsState extends State<_DrawerWalletRewards> {
+  late final ProfileController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = Get.isRegistered<ProfileController>()
+        ? Get.find<ProfileController>()
+        : Get.put(ProfileController());
+    controller.fetchWalletRewards();
+  }
+
+  @override
+  Widget build(BuildContext context) => Obx(() {
+        final rewards = controller.walletRewards.value;
+        final label = rewards == null
+            ? controller.rewardsError.value.isNotEmpty
+                ? 'Rewards unavailable'
+                : 'Loading rewards...'
+            : '${rewards.rewardPoints == rewards.rewardPoints.roundToDouble() ? rewards.rewardPoints.toInt() : rewards.rewardPoints} points';
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFF5E8),
+            border: Border.all(color: const Color(0xFFFFE2C4)),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.stars_rounded,
+                  size: 15, color: Color(0xFFFF710B)),
+              const SizedBox(width: 4),
+              const Expanded(
+                child: Text(
+                  'Wallet & Rewards',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w500,
+                    color: Color(0xFF77716B),
+                  ),
+                ),
+              ),
+              // const SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFFFF5900),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      });
 }

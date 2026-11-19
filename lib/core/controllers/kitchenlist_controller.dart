@@ -7,6 +7,7 @@ import '../data/models/kitchenList_model.dart';
 import '../data/services/api_service.dart';
 import '../data/services/location_service.dart';
 import 'home_controller.dart';
+import '../utils/notification_helper.dart';
 
 class KitchenListController extends GetxController {
   var kitchens = <Datum>[].obs;
@@ -108,7 +109,7 @@ class KitchenListController extends GetxController {
       }
       page.value++;
     } catch (e) {
-      Get.snackbar('Error', ApiService.getErrorMessage(e));
+      NotificationHelper.show('Error', ApiService.getErrorMessage(e));
       logger.e("Error==>$e");
     } finally {
       isLoading.value = false;

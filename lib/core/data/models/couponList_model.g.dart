@@ -43,6 +43,7 @@ Datum _$DatumFromJson(Map<String, dynamic> json) => Datum(
           ? null
           : DateTime.parse(json['updated_at'] as String),
       customFields: json['custom_fields'] as List<dynamic>?,
+      isApplied: json['is_applied'] as bool? ?? false,
     );
 
 Map<String, dynamic> _$DatumToJson(Datum instance) => <String, dynamic>{
@@ -60,4 +61,5 @@ Map<String, dynamic> _$DatumToJson(Datum instance) => <String, dynamic>{
       'created_at': instance.createdAt?.toIso8601String(),
       'updated_at': instance.updatedAt?.toIso8601String(),
       'custom_fields': instance.customFields,
+      'is_applied': instance.isApplied,
     };

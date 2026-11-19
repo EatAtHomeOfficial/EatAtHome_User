@@ -21,9 +21,15 @@ import '../routes/app_router.dart';
 import '../config/app_config.dart';
 import '../utils/constants/app_color_constants.dart';
 import '../utils/widgets/locationList_modal.dart';
+import '../utils/subscription_pricing.dart';
+import '../utils/notification_helper.dart';
 
 class SubscriptionController extends GetxController
     with GetTickerProviderStateMixin {
+  double subscriptionDeliveryFee(SubscriptionPendingData subscription) =>
+      SubscriptionPricing.forSubscription(
+          subscription, subscriptionDetail.value?.data?.durationOptions ?? []);
+
   // ────── Screen 1 ──────
   var selectedType = ''.obs;
   var isPremiumEnabled = false.obs;
@@ -79,6 +85,19 @@ class SubscriptionController extends GetxController
 
   bool get hasMeals =>
       breakfastCount.value + lunchCount.value + dinnerCount.value > 0;
+
+  bool hasPendingMeals(SubscriptionPendingData subscription) =>
+      (int.tryParse(subscription.breakfastQuantity ?? '0') ?? 0) > 0 ||
+      (int.tryParse(subscription.lunchQuantity ?? '0') ?? 0) > 0 ||
+      (int.tryParse(subscription.dinnerQuantity ?? '0') ?? 0) > 0;
+
+  double _subscriptionGrandTotal(SubscriptionPendingData subscription) {
+    final subtotal = double.tryParse(subscription.totalAmount ?? '0') ?? 0;
+    final deliveryFee = subscriptionDeliveryFee(subscription);
+    final taxes = double.tryParse(subscription.taxes ?? '0') ?? 0;
+    final taxableBase = subtotal + deliveryFee;
+    return taxableBase + taxableBase * taxes;
+  }
 
   late TabController tabController;
   bool _isTabControllerDisposed = false;
@@ -208,7 +227,7 @@ class SubscriptionController extends GetxController
       }
     } catch (e) {
       logger.e("Plan fetch error: $e");
-      Get.snackbar("Error", "Failed to load subscription plans");
+      NotificationHelper.show("Error", "Failed to load subscription plans");
     } finally {
       isLoadingPlans.value = false;
     }
@@ -223,7 +242,7 @@ class SubscriptionController extends GetxController
       );
 
       if (response == null || response.data == null) {
-        Get.snackbar("Error", "Unable to load meals");
+        NotificationHelper.show("Error", "Unable to load meals");
         return;
       }
 
@@ -321,51 +340,11 @@ class SubscriptionController extends GetxController
   // Auto calculate end - Dynamic based on duration options
   DateTime calculateEndDate(DateTime start) {
     final options = subscriptionDetail.value?.data?.durationOptions;
-    int daysNeeded = 7; // default
-    bool isMonthly = false;
-
-    if (options != null && options.isNotEmpty) {
-      final selectedOption = options.firstWhereOrNull(
-        (opt) =>
-            opt.label?.toLowerCase() == selectedDuration.value.toLowerCase(),
-      );
-
-      if (selectedOption != null) {
-        // Use maxDays if available, otherwise use value or label to determine
-        if (selectedOption.maxDays != null && selectedOption.maxDays! > 0) {
-          daysNeeded = selectedOption.maxDays!;
-        } else {
-          // Fallback: try to parse from value or label
-          final label = selectedOption.label?.toLowerCase() ?? '';
-          final value = selectedOption.value?.toLowerCase() ?? '';
-
-          if (label.contains('monthly') || value.contains('monthly')) {
-            isMonthly = true;
-          } else if (label.contains('weekly') || value.contains('weekly')) {
-            daysNeeded = 7;
-          } else if (label.contains('day') || value.contains('day')) {
-            // Try to extract number of days (e.g., "0-3 days" -> 3)
-            final daysMatch = RegExp(r'(\d+)').firstMatch(label + value);
-            if (daysMatch != null) {
-              final days = int.tryParse(daysMatch.group(1) ?? '');
-              daysNeeded = (days != null && days > 0) ? days : 3;
-            } else {
-              daysNeeded = 3; // Default for "0-3 days"
-            }
-          }
-        }
-      }
-    }
-
-    // Handle monthly case
-    if (isMonthly) {
-      if (!excludeWeekends.value) {
-        // Base end date: 30 calendar days from start
-        return start.add(const Duration(days: 29));
-      }
-      // For monthly with excludeWeekends, count 30 working days
-      daysNeeded = 30;
-    }
+    final option = options?.firstWhereOrNull((option) =>
+        option.id == selectedDurationOptionId.value ||
+        option.label?.toLowerCase() == selectedDuration.value.toLowerCase());
+    final cycleDays = SubscriptionPricing.days(option: option);
+    final daysNeeded = cycleDays > 0 ? cycleDays : 7;
 
     // Handle all cases with excludeWeekends (non-monthly or monthly)
     if (excludeWeekends.value) {
@@ -564,7 +543,7 @@ class SubscriptionController extends GetxController
 
     final selectedAddressId = homeController.selectedAddressId.value;
     if (selectedAddressId == null || selectedAddressId <= 0) {
-      Get.snackbar('Error', 'Please select a delivery address');
+      NotificationHelper.show('Error', 'Please select a delivery address');
       showModalBottomSheet(
         context: context,
         isScrollControlled: true,
@@ -580,13 +559,13 @@ class SubscriptionController extends GetxController
     BuildContext context, {
     bool fromCart = false,
   }) async {
-    if (!hasMeals) {
-      Get.snackbar('Select Meals', 'Please select at least one meal quantity');
+    if (!hasMeals && !fromCart) {
+      NotificationHelper.show('Select Meals', 'Please select at least one meal quantity');
       return;
     }
 
     if (selectedDateRange.value == null) {
-      Get.snackbar('Select Dates', 'Please choose your subscription dates');
+      NotificationHelper.show('Select Dates', 'Please choose your subscription dates');
       return;
     }
 
@@ -597,7 +576,7 @@ class SubscriptionController extends GetxController
 
     final userId = _storageService.getUserId();
     if (userId == null) {
-      Get.snackbar('Not logged in', 'Please login to create a subscription');
+      NotificationHelper.show('Not logged in', 'Please login to create a subscription');
       return;
     }
 
@@ -637,6 +616,16 @@ class SubscriptionController extends GetxController
     final payload = <String, dynamic>{
       "plan_id": planId,
       "user_id": userId,
+      "delivery_fee": SubscriptionPricing.deliveryFee(
+          days: SubscriptionPricing.days(
+              option: subscriptionDetail.value?.data?.durationOptions
+                  ?.firstWhereOrNull((option) => option.id == durationOptionId),
+              start: start,
+              end: end,
+              excludeWeekends: excludeWeekends.value),
+          breakfast: breakfastCount.value,
+          lunch: lunchCount.value,
+          dinner: dinnerCount.value),
       if (existingSubscriptionId != null) "id": existingSubscriptionId,
       if (existingSubscriptionId != null)
         "subscription_id": existingSubscriptionId,
@@ -674,7 +663,7 @@ class SubscriptionController extends GetxController
       Get.back(); // close loader
 
       if (response != null && response.success) {
-        Get.snackbar(
+        NotificationHelper.show(
             'Success',
             response.message.isNotEmpty
                 ? response.message
@@ -684,6 +673,9 @@ class SubscriptionController extends GetxController
           await fetchPendingSubscription();
           setEditMode(false);
           update();
+          if (!hasMeals) {
+            Get.offNamed(AppRoutes.subscriptionMeal);
+          }
         } else {
           // Navigate to subscription cart after successful creation
           Get.toNamed(AppRoutes.subscriptionCart);
@@ -691,7 +683,7 @@ class SubscriptionController extends GetxController
       } else {
         final errorMsg = response?.message ?? 'Failed to create subscription';
         logger.e("Subscription creation failed: $errorMsg");
-        Get.snackbar('Error', errorMsg);
+        NotificationHelper.show('Error', errorMsg);
       }
     } catch (e) {
       Get.back();
@@ -709,7 +701,7 @@ class SubscriptionController extends GetxController
         errorMessage = 'Server error. Please try again later.';
       }
 
-      Get.snackbar('Error', errorMessage);
+      NotificationHelper.show('Error', errorMessage);
     }
   }
 
@@ -734,7 +726,7 @@ class SubscriptionController extends GetxController
       }
     } catch (e) {
       logger.e("Error fetching pending subscription: $e");
-      Get.snackbar('Error', 'Failed to load subscription cart');
+      NotificationHelper.show('Error', 'Failed to load subscription cart');
     } finally {
       isLoadingPendingSubscription.value = false;
     }
@@ -746,13 +738,27 @@ class SubscriptionController extends GetxController
   Future<void> initiateSubscriptionPayment(BuildContext context) async {
     final subscription = pendingSubscription.value;
     if (subscription == null) {
-      Get.snackbar('Error', 'No subscription found');
+      NotificationHelper.show('Error', 'No subscription found');
+      return;
+    }
+
+    if (!hasPendingMeals(subscription)) {
+      NotificationHelper.show('Select Meals', 'Please select at least one meal quantity');
+      Get.offNamed(AppRoutes.subscriptionMeal);
+      return;
+    }
+
+    final grandTotal = _subscriptionGrandTotal(subscription);
+    if (!grandTotal.isFinite || grandTotal <= 0) {
+      NotificationHelper.show(
+          'Invalid Amount', 'Please update your subscription before payment');
+      setEditMode(true);
       return;
     }
 
     final userId = _storageService.getUserId();
     if (userId == null) {
-      Get.snackbar('Error', 'User not logged in');
+      NotificationHelper.show('Error', 'User not logged in');
       return;
     }
 
@@ -781,7 +787,7 @@ class SubscriptionController extends GetxController
           orderResponse['success'] != true ||
           orderResponse['order_id'] == null) {
         logger.e('Failed to create subscription order');
-        Get.snackbar(
+        NotificationHelper.show(
             'Error', orderResponse?['message'] ?? 'Failed to create order');
         _showFailurePopup(context, () => initiateSubscriptionPayment(context));
         return;
@@ -791,23 +797,19 @@ class SubscriptionController extends GetxController
       logger.i('Subscription order created successfully: ID $orderId');
 
       // Navigate to payment gateway
-      if (APIConfig.countryCode == 'IN') {
-        await _initiateCashfreePayment(
-          context,
-          orderId,
-          subscription,
-          userId: userId,
-          planId: planId,
-          userInstruction: userInstruction,
-          allowRetryOnOrderExists: true,
-        );
-      } else {
-        Get.snackbar('Error', 'Payment gateway not configured for this region');
-      }
+      await _initiateCashfreePayment(
+        context,
+        orderId,
+        subscription,
+        userId: userId,
+        planId: planId,
+        userInstruction: userInstruction,
+        allowRetryOnOrderExists: true,
+      );
     } catch (e) {
       Get.back();
       logger.e('Error creating subscription order: $e');
-      Get.snackbar('Error', 'An error occurred while creating order');
+      NotificationHelper.show('Error', 'An error occurred while creating order');
       _showFailurePopup(context, () => initiateSubscriptionPayment(context));
     }
   }
@@ -822,15 +824,13 @@ class SubscriptionController extends GetxController
     bool allowRetryOnOrderExists = false,
   }) async {
     try {
-      final totalAmount =
-          double.tryParse(subscription.totalAmount ?? '0') ?? 0.0;
-      final deliveryFee =
-          double.tryParse(subscription.deliveryFee ?? '0') ?? 0.0;
-      final taxes = double.tryParse(subscription.taxes ?? '0') ?? 0.0;
-      final taxableBase = totalAmount + deliveryFee;
-      final taxAmount = taxableBase * taxes;
-      final grandTotal = taxableBase + taxAmount;
-      // final grandTotal = totalAmount + deliveryFee + taxes;
+      final grandTotal = _subscriptionGrandTotal(subscription);
+      if (!grandTotal.isFinite || grandTotal <= 0) {
+        NotificationHelper.show(
+            'Invalid Amount', 'Please update your subscription before payment');
+        setEditMode(true);
+        return;
+      }
 
       final cashfreePayload = {
         "order_amount": grandTotal,
@@ -891,8 +891,15 @@ class SubscriptionController extends GetxController
         }
 
         logger.e('Failed to create Cashfree session');
-        Get.snackbar('Error', 'Failed to create payment session');
-        _showFailurePopup(context, () => initiateSubscriptionPayment(context));
+        if (sessionResponse?['code'] == 'order_amount_invalid') {
+          NotificationHelper.show('Invalid Amount',
+              'Your subscription total is invalid. Please update your meals.');
+          setEditMode(true);
+        } else {
+          NotificationHelper.show('Error', 'Failed to create payment session');
+          _showFailurePopup(
+              context, () => initiateSubscriptionPayment(context));
+        }
         return;
       }
 
@@ -926,13 +933,17 @@ class SubscriptionController extends GetxController
       final cfPaymentGatewayService = CFPaymentGatewayService();
       cfPaymentGatewayService.setCallback(
         (String orderId) {
-          logger.i('Cashfree payment verified for order: $orderId');
+          final paymentResponse = {
+            'status': 'success',
+            'order_id': orderId,
+          };
+          logger.i('Cashfree SDK success callback response: $paymentResponse');
           _verifySubscriptionPaymentStatus(context, orderId);
         },
         (error, String orderId) {
           logger.e(
               'Cashfree payment error: ${error.getMessage()} for order: $orderId');
-          Get.snackbar('Error', 'Payment failed: ${error.getMessage()}');
+          NotificationHelper.show('Error', 'Payment failed: ${error.getMessage()}');
           _showFailurePopup(
               context, () => initiateSubscriptionPayment(context));
         },
@@ -942,12 +953,12 @@ class SubscriptionController extends GetxController
         await cfPaymentGatewayService.doPayment(cfDropCheckoutPayment);
       } on CFException catch (e) {
         logger.e('Cashfree payment exception: ${e.message}');
-        Get.snackbar('Error', 'Payment failed: ${e.message}');
+        NotificationHelper.show('Error', 'Payment failed: ${e.message}');
         _showFailurePopup(context, () => initiateSubscriptionPayment(context));
       }
     } catch (e) {
       logger.e('Error initiating Cashfree payment: $e');
-      Get.snackbar('Error', 'An error occurred during payment');
+      NotificationHelper.show('Error', 'An error occurred during payment');
       _showFailurePopup(context, () => initiateSubscriptionPayment(context));
     }
   }
@@ -984,7 +995,7 @@ class SubscriptionController extends GetxController
       }
     } catch (e) {
       logger.e('Error verifying subscription payment status: $e');
-      Get.snackbar('Error', 'Failed to verify payment status');
+      NotificationHelper.show('Error', 'Failed to verify payment status');
       _showFailurePopup(context, () => initiateSubscriptionPayment(context));
     }
   }
@@ -1092,11 +1103,11 @@ class SubscriptionController extends GetxController
         logger.i("Subscription orders fetched successfully");
       } else {
         logger.e("Failed to fetch subscription orders");
-        Get.snackbar('Error', 'Failed to load subscription orders');
+        NotificationHelper.show('Error', 'Failed to load subscription orders');
       }
     } catch (e) {
       logger.e("Error fetching subscription orders: $e");
-      Get.snackbar('Error', 'Failed to load subscription orders');
+      NotificationHelper.show('Error', 'Failed to load subscription orders');
     } finally {
       isLoadingMyOrders.value = false;
     }

@@ -17,13 +17,17 @@ class ExclusiveKitchensSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // if (!controller.isLoggedIn) {
+    //   return const SizedBox.shrink();
+    // }
+
     return Obx(() {
       if (controller.isLoading.value || controller.exclusiveKitchens.isEmpty) {
         return const SizedBox.shrink();
       }
       return Container(
         margin: const EdgeInsets.only(top: 6, bottom: 18),
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(26),
           gradient: const LinearGradient(
@@ -33,7 +37,7 @@ class ExclusiveKitchensSection extends StatelessWidget {
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -41,7 +45,7 @@ class ExclusiveKitchensSection extends StatelessWidget {
                       const Icon(Icons.auto_awesome, size: 16, color: gold),
                       const SizedBox(width: 9),
                       Expanded(
-                          child: Text('Exclusive Kitchens',
+                          child: Text('Exclusive Kitchen\'s',
                               style: GoogleFonts.dmSerifDisplay(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w900,
@@ -68,13 +72,12 @@ class ExclusiveKitchensSection extends StatelessWidget {
 
   Widget _kitchen(RestaurantElement kitchen) {
     final image = kitchen.media.firstOrNull?.url ?? '';
-    final rating = kitchen.customRate?.isNotEmpty == true
-        ? kitchen.customRate
-        : kitchen.rate;
+    final eta = '45 min';
     return Material(
-      color: const Color(0xFFFFFBF2),
+      color: Colors.transparent,
       borderRadius: BorderRadius.circular(18),
       clipBehavior: Clip.antiAlias,
+      elevation: 10,
       child: InkWell(
         onTap: kitchen.id == null
             ? null
@@ -87,89 +90,108 @@ class ExclusiveKitchensSection extends StatelessWidget {
                             kitchen.longitude!, kitchen.name ?? ''),
                 });
               },
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(
-              child: Stack(fit: StackFit.expand, children: [
-            CachedNetworkImage(
-                imageUrl: image,
-                fit: BoxFit.cover,
-                placeholder: (_, __) =>
-                    Container(color: const Color(0xFFDDE4D9)),
-                errorWidget: (_, __, ___) => Container(
-                    color: const Color(0xFFDDE4D9),
-                    child:
-                        const Icon(Icons.restaurant, color: forest, size: 42))),
-            const DecoratedBox(
-                decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Colors.transparent, Color(0x77000000)]))),
-            Positioned(
-                left: 12,
-                top: 12,
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                  decoration: BoxDecoration(
-                      color: gold, borderRadius: BorderRadius.circular(7)),
-                  child: Text('EXCLUSIVE',
-                      style: GoogleFonts.poppins(
-                          fontSize: 9,
-                          letterSpacing: 1,
-                          color: forest,
-                          fontWeight: FontWeight.w600)),
-                )),
-            if (rating != null && rating.isNotEmpty)
+        child: Ink(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color.fromARGB(255, 247, 247, 246),
+                Color.fromARGB(255, 239, 226, 205),
+              ],
+            ),
+          ),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+                child: Stack(fit: StackFit.expand, children: [
+              CachedNetworkImage(
+                  imageUrl: image,
+                  fit: BoxFit.cover,
+                  // placeholder: (_, __) =>
+                  //     Container(color: const Color(0xFFDDE4D9)),
+                  errorWidget: (_, __, ___) => Container(
+                      color: const Color(0xFFDDE4D9),
+                      child: const Icon(Icons.restaurant,
+                          color: forest, size: 42))),
+              // const DecoratedBox(
+              //     decoration: BoxDecoration(
+              //         gradient: LinearGradient(
+              //             begin: Alignment.topCenter,
+              //             end: Alignment.bottomCenter,
+              //             colors: [Colors.transparent, Color(0x77000000)]))),
               Positioned(
-                  right: 12,
-                  bottom: 12,
+                  left: 12,
+                  top: 12,
                   child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 7, vertical: 4),
-                      decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(8)),
-                      child: Row(children: [
-                        const Icon(Icons.star_rounded,
-                            size: 14, color: Color(0xFFD99822)),
-                        const SizedBox(width: 3),
-                        Text(rating,
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                    decoration: BoxDecoration(
+                        color: gold, borderRadius: BorderRadius.circular(7)),
+                    child: Text('EXCLUSIVE',
+                        style: GoogleFonts.poppins(
+                            fontSize: 9,
+                            letterSpacing: 1,
+                            color: forest,
+                            fontWeight: FontWeight.w600)),
+                  )),
+            ])),
+            Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(children: [
+                  Expanded(
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                        Text(kitchen.name ?? 'Home Kitchen',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.poppins(
-                                fontSize: 11, fontWeight: FontWeight.w600))
-                      ]))),
-          ])),
-          Padding(
-              padding: const EdgeInsets.all(14),
-              child: Row(children: [
-                Expanded(
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                      Text(kitchen.name ?? 'Home Kitchen',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.poppins(
-                              fontSize: 14,
-                              color: forest,
-                              fontWeight: FontWeight.w600)),
-                      const SizedBox(height: 4),
-                      Text(
-                          kitchen.city?.isNotEmpty == true
-                              ? kitchen.city!
-                              : 'Explore the menu',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.poppins(
-                              fontSize: 11, color: const Color(0xFF858778))),
-                    ])),
-                const SizedBox(width: 8),
-                const CircleAvatar(
-                    radius: 17,
-                    backgroundColor: forest,
-                    child: Icon(Icons.arrow_forward, size: 17, color: gold)),
-              ])),
-        ]),
+                                fontSize: 14,
+                                color: forest,
+                                fontWeight: FontWeight.w600)),
+                        const SizedBox(height: 4),
+                        Row(children: [
+                          const Icon(Icons.location_on_outlined,
+                              size: 12, color: Color(0xFF858778)),
+                          const SizedBox(width: 3),
+                          Text(
+                              kitchen.city?.isNotEmpty == true
+                                  ? kitchen.city!
+                                  : 'Explore the menu',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.poppins(
+                                  fontSize: 11,
+                                  color: const Color(0xFF858778))),
+                          const SizedBox(width: 10),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                                color: forest,
+                                borderRadius: BorderRadius.circular(20)),
+                            child: Row(children: [
+                              const Icon(Icons.delivery_dining,
+                                  size: 12, color: gold),
+                              const SizedBox(width: 4),
+                              Text(eta,
+                                  style: GoogleFonts.poppins(
+                                      fontSize: 10,
+                                      color: gold,
+                                      fontWeight: FontWeight.w600)),
+                            ]),
+                          ),
+                        ]),
+                      ])),
+                  const SizedBox(width: 8),
+                  const CircleAvatar(
+                      radius: 17,
+                      backgroundColor: forest,
+                      child: Icon(Icons.arrow_forward, size: 17, color: gold)),
+                ])),
+          ]),
+        ),
       ),
     );
   }
@@ -235,7 +257,7 @@ class _ExclusiveCarouselState extends State<_ExclusiveCarousel> {
             itemCount: widget.kitchens.length,
             onPageChanged: (index) => setState(() => current = index),
             itemBuilder: (_, index) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
               child: widget.cardBuilder(widget.kitchens[index]),
             ),
           ),
@@ -245,7 +267,7 @@ class _ExclusiveCarouselState extends State<_ExclusiveCarousel> {
           ],
         ]),
       ),
-      const SizedBox(height: 8),
+      // const SizedBox(height: 8),
       Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(
@@ -258,7 +280,7 @@ class _ExclusiveCarouselState extends State<_ExclusiveCarousel> {
                 onTap: () => goTo(index),
                 child: Padding(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 14),
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     width: current == index ? 22 : 7,

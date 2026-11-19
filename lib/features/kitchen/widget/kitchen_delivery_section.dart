@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 
 import '../../../../core/controllers/kitchenDetail_controller.dart';
 import '../../../../core/data/models/kitchen_detail_model.dart';
-import '../../../../core/utils/currency_helper.dart';
 
 class KitchenDeliverySection extends StatelessWidget {
   final KitchenController controller;
@@ -54,63 +53,62 @@ class KitchenDeliverySection extends StatelessWidget {
               //---------------------------------------
 
               SizedBox(
-                width: 80,
-                child: kitchenDistanceFuture != null
-                    ? Row(
-                        children: [
-                          const Icon(
-                            Icons.location_on_rounded,
-                            color: Color(0xFFF46A1A),
-                            size: 24,
-                          ),
-                          Expanded(
-                            child: FutureBuilder<String>(
-                              future: kitchenDistanceFuture,
-                              builder: (context, snapshot) {
-                                String distanceText;
-                                if (snapshot.connectionState ==
-                                    ConnectionState.waiting) {
-                                  distanceText = '...';
-                                } else if (snapshot.hasError) {
-                                  distanceText = 'N/A';
-                                } else {
-                                  distanceText = snapshot.data ?? 'N/A';
-                                }
-                                return Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      distanceText,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      "Away",
-                                      style: TextStyle(
-                                        color: Colors.grey.shade700,
-                                        fontSize: 10,
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              },
-                            ),
-                          ),
-                        ],
-                      )
-                    : _deliveryItem(
-                        icon: const Icon(
-                          Icons.location_on_rounded,
-                          color: Color(0xFFF46A1A),
-                          size: 24,
-                        ),
-                        titleWidget: const CurrencyAmount(amount: "30"),
-                        subtitle: "Delivery Fee",
+                  width: 80,
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.location_on_rounded,
+                        color: Color(0xFFF46A1A),
+                        size: 24,
                       ),
-              ),
+                      Expanded(
+                        child: FutureBuilder<String>(
+                          future: kitchenDistanceFuture,
+                          builder: (context, snapshot) {
+                            String distanceText;
+                            if (snapshot.connectionState ==
+                                ConnectionState.waiting) {
+                              distanceText = '...';
+                            } else if (snapshot.hasError) {
+                              distanceText = 'N/A';
+                            } else {
+                              distanceText = snapshot.data ?? 'N/A';
+                            }
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  distanceText,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  "Away",
+                                  style: TextStyle(
+                                    color: Colors.grey.shade700,
+                                    fontSize: 10,
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  )
+                  // : _deliveryItem(
+                  //     icon: const Icon(
+                  //       Icons.location_on_rounded,
+                  //       color: Color(0xFFF46A1A),
+                  //       size: 24,
+                  //     ),
+                  //     titleWidget: const CurrencyAmount(amount: "30"),
+                  //     subtitle: "Delivery Fee",
+                  //   ),
+                  ),
 
               _verticalDivider(),
 

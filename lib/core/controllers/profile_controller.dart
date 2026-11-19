@@ -6,8 +6,10 @@ import 'package:image_picker/image_picker.dart';
 import 'package:logger/logger.dart';
 
 import '../data/models/profile_model.dart';
+import '../data/models/wallet_rewards_model.dart';
 import '../data/services/api_service.dart';
 import '../data/services/storage_service.dart';
+import '../utils/notification_helper.dart';
 
 class ProfileController extends GetxController {
   final storageService = Get.find<StorageService>();
@@ -28,6 +30,23 @@ class ProfileController extends GetxController {
 
   Rx<File?> profileImage = Rx<File?>(null);
   RxString profileImageUrl = ''.obs;
+
+  final walletRewards = Rxn<WalletRewards>();
+  final isLoadingRewards = false.obs;
+  final rewardsError = ''.obs;
+
+  Future<void> fetchWalletRewards() async {
+    if (isLoadingRewards.value) return;
+    isLoadingRewards.value = true;
+    rewardsError.value = '';
+    try {
+      walletRewards.value = await apiService.getWalletRewards();
+    } catch (_) {
+      rewardsError.value = 'Unable to load your rewards. Please try again.';
+    } finally {
+      isLoadingRewards.value = false;
+    }
+  }
 
   final ImagePicker picker = ImagePicker();
 
@@ -105,7 +124,7 @@ class ProfileController extends GetxController {
       logger.e('Error fetching user profile: $e');
       // If API fails, try to load from storage
       _loadProfileFromStorage();
-      Get.snackbar('Error', 'Failed to load profile. Showing cached data.');
+      NotificationHelper.show('Error', 'Failed to load profile. Showing cached data.');
     } finally {
       isLoading.value = false;
     }
@@ -195,20 +214,20 @@ class ProfileController extends GetxController {
 
   Future<void> updateProfile() async {
     if (!await apiService.connectivityService.checkConnection()) {
-      Get.snackbar('Error', 'No internet connection');
+      NotificationHelper.show('Error', 'No internet connection');
       return;
     }
 
     final userId = storageService.getUserId();
     final apiToken = storageService.getUserToken();
     if (userId == null || apiToken == null) {
-      Get.snackbar('Error', 'User ID or API token not available');
+      NotificationHelper.show('Error', 'User ID or API token not available');
       return;
     }
 
     final name = nameController.text.trim();
     if (name.isEmpty) {
-      Get.snackbar('Error', 'Name is required');
+      NotificationHelper.show('Error', 'Name is required');
       return;
     }
 
@@ -259,17 +278,17 @@ class ProfileController extends GetxController {
           storageService.saveUserProfile(updatedProfile);
           await fetchUserProfile();
           isEditable.value = false;
-          Get.snackbar('Success', 'Profile updated successfully');
+          NotificationHelper.show('Success', 'Profile updated successfully');
         } else {
-          Get.snackbar('Error', 'Failed to update profile');
+          NotificationHelper.show('Error', 'Failed to update profile');
         }
       } else {
-        Get.snackbar('Error',
+        NotificationHelper.show('Error',
             response?['message']?.toString() ?? 'Failed to update profile');
       }
     } catch (e) {
       logger.e('Error updating profile: $e');
-      Get.snackbar('Error', 'Failed to update profile');
+      NotificationHelper.show('Error', 'Failed to update profile');
     } finally {
       isLoading.value = false;
     }

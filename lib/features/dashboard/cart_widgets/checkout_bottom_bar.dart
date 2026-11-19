@@ -93,7 +93,10 @@ class CheckoutBottomBar extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      "60 to 75 Mins",
+                      controller.enjoy.value == 2 &&
+                              controller.selectedPreOrderTime.value.isNotEmpty
+                          ? controller.selectedPreOrderTime.value
+                          : "60 to 75 Mins",
                       style: GoogleFonts.poppins(
                         fontSize: 10,
                         fontWeight: FontWeight.w700,
@@ -112,7 +115,11 @@ class CheckoutBottomBar extends StatelessWidget {
                 child: SizedBox(
                   height: 40,
                   child: ElevatedButton(
-                    onPressed: () => controller.initiatePayment(context),
+                    onPressed: controller.isUpdatingRewards.value ||
+                            controller.isLoading.value ||
+                            controller.rewardsNeedRefresh.value
+                        ? null
+                        : () => controller.initiatePayment(context),
                     style: ElevatedButton.styleFrom(
                       padding: EdgeInsets.zero,
                       elevation: 0,

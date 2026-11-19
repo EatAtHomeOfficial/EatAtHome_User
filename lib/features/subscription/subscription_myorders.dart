@@ -475,7 +475,7 @@ class SubscriptionMyorders extends StatelessWidget {
   String _getDurationLabel(String? durationOptionId) {
     switch (durationOptionId) {
       case '1':
-        return '0-3 days';
+        return '3 days';
       case '2':
         return 'Weekly';
       case '3':

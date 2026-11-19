@@ -36,8 +36,15 @@ class KitchenFoodCard extends StatelessWidget {
         // margin: const EdgeInsets.only(bottom: 18),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
           borderRadius: BorderRadius.circular(22),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color.fromARGB(255, 247, 247, 246),
+              Color.fromARGB(255, 239, 226, 205),
+            ],
+          ),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(.05),
@@ -49,43 +56,26 @@ class KitchenFoodCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            /// Restaurant Name
-            Text(
-              restaurant.name ?? "",
-              style: GoogleFonts.dmSerifDisplay(
-                fontSize: 20,
-                color: const Color(0xff2A2018),
-              ),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    restaurant.name ?? "",
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.dmSerifDisplay(
+                      fontSize: 20,
+                      color: const Color(0xff2A2018),
+                    ),
+                  ),
+                ),
+              ],
             ),
 
             const Gap(8),
 
-            /// Rating Row
             Row(
               children: [
-                const Icon(
-                  Icons.star_rounded,
-                  color: Colors.orange,
-                  size: 18,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  restaurant.rate ?? "4.5",
-                  style: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Container(
-                  width: 4,
-                  height: 4,
-                  decoration: const BoxDecoration(
-                    color: Colors.grey,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 6),
                 kitchenDistanceFuture != null
                     ? Row(
                         children: [

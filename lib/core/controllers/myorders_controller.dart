@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:logger/logger.dart';
 import '../../../core/data/services/api_service.dart';
 import '../../../core/data/models/orderlist_model.dart';
+import '../utils/notification_helper.dart';
 
 class MyOrdersController extends GetxController {
   final ApiService _apiService = Get.find<ApiService>();
@@ -51,11 +52,11 @@ class MyOrdersController extends GetxController {
         hasMoreOrders.value = response.data!.length == limit;
       } else {
         hasMoreOrders.value = false;
-        Get.snackbar('Info', response.message ?? 'No orders found');
+        NotificationHelper.show('Info', response.message ?? 'No orders found');
       }
     } catch (e) {
       logger.e('Error: $e');
-      Get.snackbar('Error', 'Failed to load orders');
+      NotificationHelper.show('Error', 'Failed to load orders');
     } finally {
       isLoading.value = false;
     }

@@ -9,6 +9,7 @@ import '../../../core/data/models/order_detail_model.dart';
 import '../../../core/routes/app_router.dart';
 import '../../../core/utils/currency_helper.dart';
 import '../../common/views/webview_screen.dart';
+import '../../../core/utils/notification_helper.dart';
 
 class OrderDetailsScreen extends StatefulWidget {
   const OrderDetailsScreen({Key? key}) : super(key: key);
@@ -77,7 +78,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       Freshchat.showConversations(
           filteredViewTitle: 'Premium Support', tags: ['premium']);
     } catch (_) {
-      Get.snackbar('Error', 'Failed to open support chat');
+      NotificationHelper.show('Error', 'Failed to open support chat');
     }
   }
 
@@ -321,7 +322,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12))),
-              onPressed: () => Get.toNamed(AppRoutes.kitchenList),
+              onPressed: () => Get.offNamed(AppRoutes.dashboard),
               icon: const Icon(Icons.restaurant, size: 17),
               label: const Text('Order From Other Home Kitchens',
                   style: TextStyle(fontSize: 12))),

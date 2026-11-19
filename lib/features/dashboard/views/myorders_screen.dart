@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:freshchat_sdk/freshchat_sdk.dart';
 import '../../../core/controllers/myorders_controller.dart';
 import '../../../core/data/models/orderlist_model.dart';
 import '../../../core/routes/app_router.dart';
 import '../../../core/utils/currency_helper.dart';
+import '../../../core/utils/notification_helper.dart';
 
 class MyOrderScreen extends StatefulWidget {
   const MyOrderScreen({Key? key}) : super(key: key);
@@ -38,6 +40,15 @@ class _MyOrderScreenState extends State<MyOrderScreen> {
           {Color color = const Color(0xFF343D50),
           FontWeight weight = FontWeight.w400}) =>
       GoogleFonts.poppins(fontSize: size, color: color, fontWeight: weight);
+
+  Future<void> _openSupport() async {
+    try {
+      Freshchat.showConversations(
+          filteredViewTitle: 'Premium Support', tags: ['premium']);
+    } catch (_) {
+      NotificationHelper.show('Error', 'Failed to open support chat');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -219,26 +230,47 @@ class _MyOrderScreenState extends State<MyOrderScreen> {
           const Divider(
               height: 1, indent: 14, endIndent: 14, color: Color(0xFFF4F1ED)),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-              TextButton(
-                onPressed: () => Get.toNamed(AppRoutes.orderDetail,
-                    parameters: {'orderId': order.id.toString()}),
-                child: Text('View',
-                    style: textStyle(12, color: orange, weight: FontWeight.w500)
-                        .copyWith(
-                            decoration: TextDecoration.underline,
-                            decorationColor: orange)),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: Colors.white,
+                      foregroundColor: orange,
+                      side: const BorderSide(color: Color(0xFFF0E9DF)),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 7),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
+                    ),
+                    onPressed: _openSupport,
+                    icon: const Icon(Icons.support_agent, size: 16),
+                    label:
+                        Text('Need Help?', style: textStyle(10, color: orange)),
+                  ),
+                ),
               ),
               TextButton(
-                onPressed: () => Get.toNamed(AppRoutes.orderDetail,
-                    parameters: {
-                      'orderId': order.id.toString(),
-                      'initialTab': '1'
-                    }),
-                child: Text('Track Order',
-                    style: textStyle(12, weight: FontWeight.w500)),
-              ),
+                  onPressed: () => Get.toNamed(AppRoutes.orderDetail,
+                      parameters: {'orderId': order.id.toString()}),
+                  child: Text('View',
+                      style:
+                          textStyle(12, color: orange, weight: FontWeight.w500)
+                              .copyWith(
+                                  decoration: TextDecoration.underline,
+                                  decorationColor: orange))),
+              TextButton(
+                  onPressed: () => Get.toNamed(AppRoutes.orderDetail,
+                          parameters: {
+                            'orderId': order.id.toString(),
+                            'initialTab': '1'
+                          }),
+                  child: Text('Track Order',
+                      style: textStyle(12, weight: FontWeight.w500))),
             ]),
           ),
         ]),

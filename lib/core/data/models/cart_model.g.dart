@@ -21,6 +21,10 @@ Map<String, dynamic> _$CartToJson(Cart instance) => <String, dynamic>{
     };
 
 Data _$DataFromJson(Map<String, dynamic> json) => Data(
+      rewardSummary: json['reward_summary'] == null
+          ? null
+          : RewardSummary.fromJson(
+              json['reward_summary'] as Map<String, dynamic>),
       items: (json['items'] as List<dynamic>)
           .map((e) => Item.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -56,6 +60,7 @@ Map<String, dynamic> _$DataToJson(Data instance) => <String, dynamic>{
       'delivery_slots': instance.deliverySlots,
       'average_preparation_time': instance.averagePreparationTime,
       'is_hrs': instance.isHrs,
+      'reward_summary': instance.rewardSummary,
     };
 
 Coupon _$CouponFromJson(Map<String, dynamic> json) => Coupon(
@@ -173,4 +178,27 @@ Map<String, dynamic> _$RestaurantToJson(Restaurant instance) =>
       'rate': instance.rate,
       'custom_fields': instance.customFields,
       'media': instance.media,
+    };
+
+RewardSummary _$RewardSummaryFromJson(Map<String, dynamic> json) =>
+    RewardSummary(
+      isSystemEnabled: json['is_system_enabled'] as bool?,
+      availablePoints: (json['available_points'] as num?)?.toInt(),
+      appliedPoints: (json['applied_points'] as num?)?.toInt(),
+      rewardDiscountAmount:
+          (json['reward_discount_amount'] as num?)?.toDouble(),
+      canRedeem: json['can_redeem'] as bool?,
+      minOrderRequired: (json['min_order_required'] as num?)?.toDouble(),
+      pointToInrRate: (json['point_to_inr_rate'] as num?)?.toDouble(),
+    );
+
+Map<String, dynamic> _$RewardSummaryToJson(RewardSummary instance) =>
+    <String, dynamic>{
+      'is_system_enabled': instance.isSystemEnabled,
+      'available_points': instance.availablePoints,
+      'applied_points': instance.appliedPoints,
+      'reward_discount_amount': instance.rewardDiscountAmount,
+      'can_redeem': instance.canRedeem,
+      'min_order_required': instance.minOrderRequired,
+      'point_to_inr_rate': instance.pointToInrRate,
     };

@@ -118,6 +118,20 @@ class _MyAppState extends State<MyApp> {
           theme: ThemeData(
             primarySwatch: Colors.orange,
             visualDensity: VisualDensity.adaptivePlatformDensity,
+            snackBarTheme: SnackBarThemeData(
+              behavior: SnackBarBehavior.floating,
+              backgroundColor: const Color(0xFFFFFCF7),
+              contentTextStyle: const TextStyle(
+                color: Color(0xFF332D28),
+                fontSize: 14,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: const BorderSide(color: Color(0x1AFB5600)),
+              ),
+              insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+              elevation: 8,
+            ),
           ),
           navigatorObservers: <NavigatorObserver>[_firebaseObserver],
           // Localization support

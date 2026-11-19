@@ -27,11 +27,9 @@ class RegisterScreen extends StatelessWidget {
             width: double.infinity,
             height: double.infinity,
           ),
-          Positioned(
-            top: 0,
-            right: 0,
-            left: 0,
-            child: Padding(
+          Positioned.fill(
+            child: SingleChildScrollView(
+                child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Form(
                 key: _formKey,
@@ -39,7 +37,7 @@ class RegisterScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Gap(250),
+                    SizedBox(height: MediaQuery.sizeOf(context).height * 0.18),
                     Center(
                       child: Image.asset(
                         'assets/img/HOME-FOOD-LOGO1.png',
@@ -61,6 +59,14 @@ class RegisterScreen extends StatelessWidget {
                       validator: (value) =>
                           authController.validatePhoneNumber(value),
                       maxLength: 10,
+                    ),
+                    Gap(12),
+                    CustomTextFormField(
+                      controller: authController.referralCodeController,
+                      hintText: 'Referral Code (Optional)'.tr,
+                      prefixIcon: Icon(Icons.card_giftcard,
+                          color: AppColors.primaryColororange),
+                      keyboardType: TextInputType.text,
                     ),
                     Gap(20),
                     Obx(
@@ -109,7 +115,7 @@ class RegisterScreen extends StatelessWidget {
                   ],
                 ),
               ),
-            ),
+            )),
           ),
         ],
       ),

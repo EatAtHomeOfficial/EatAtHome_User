@@ -1,0 +1,7 @@
+node_modules/
+.auth/
+debug/
+
+# Media you attach to posts should not be committed by default.
+content/images/*
+!content/images/.gitkeep

@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:logger/web.dart';
 import '../../../core/controllers/dashboard_controller.dart';
 import '../../../core/controllers/home_controller.dart';
+import '../../../core/controllers/order_status_controller.dart';
 import '../../../core/data/services/location_service.dart';
 import '../../../core/routes/app_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -24,10 +25,48 @@ import '../widgets/kitchen_food_card.dart';
 import '../widgets/orderTabs_widget.dart';
 import 'drawer.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   final int initialIndex;
   HomeScreen({Key? key, required this.initialIndex}) : super(key: key);
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  late final DashboardController _dashboardController;
+  late final ScrollController _scrollController;
+  double _lastOffset = 0.0;
+
+  @override
+  void initState() {
+    super.initState();
+    _dashboardController = Get.find<DashboardController>();
+    _scrollController = ScrollController()..addListener(_handleScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _handleScroll() {
+    if (_dashboardController.currentIndex.value != 1) return;
+
+    final currentOffset = _scrollController.offset;
+    final scrollDelta = currentOffset - _lastOffset;
+    if (scrollDelta.abs() <= 10) return;
+
+    if (scrollDelta > 0 && currentOffset > 50) {
+      _dashboardController.updateBottomBarVisibility(false);
+    } else if (scrollDelta < 0 || currentOffset <= 50) {
+      _dashboardController.updateBottomBarVisibility(true);
+    }
+
+    _lastOffset = currentOffset;
+  }
 
   void _showAddressModal(BuildContext context) {
     final controller = Get.find<HomeController>();
@@ -42,64 +81,40 @@ class HomeScreen extends StatelessWidget {
 
   void _openEndDrawer() {
     Logger().i("Opening end drawer");
-    _scaffoldKey.currentState?.openEndDrawer();
+    FocusManager.instance.primaryFocus?.unfocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _scaffoldKey.currentState?.openEndDrawer();
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     //  final controller = Get.find<HomeController>();
-    Logger().i('Initial index received: $initialIndex');
+    Logger().i('Initial index received: ${widget.initialIndex}');
 
     // Check if controller already exists, if so update the tab index, otherwise create it
     late HomeController controller;
     if (Get.isRegistered<HomeController>()) {
       controller = Get.find<HomeController>();
       // Update the initial tab if it's different from current
-      if (controller.initialTab != initialIndex) {
-        controller.initialTab = initialIndex;
-        controller.setInitialIndex(initialIndex);
+      if (controller.initialTab != widget.initialIndex) {
+        controller.initialTab = widget.initialIndex;
+        controller.setInitialIndex(widget.initialIndex);
       }
     } else {
-      controller =
-          Get.put(HomeController(initialTab: initialIndex), permanent: true);
+      controller = Get.put(HomeController(initialTab: widget.initialIndex),
+          permanent: true);
     }
 
-    final DashboardController dashboardController =
-        Get.find<DashboardController>();
+    final OrderStatusController orderStatusController =
+        Get.find<OrderStatusController>();
     final LocationService locationService = Get.find<LocationService>();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (Get.isRegistered<HomeController>()) {
         controller.fetchAddresses();
-      }
-    });
-
-    final ScrollController scrollController = ScrollController();
-
-    // Track scroll direction to hide/show BottomAppBar
-    double lastOffset = 0.0;
-    scrollController.addListener(() {
-      if (dashboardController.currentIndex.value == 1) {
-        final currentOffset = scrollController.offset;
-        final scrollDelta = currentOffset - lastOffset;
-
-        // Only update if scroll movement is significant
-        if (scrollDelta.abs() > 10) {
-          // Scrolling down (positive delta) - hide bottom bar after threshold
-          if (scrollDelta > 0 && currentOffset > 50) {
-            dashboardController.updateBottomBarVisibility(false);
-          }
-          // Scrolling up (negative delta) - show bottom bar immediately
-          else if (scrollDelta < 0) {
-            dashboardController.updateBottomBarVisibility(true);
-          }
-          // At the top - always show
-          else if (currentOffset <= 50) {
-            dashboardController.updateBottomBarVisibility(true);
-          }
-
-          lastOffset = currentOffset;
-        }
       }
     });
 
@@ -124,7 +139,7 @@ class HomeScreen extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: SingleChildScrollView(
-                controller: scrollController,
+                controller: _scrollController,
                 physics: const BouncingScrollPhysics(),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -230,7 +245,11 @@ class HomeScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                    ExclusiveKitchensSection(controller: controller),
+                    Obx(
+                      () => controller.currentTabIndex.value == 0
+                          ? ExclusiveKitchensSection(controller: controller)
+                          : const SizedBox.shrink(),
+                    ),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
@@ -305,7 +324,7 @@ class HomeScreen extends StatelessWidget {
                               restaurant: restaurant,
                               deliveryTimeLabel:
                                   controller.currentTabIndex.value == 0
-                                      ? '60-70 mins'
+                                      ? '60-75 mins'
                                       : controller.selectedDay.value == 'Today'
                                           ? '3 hrs'
                                           : 'Next day',
@@ -320,15 +339,138 @@ class HomeScreen extends StatelessWidget {
                         );
                       },
                     ),
-                    Gap(20), // bottom breathing room
+                    Obx(
+                      () => SizedBox(
+                        height: _shouldShowOrderStatus(orderStatusController)
+                            ? 108
+                            : 20,
+                      ),
+                    ),
                   ],
                 ),
+              ),
+            ),
+          ),
+          Obx(
+            () => Positioned(
+              left: 16,
+              right: 16,
+              bottom: _dashboardController.isBottomBarVisible.value ? 60 : 0,
+              child: SafeArea(
+                top: false,
+                child: Obx(() {
+                  if (!_shouldShowOrderStatus(orderStatusController)) {
+                    return const SizedBox.shrink();
+                  }
+
+                  final order = orderStatusController.latestOrder!;
+                  final status = orderStatusController
+                          .getStatusNameById(order.orderStatusId) ??
+                      'Processing';
+
+                  return Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: () => Get.toNamed(
+                        AppRoutes.orderDetail,
+                        parameters: {'orderId': order.id.toString()},
+                      ),
+                      child: Container(
+                        padding: const EdgeInsets.fromLTRB(14, 12, 4, 12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFFCF7),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: const Color(0xFFF4E9DD)),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x1ABB7733),
+                              blurRadius: 16,
+                              offset: Offset(0, 5),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 42,
+                              height: 42,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFFF0E5),
+                                borderRadius: BorderRadius.circular(13),
+                              ),
+                              child: const Icon(
+                                Icons.receipt_long_rounded,
+                                color: Color(0xFFFF5900),
+                                size: 22,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'Order #${order.id}',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                      color: const Color(0xFF343D50),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    status,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: const Color(0xFFFF5900),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              size: 14,
+                              color: Color(0xFF969AA4),
+                            ),
+                            IconButton(
+                              tooltip: 'Dismiss order status',
+                              visualDensity: VisualDensity.compact,
+                              onPressed: orderStatusController.closeOrder,
+                              icon: const Icon(
+                                Icons.close_rounded,
+                                size: 19,
+                                color: Color(0xFF969AA4),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                }),
               ),
             ),
           ),
         ],
       ),
     );
+  }
+
+  bool _shouldShowOrderStatus(OrderStatusController controller) {
+    if (!controller.hasActiveOrders) return false;
+
+    final order = controller.latestOrder;
+    if (order == null) return false;
+
+    final status =
+        controller.getStatusNameById(order.orderStatusId)?.trim().toLowerCase();
+    return status != 'cancel' && status != 'cancelled';
   }
 }
 

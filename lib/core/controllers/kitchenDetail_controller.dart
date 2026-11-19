@@ -18,6 +18,7 @@ import '../routes/app_router.dart';
 import '../utils/constants/app_color_constants.dart';
 import 'dashboard_controller.dart';
 import 'home_controller.dart';
+import '../utils/notification_helper.dart';
 
 class KitchenController extends GetxController
     with GetTickerProviderStateMixin {
@@ -273,7 +274,7 @@ class KitchenController extends GetxController
         await checkDeliveryRange();
       }
     } catch (e) {
-      Get.snackbar('Error', 'Failed to load kitchen details');
+      NotificationHelper.show('Error', 'Failed to load kitchen details');
       Logger().e(e.toString());
     } finally {
       // CHANGE: Set isKitchenLoading to false after fetch completes
@@ -549,7 +550,8 @@ class KitchenController extends GetxController
         foodsByCategory[categoryId] = [];
       }
     } catch (e) {
-      Get.snackbar('Error', 'Failed to load foods for category $categoryId');
+      NotificationHelper.show(
+          'Error', 'Failed to load foods for category $categoryId');
       Logger()
           .e('Error fetching foods for category $categoryId: ${e.toString()}');
       foodsByCategory[categoryId] = [];
@@ -666,7 +668,7 @@ class KitchenController extends GetxController
     }
 
     if (tab == null) {
-      Get.snackbar('Error', 'Category not found');
+      NotificationHelper.show('Error', 'Category not found');
       Logger().e('Category not found: $categoryId');
       return;
     }
@@ -841,6 +843,18 @@ class KitchenController extends GetxController
   Future<void> navigateToCart() async {
     final dashboardController = Get.find<DashboardController>();
 
+    if (Get.currentRoute == AppRoutes.kitchenDetail) {
+      final routeArguments = Get.arguments;
+      dashboardController.setCartReturnTarget(
+        route: AppRoutes.kitchenDetail,
+        arguments: routeArguments is Map
+            ? Map<String, dynamic>.from(routeArguments)
+            : <String, dynamic>{},
+      );
+    } else {
+      dashboardController.clearCartReturnTarget();
+    }
+
     // Ensure we return to the dashboard screen (if we're on a pushed detail route)
     // before switching to the cart tab.
     if (Get.currentRoute != AppRoutes.dashboard) {
@@ -855,8 +869,13 @@ class KitchenController extends GetxController
   /// Returns `true` if every item was successfully added. The caller can
   /// react (e.g. navigate to cart) only on success.
   Future<bool> addToCart() async {
+    if (!storageService.isLoggedIn()) {
+      NotificationHelper.showLoginRequired();
+      return false;
+    }
+
     if (quantities.isEmpty) {
-      Get.snackbar('Error', 'Cart is empty');
+      NotificationHelper.show('Error', 'Cart is empty');
       return false;
     }
 
@@ -877,7 +896,7 @@ class KitchenController extends GetxController
     if (currentKitchenId != null && currentKitchenId != kitchenId.toString()) {
       final success = await apiService.removeAllCartItems();
       if (!success) {
-        Get.snackbar(
+        NotificationHelper.show(
           'Error',
           'Failed to clear previous cart items',
           mainButton: TextButton(
@@ -974,18 +993,15 @@ class KitchenController extends GetxController
       // Store the count of successfully added items
       addedItemsCount.value = addedItems;
 
-      Get.snackbar('${"Success".tr}',
-          '$addedItems ${"item".tr}${addedItems == 1 ? '' : 's'} ${"added to cart".tr}');
       showGoToCart.value = true;
 
       // Navigate to cart once after all items have been added successfully.
       navigateToCart();
       return true;
     } else {
-      Get.snackbar(
+      NotificationHelper.show(
         'Error',
         'Failed to add ${failedFoodIds.length} item${failedFoodIds.length == 1 ? '' : 's'} (ID${failedFoodIds.length == 1 ? '' : 's'}: ${failedFoodIds.join(', ')})',
-        snackPosition: SnackPosition.TOP,
         duration: Duration(seconds: 5),
         mainButton: TextButton(
           onPressed: () => addToCart(),
@@ -1016,7 +1032,8 @@ class KitchenController extends GetxController
       // Revert on failure
       favorites[foodId] = isCurrentlyFavorite;
       favorites.refresh();
-      Get.snackbar('Error', 'Failed to update favorite status for food');
+      NotificationHelper.show(
+          'Error', 'Failed to update favorite status for food');
       Logger().e('Failed to update favorite for foodId $foodId');
     }
   }
@@ -1027,11 +1044,11 @@ class KitchenController extends GetxController
     isKitchenFavorite.value = !wasFavorite;
     final success = await apiService.favoriteKitchen(kitchenId);
     if (success) {
-      Get.snackbar('Success', 'Kitchen added to favorites');
+      NotificationHelper.show('Success', 'Kitchen added to favorites');
       Logger().i('Kitchen $kitchenId favorited');
     } else {
       isKitchenFavorite.value = wasFavorite;
-      Get.snackbar('Error', 'Failed to favorite kitchen');
+      NotificationHelper.show('Error', 'Failed to favorite kitchen');
       Logger().e('Failed to favorite kitchen $kitchenId');
     }
   }

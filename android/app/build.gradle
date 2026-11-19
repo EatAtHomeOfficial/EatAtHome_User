@@ -106,8 +106,6 @@ dependencies {
     implementation 'androidx.browser:browser:1.4.0'
     implementation 'com.google.firebase:firebase-bom:33.0.0'
     implementation 'com.facebook.android:facebook-android-sdk:4.26.0'
-    implementation 'androidx.core:core:1.17.0' // ADDED: Required for flutter_paytabs_bridge
-    implementation 'androidx.core:core-ktx:1.17.0' // ADDED: Required for flutter_paytabs_bridge
     testImplementation 'junit:junit:4.13.1'
     androidTestImplementation 'androidx.test:runner:1.4.0'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.4.0'

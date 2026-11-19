@@ -152,7 +152,7 @@ class SubscriptionMealScreen extends StatelessWidget {
     if (numericPart == null) return "0.00/day";
 
     final value = double.tryParse(numericPart.group(0) ?? '') ?? 0;
-    final updatedValue = value + 10;
+    final updatedValue = value + 40;
 
     return '${updatedValue.toStringAsFixed(2)}/day';
   }
@@ -161,7 +161,7 @@ class SubscriptionMealScreen extends StatelessWidget {
     if (selectedDuration.isEmpty) {
       return '';
     }
-    if (selectedDuration.contains('0-3 days')) {
+    if (selectedDuration.contains('3 days')) {
       return '3 Days Trial';
     } else if (selectedDuration.contains('Weekly')) {
       return '7 Days';
@@ -169,6 +169,13 @@ class SubscriptionMealScreen extends StatelessWidget {
       return '30 Days';
     }
     return '';
+  }
+
+  String _formatOptionLabel(DurationOption option) {
+    if (option.maxDays != null && option.maxDays! > 0) {
+      return '${option.maxDays} days';
+    }
+    return option.label ?? '';
   }
 
   ///new code
@@ -1022,7 +1029,7 @@ class SubscriptionMealScreen extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          option.label ?? "",
+                          _formatOptionLabel(option),
                           style: GoogleFonts.poppins(
                             fontWeight: FontWeight.w600,
                             fontSize: 12,

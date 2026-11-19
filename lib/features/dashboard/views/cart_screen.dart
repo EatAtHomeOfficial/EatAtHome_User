@@ -1,3 +1,4 @@
+import '../cart_widgets/cart_rewards_card.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:get/get.dart';
@@ -10,10 +11,12 @@ import '../cart_widgets/cart_order_card.dart';
 import '../cart_widgets/checkout_bottom_bar.dart';
 import '../cart_widgets/checkout_header.dart';
 import '../cart_widgets/checkout_progress.dart';
-import '../cart_widgets/delivery_instruction_card.dart';
 import '../cart_widgets/empty_cart_widget.dart';
 import '../cart_widgets/trust_banner.dart';
 
+/// CartScreen displays the customer cart, bill summary, and triggers order placement.
+/// India checkout opens the Cashfree SDK after creating the order and session.
+/// SDK callbacks update the order payment status or show the payment error popup.
 class CartScreen extends StatelessWidget {
   const CartScreen({Key? key}) : super(key: key);
 
@@ -69,11 +72,12 @@ class CartScreen extends StatelessWidget {
                       ),
                     ),
                     CartOrderCard(controller: controller),
-                    CartCouponCard(
-                      controller: controller,
-                    ),
                     // DeliveryInstructionCard(controller: controller),
                     AddressCard(
+                      controller: controller,
+                    ),
+                    CartRewardsCard(controller: controller),
+                    CartCouponCard(
                       controller: controller,
                     ),
                     BillSummaryCard(

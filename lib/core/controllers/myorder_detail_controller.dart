@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 import '../../../core/data/models/order_detail_model.dart';
 import '../data/services/api_service.dart';
+import '../utils/notification_helper.dart';
 
 class OrderDetailsController extends GetxController {
   final ApiService apiService = Get.find<ApiService>();
@@ -13,7 +14,7 @@ class OrderDetailsController extends GetxController {
       isLoading.value = true;
       final result = await apiService.fetchOrderDetails(orderId);
       if (result == null) {
-        Get.snackbar('Error', 'Failed to fetch order details');
+        NotificationHelper.show('Error', 'Failed to fetch order details');
       }
       orderDetail.value = result;
     } finally {

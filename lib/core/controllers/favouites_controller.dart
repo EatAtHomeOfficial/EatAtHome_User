@@ -5,6 +5,7 @@ import '../data/models/favourite_kitchen_model.dart' as kitchen_model;
 import '../data/models/favourite_food_model.dart' as food_model;
 import '../data/services/api_service.dart';
 import 'kitchenDetail_controller.dart';
+import '../utils/notification_helper.dart';
 
 class FavouritesController extends GetxController
     with GetSingleTickerProviderStateMixin {
@@ -60,7 +61,7 @@ class FavouritesController extends GetxController
         logger.e('Failed to fetch favorite foods');
       }
     } catch (e) {
-      Get.snackbar('Error', ApiService.getErrorMessage(e));
+      NotificationHelper.show('Error', ApiService.getErrorMessage(e));
       logger.e('Error fetching favorites: $e');
     } finally {
       isLoading.value = false;
@@ -123,7 +124,7 @@ class FavouritesController extends GetxController
             }
           }
           logger.i('Kitchen favorite $favoriteId removed');
-          Get.snackbar('Success', 'Kitchen removed from favorites');
+          NotificationHelper.show('Success', 'Kitchen removed from favorites');
         } else {
           favoriteFoods.removeWhere((food) => food.favoriteId == favoriteId);
           filteredFoods.removeWhere((food) => food.favoriteId == favoriteId);
@@ -142,14 +143,14 @@ class FavouritesController extends GetxController
             }
           }
           logger.i('Food favorite $favoriteId removed');
-          Get.snackbar('Success', 'Food removed from favorites');
+          NotificationHelper.show('Success', 'Food removed from favorites');
         }
       } else {
-        Get.snackbar('Error', 'Failed to remove favorite');
+        NotificationHelper.show('Error', 'Failed to remove favorite');
         logger.e('Failed to remove favorite $favoriteId');
       }
     } catch (e) {
-      Get.snackbar('Error', ApiService.getErrorMessage(e));
+      NotificationHelper.show('Error', ApiService.getErrorMessage(e));
       logger.e('Error removing favorite $favoriteId: $e');
     }
   }

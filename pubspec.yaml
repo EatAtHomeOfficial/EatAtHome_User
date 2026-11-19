@@ -11,9 +11,9 @@ description: food_delivery_app
 # In iOS, build-name is used as CFBundleShortVersionString while build-number used as CFBundleVersion.
 # Read more about iOS versioning at
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
-version: 1.0.36
-# android -> 1.0.0+74
-# ios -> 1.0.35
+version: 1.0.0+79
+# android -> 1.0.0+78
+# ios -> 1.0.38
 
 environment:
   sdk: ">=2.12.2 <4.0.0"
@@ -28,6 +28,7 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
+  share_plus: ^10.1.4
   shared_preferences: ^2.2.3
   flutter_svg: ^2.0.10
   webview_flutter: ^4.8.0
@@ -66,7 +67,6 @@ dependencies:
   gap: ^3.0.1
   custom_sliding_segmented_control: ^1.8.5
   pinput: ^4.0.0
-  flutter_paytabs_bridge: ^2.7.1
   json_annotation: ^4.9.0
   flutter_staggered_grid_view: ^0.7.0
   introduction_screen: ^4.0.0

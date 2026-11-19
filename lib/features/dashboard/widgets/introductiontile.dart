@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/data/services/storage_service.dart';
 import '../../../core/routes/app_router.dart';
+import '../../../core/utils/notification_helper.dart';
 
 class ActionOptionCard extends StatelessWidget {
   final String title;
@@ -183,11 +184,11 @@ class ActionOptionsRow extends StatelessWidget {
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     } else {
-      Get.snackbar(
+      NotificationHelper.show(
         "Error",
         "Could not open store",
-        snackPosition: SnackPosition.BOTTOM,
         duration: Duration(seconds: 2),
+        isError: true,
       );
     }
   }

@@ -1,0 +1,15 @@
+{
+  "name": "linkedin-poster",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Human-assisted LinkedIn post automation. Persistent browser profile, manual login, review before posting.",
+  "main": "post.js",
+  "scripts": {
+    "login": "node post.js --login",
+    "check": "node post.js --check",
+    "post": "node post.js"
+  },
+  "dependencies": {
+    "playwright-core": "^1.55.0"
+  }
+}

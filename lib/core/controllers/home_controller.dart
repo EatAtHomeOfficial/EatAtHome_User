@@ -12,6 +12,7 @@ import '../data/models/home_model.dart';
 import '../data/services/api_service.dart';
 import '../data/services/location_service.dart';
 import '../utils/constants/app_color_constants.dart';
+import '../utils/notification_helper.dart';
 
 class HomeController extends GetxController
     with GetSingleTickerProviderStateMixin {
@@ -56,6 +57,8 @@ class HomeController extends GetxController
   String? _lastUserLocationKey;
 
   HomeController({required this.initialTab});
+
+  bool get isLoggedIn => _apiService.storageService.isLoggedIn();
 
   void setInitialIndex(int tabIndex) {
     currentTabIndex.value = tabIndex;
@@ -140,7 +143,7 @@ class HomeController extends GetxController
       }
     } catch (e) {
       logger.e('Error fetching banners: $e');
-      Get.snackbar('Error', 'Failed to load banners');
+      NotificationHelper.show('Error', 'Failed to load banners');
     } finally {
       isLoadingBanner.value = false;
     }
@@ -236,7 +239,7 @@ class HomeController extends GetxController
           'Fetched ${trendingKitchens.length} trending and ${popularKitchens.length} popular kitchens');
     } catch (e) {
       logger.e('Error fetching kitchens: $e');
-      Get.snackbar('Error', 'Failed to load kitchens');
+      NotificationHelper.show('Error', 'Failed to load kitchens');
     } finally {
       isLoading.value = false;
     }
@@ -333,12 +336,12 @@ class HomeController extends GetxController
         logger.e('Failed to fetch addresses: ${response.message}');
         setCurrentLocationAsDefault();
         fetchKitchens();
-        Get.snackbar('Error', 'No addresses found');
+        NotificationHelper.show('Error', 'No addresses found');
       }
     } catch (e) {
       logger.e('Error fetching addresses: $e');
       setCurrentLocationAsDefault();
-      Get.snackbar('Error', 'Failed to fetch addresses');
+      NotificationHelper.show('Error', 'Failed to fetch addresses');
     }
   }
 
@@ -482,7 +485,7 @@ class HomeController extends GetxController
       // fetchKitchens() is already called in selectAddress() above
     } catch (e) {
       logger.e('Error adding address: $e');
-      Get.snackbar('Error', 'Failed to add address');
+      NotificationHelper.show('Error', 'Failed to add address');
     }
   }
 
@@ -491,7 +494,7 @@ class HomeController extends GetxController
     // FIXED: Add null check for addressId
     if (addressId == 0) {
       logger.e('Invalid address ID for update: $addressId');
-      Get.snackbar('Error', 'Cannot update address with invalid ID');
+      NotificationHelper.show('Error', 'Cannot update address with invalid ID');
       return;
     }
     try {
@@ -526,7 +529,7 @@ class HomeController extends GetxController
           'Address updated: ${updatedAddress.address}, ID: ${updatedAddress.id}, Lat: ${updatedAddress.latitude}, Lon: ${updatedAddress.longitude}');
     } catch (e) {
       logger.e('Error updating address: $e');
-      Get.snackbar('Error', 'Failed to update address');
+      NotificationHelper.show('Error', 'Failed to update address');
     }
   }
 
@@ -537,7 +540,7 @@ class HomeController extends GetxController
         removedAddress['id'] != null ? removedAddress['id'] as int : null;
     if (addressId == null) {
       logger.e('Cannot remove address with null ID');
-      Get.snackbar('Error', 'Cannot remove address with invalid ID');
+      NotificationHelper.show('Error', 'Cannot remove address with invalid ID');
       return;
     }
     savedAddresses.removeAt(index);
@@ -942,111 +945,81 @@ class HomeController extends GetxController
     });
   }
 
-  // Show banner popup dialog only for the first time
+  // Show the home banner in a bottom sheet only for the first time.
   void showBannerPopup() {
     if (_apiService.storageService.getHasShownBannerPopup()) {
       _bannerPopupInProgress = false;
-      logger.i('Banner popup already shown, skipping');
       return;
     }
-
-    if (Get.isDialogOpen ?? false) {
-      logger.i('Banner popup already open, skipping');
+    if ((Get.isDialogOpen ?? false) || (Get.isBottomSheetOpen ?? false)) {
+      _bannerPopupInProgress = false;
       return;
     }
 
     var hasClosed = false;
-    void closeBannerPopup() {
+    void markClosed() {
       if (hasClosed) return;
       hasClosed = true;
       _apiService.storageService.saveHasShownBannerPopup(true);
       _bannerPopupInProgress = false;
-      logger.i('Banner popup marked as shown in storage');
-      if (Get.isDialogOpen ?? false) {
-        Get.back();
-      }
+    }
+
+    void closeBannerPopup() {
+      if (hasClosed) return;
+      markClosed();
+      if (Get.isBottomSheetOpen ?? false) Get.back();
     }
 
     Future.delayed(const Duration(seconds: 5), () {
-      if (!hasClosed && (Get.isDialogOpen ?? false)) {
-        closeBannerPopup();
-      }
+      if (!hasClosed && (Get.isBottomSheetOpen ?? false)) closeBannerPopup();
     });
 
-    Get.dialog(
-      Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 20),
-        // shape: RoundedRectangleBorder(),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              decoration: BoxDecoration(
+    Get.bottomSheet<void>(
+      SizedBox(
+        height: Get.height * 0.30,
+        width: double.infinity,
+        child: ClipRRect(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              ColoredBox(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              height: 150,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Banner Image
-                  ClipRRect(
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(16),
-                      bottom: Radius.circular(16),
-                    ),
-                    child: CachedNetworkImage(
-                      imageUrl: bannerUrl.value,
-                      fit: BoxFit.cover,
-                      width: double.infinity,
-                      height: 150,
-                      placeholder: (context, url) => Container(
-                        height: 150,
-                        color: AppColors.greyColor.withOpacity(0.2),
-                        child: const Center(
-                          child: CircularProgressIndicator(),
-                        ),
-                      ),
-                      errorWidget: (context, url, error) => Container(
-                        height: 150,
-                        color: AppColors.greyColor.withOpacity(0.2),
-                        child: Icon(
-                          Icons.broken_image,
-                          size: 50,
-                          color: AppColors.greyColor,
-                        ),
-                      ),
-                    ),
+                child: CachedNetworkImage(
+                  imageUrl: bannerUrl.value,
+                  fit: BoxFit.cover,
+                  placeholder: (context, url) => Container(
+                    color: AppColors.greyColor.withAlpha(51),
+                    child: const Center(child: CircularProgressIndicator()),
                   ),
-                ],
-              ),
-            ),
-            // Close icon in top right
-            Positioned(
-              top: 5,
-              right: 5,
-              child: Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: Colors.black.withOpacity(0.5),
-                  shape: BoxShape.circle,
-                ),
-                child: GestureDetector(
-                  onTap: closeBannerPopup,
-                  child: const Icon(
-                    Icons.close,
-                    color: Colors.white,
-                    size: 20,
+                  errorWidget: (context, url, error) => Container(
+                    color: AppColors.greyColor.withAlpha(51),
+                    child: Icon(Icons.broken_image, size: 50, color: AppColors.greyColor),
                   ),
                 ),
               ),
-            ),
-          ],
+              Positioned(
+                top: 8,
+                right: 8,
+                child: Material(
+                  color: Colors.black.withAlpha(128),
+                  shape: const CircleBorder(),
+                  child: IconButton(
+                    tooltip: 'Close'.tr,
+                    onPressed: closeBannerPopup,
+                    icon: const Icon(Icons.close, color: Colors.white, size: 20),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-      barrierDismissible: false,
-    );
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      isDismissible: false,
+      enableDrag: false,
+    ).whenComplete(markClosed);
   }
 
   @override

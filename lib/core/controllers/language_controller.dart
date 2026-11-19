@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../data/services/storage_service.dart';
+import '../utils/notification_helper.dart';
 
 class LanguageController extends GetxController {
   final StorageService _storageService = Get.find<StorageService>();
   final Rx<Locale> currentLocale = const Locale('en', 'US').obs;
 
-  // Supported languages: Arabic, English, Tamil
+  // Supported languages: English and Tamil
   final List<Map<String, dynamic>> supportedLanguages = [
     {
       'code': 'en',
@@ -14,13 +15,6 @@ class LanguageController extends GetxController {
       'name': 'English',
       'nativeName': 'English',
       'flag': '🇺🇸',
-    },
-    {
-      'code': 'ar',
-      'countryCode': 'SA',
-      'name': 'Arabic',
-      'nativeName': 'العربية',
-      'flag': '🇸🇦',
     },
     {
       'code': 'ta',
@@ -41,7 +35,15 @@ class LanguageController extends GetxController {
     final savedLanguageCode = _storageService.getLanguageCode();
     final savedCountryCode = _storageService.getCountryCode();
 
-    if (savedLanguageCode != null && savedCountryCode != null) {
+    final isSupportedLanguage = supportedLanguages.any(
+      (language) =>
+          language['code'] == savedLanguageCode &&
+          language['countryCode'] == savedCountryCode,
+    );
+
+    if (savedLanguageCode != null &&
+        savedCountryCode != null &&
+        isSupportedLanguage) {
       currentLocale.value = Locale(savedLanguageCode, savedCountryCode);
       if (!Get.testMode) Get.updateLocale(currentLocale.value);
     } else {
@@ -58,17 +60,15 @@ class LanguageController extends GetxController {
       await _storageService.saveCountryCode(countryCode);
       Get.updateLocale(currentLocale.value);
       Get.back(); // Close dialog if open
-      Get.snackbar(
+      NotificationHelper.show(
         'language_changed'.tr,
         '${'language_changed_to'.tr} ${_getLanguageName(languageCode)}',
-        snackPosition: SnackPosition.BOTTOM,
         duration: const Duration(seconds: 2),
       );
     } catch (e) {
-      Get.snackbar(
+      NotificationHelper.show(
         'Error',
         'Failed to change language',
-        snackPosition: SnackPosition.BOTTOM,
       );
     }
   }

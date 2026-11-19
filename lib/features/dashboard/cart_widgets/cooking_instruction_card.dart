@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/controllers/cart_controller.dart';
@@ -15,7 +16,7 @@ class CookingInstructionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       borderRadius: BorderRadius.circular(16),
-      onTap: () => _showInstructionBottomSheet(context),
+      onTap: _showInstructionBottomSheet,
       child: Container(
         padding: const EdgeInsets.symmetric(
           horizontal: 14,
@@ -78,20 +79,16 @@ class CookingInstructionCard extends StatelessWidget {
     );
   }
 
-  void _showInstructionBottomSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
+  void _showInstructionBottomSheet() {
+    Get.bottomSheet(
+      _CookingInstructionSheet(controller: controller),
       isScrollControlled: true,
-      useSafeArea: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(24),
         ),
       ),
-      builder: (sheetContext) {
-        return _CookingInstructionSheet(controller: controller);
-      },
     );
   }
 }

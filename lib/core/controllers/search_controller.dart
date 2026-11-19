@@ -4,6 +4,7 @@ import 'package:logger/logger.dart';
 import '../controllers/home_controller.dart';
 import '../data/models/search_model.dart';
 import '../data/services/api_service.dart';
+import '../utils/notification_helper.dart';
 
 class SearchControllers extends GetxController
     with GetTickerProviderStateMixin {
@@ -126,7 +127,7 @@ class SearchControllers extends GetxController
         // Update filtered items based on current tab
         updateFilteredItems();
       } else {
-        Get.snackbar('Error', 'Failed to fetch search results');
+        NotificationHelper.show('Error', 'Failed to fetch search results');
         logger.e(
             'Failed to fetch search results: Response is null or not successful');
         kitchens.clear();
@@ -135,7 +136,7 @@ class SearchControllers extends GetxController
         filteredFoods.clear();
       }
     } catch (e) {
-      Get.snackbar('Error', ApiService.getErrorMessage(e));
+      NotificationHelper.show('Error', ApiService.getErrorMessage(e));
       logger.e('Error fetching search results: $e');
       kitchens.clear();
       foods.clear();

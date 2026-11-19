@@ -89,7 +89,7 @@ class PushNotificationService {
     if (Platform.isAndroid) {
       final AndroidNotificationChannel channel = AndroidNotificationChannel(
         'eatathome_channel',
-        'EatAtHome Notifications',
+        'Home Food India Notifications',
         importance: Importance.high,
       );
 
@@ -155,7 +155,7 @@ class PushNotificationService {
       NotificationDetails(
         android: AndroidNotificationDetails(
           "eatathome_channel",
-          "EatAtHome Notifications",
+          "Home Food India Notifications",
           importance: Importance.max,
           priority: Priority.high,
         ),

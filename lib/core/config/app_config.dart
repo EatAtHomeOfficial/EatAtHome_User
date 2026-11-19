@@ -8,9 +8,9 @@ class APIConfig {
   static String urlsConfig() {
     switch (environmentBuild) {
       case Environments.DEVELOPMENT:
-        return "https://staging.eatathome.in/app/api/";
+        return "https://eatathome.in/app/api/";
       case Environments.UAT:
-        return "https://staging.eatathome.in/app/api/";
+        return "https://eatathome.in/app/api/";
       case Environments.PRO:
         return "https://eatathome.in/app/api/";
       default:
@@ -84,15 +84,6 @@ class APIConfig {
   static const String freshchatAppKey =
       '32d74b1d-29ff-40ed-9355-2b97c0b20670'; // Replace with actual app key
   static const String freshchatDomain = 'msdk.in.freshchat.com';
-
-  // PayTabs credentials for KSA
-  static const String paytabsProfileId = '118570'; // From PayTabs dashboard
-  static const String paytabsServerKey =
-      'SLJNKWKMNB-JL2MWMH2ZZ-6LJMZMTJMZ'; // From PayTabs dashboard
-  static const String paytabsClientKey =
-      'CHKM7K-RP7K6B-MNVNHM-R2977R'; // From PayTabs dashboard
-  static const String paytabsApplePayIdentifier =
-      'YOUR_APPLE_PAY_MERCHANT_ID'; // From Apple Developer
 
   // Facebook App Events credentials
   static const String facebookAppId = '1575435929828967';

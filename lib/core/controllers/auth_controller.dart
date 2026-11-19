@@ -13,8 +13,10 @@ import '../data/services/storage_service.dart';
 import '../routes/app_router.dart';
 import '../utils/constants/app_color_constants.dart';
 import '../utils/widgets/custom_buttons.dart';
+import '../utils/notification_helper.dart';
 
 class AuthController extends GetxController {
+  final TextEditingController referralCodeController = TextEditingController();
   final TextEditingController phoneController = TextEditingController();
   final TextEditingController registerPhoneController = TextEditingController();
   final TextEditingController nameController = TextEditingController();
@@ -30,7 +32,7 @@ class AuthController extends GetxController {
     if (error is DioException && error.response?.data != null) {
       return;
     }
-    Get.snackbar('Error', ApiService.getErrorMessage(error));
+    NotificationHelper.show('Error', ApiService.getErrorMessage(error));
   }
 
   //otp
@@ -87,7 +89,7 @@ class AuthController extends GetxController {
 
   Future<void> login() async {
     if (!await connectivityService.checkConnection()) {
-      Get.snackbar('Error', 'No internet connection');
+      NotificationHelper.show('Error', 'No internet connection');
       return;
     }
 
@@ -116,7 +118,7 @@ class AuthController extends GetxController {
 
   Future<void> verifyOtp(String phone, String type) async {
     if (!await connectivityService.checkConnection()) {
-      Get.snackbar('Error', 'No internet connection');
+      NotificationHelper.show('Error', 'No internet connection');
       return;
     }
 
@@ -173,7 +175,7 @@ class AuthController extends GetxController {
                 arguments: {'initialIndex': 0});
           }
         } else {
-          Get.snackbar('Error', otpResponse.message ?? 'Failed to verify OTP');
+          NotificationHelper.show('Error', otpResponse.message ?? 'Failed to verify OTP');
           Logger().e(
               "OTP verification failed: success=${otpResponse.success}, apiToken=${otpResponse.data?.apiToken}");
         }
@@ -189,7 +191,7 @@ class AuthController extends GetxController {
 
   Future<void> resendOtp(String phone) async {
     if (!await connectivityService.checkConnection()) {
-      Get.snackbar('Error', 'No internet connection');
+      NotificationHelper.show('Error', 'No internet connection');
       return;
     }
 
@@ -198,7 +200,7 @@ class AuthController extends GetxController {
       final response = await apiService.resendOtp(phone: phone);
 
       if (response != null) {
-        Get.snackbar('Success', 'OTP resent successfully');
+        NotificationHelper.show('Success', 'OTP resent successfully');
         startTimer();
       }
     } catch (e) {
@@ -213,12 +215,12 @@ class AuthController extends GetxController {
 //register
   Future<void> register() async {
     if (!await connectivityService.checkConnection()) {
-      Get.snackbar('Error', 'No internet connection');
+      NotificationHelper.show('Error', 'No internet connection');
       return;
     }
     final deviceToken = _storage.read('device_token');
     if (deviceToken == null) {
-      Get.snackbar('Error', 'Device token not available');
+      NotificationHelper.show('Error', 'Device token not available');
       return;
     }
 
@@ -227,6 +229,7 @@ class AuthController extends GetxController {
 
       final response = await apiService.register(
         phone: registerPhoneController.text,
+        referralCode: referralCodeController.text.trim(),
         deviceToken: deviceToken,
         // deviceToken,
       );
@@ -251,14 +254,14 @@ class AuthController extends GetxController {
 
   Future<void> updateProfile() async {
     if (!await connectivityService.checkConnection()) {
-      Get.snackbar('Error', 'No internet connection');
+      NotificationHelper.show('Error', 'No internet connection');
       return;
     }
 
     final userId = storageService.getUserId();
     final apiToken = storageService.getUserToken();
     if (userId == null || apiToken == null) {
-      Get.snackbar('Error', 'User ID or API token not available');
+      NotificationHelper.show('Error', 'User ID or API token not available');
       return;
     }
 
@@ -347,6 +350,7 @@ class AuthController extends GetxController {
 
   @override
   void onClose() {
+    referralCodeController.dispose();
     phoneController.dispose();
     registerPhoneController.dispose();
     nameController.dispose();

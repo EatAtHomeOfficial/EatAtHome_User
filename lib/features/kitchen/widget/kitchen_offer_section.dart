@@ -57,7 +57,8 @@ class KitchenOfferSection extends StatelessWidget {
     dynamic coupon,
   ) {
     return Obx(() {
-      final bool isApplied = controller.appliedCoupon.value?.id == coupon.id;
+      final bool isApplied = coupon.isApplied ||
+          controller.appliedCoupon.value?.id == coupon.id;
 
       return Container(
         width: 300,

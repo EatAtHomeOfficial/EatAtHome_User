@@ -8,6 +8,7 @@ import '../../../core/controllers/home_controller.dart';
 import '../../../core/data/services/location_service.dart';
 import '../../../core/data/services/storage_service.dart';
 import '../../../core/utils/constants/app_color_constants.dart';
+import '../../../core/utils/notification_helper.dart';
 
 class AddAddressScreen extends StatelessWidget {
   const AddAddressScreen({Key? key}) : super(key: key);
@@ -217,8 +218,11 @@ class AddAddressScreen extends StatelessWidget {
               enableSuggestions: true,
               autofocus: false,
               onError: (error) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Error fetching address: $error')));
+                NotificationHelper.show(
+                  '',
+                  'Could not find that address. Please try again.',
+                  isError: true,
+                );
                 controller.logger.e('Autocomplete error: $error');
               },
               validator: (value) => value == null || value.isEmpty
@@ -279,8 +283,8 @@ class AddAddressScreen extends StatelessWidget {
                     addressToEdit,
                   );
                 } else {
-                  Get.snackbar('Error', 'Please select a valid address',
-                      snackPosition: SnackPosition.BOTTOM);
+                  NotificationHelper.show('Error', 'Please select a valid address',
+                      isError: true);
                 }
               },
               style: ElevatedButton.styleFrom(
@@ -669,12 +673,12 @@ class _AddressConfirmationModalState extends State<AddressConfirmationModal> {
                       Navigator.pop(context); // Close modal
                       Get.back(); // Return to previous screen
                     } else {
-                      Get.snackbar(
+                      NotificationHelper.show(
                         'Error',
                         selectedAddressType == null
                             ? 'Please select an address type'
                             : 'Please fill all fields correctly',
-                        snackPosition: SnackPosition.BOTTOM,
+                        isError: true,
                       );
                     }
                   },

@@ -1,0 +1,17 @@
+Building EatAtHome 🍔
+
+Delivery apps usually optimise for the restaurant. We started from the other side: the person holding the phone at 9pm, hungry, and out of patience.
+
+What we focused on:
+• A menu that loads instantly, even on a weak connection
+• Reordering in two taps instead of five
+• Order tracking that updates in real time, not on refresh
+
+Every screen is built in Flutter so the experience is identical on Android and iOS, and the whole flow was profiled on mid-range hardware - not just the latest flagship.
+
+Still early, still iterating. If you order food online, I would love to hear what annoys you most about the apps you use today.
+
+#Flutter #FoodDelivery #MobileApp #UX
+
+---
+Placeholder: replace this text (or drop images into content/images/) before posting.
