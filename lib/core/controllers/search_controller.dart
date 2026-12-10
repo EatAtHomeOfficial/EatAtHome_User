@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:logger/logger.dart';
@@ -11,6 +13,9 @@ class SearchControllers extends GetxController
   final ApiService apiService = Get.find<ApiService>();
   final HomeController homeController = Get.find<HomeController>();
   final Logger logger = Logger();
+
+  Timer? _searchDebounce;
+  int _searchGeneration = 0;
 
   var searchQuery = ''.obs;
   var isLoading = false.obs;
@@ -59,9 +64,26 @@ class SearchControllers extends GetxController
     });
   }
 
-  Future<void> search(String query) async {
+  void search(String query) {
+    _searchDebounce?.cancel();
+    final generation = ++_searchGeneration;
+    query = query.trim();
     searchQuery.value = query;
+    if (query.isEmpty) {
+      isLoading.value = false;
+      kitchens.clear();
+      foods.clear();
+      filteredKitchens.clear();
+      filteredFoods.clear();
+      return;
+    }
+    isLoading.value = true;
+    _searchDebounce = Timer(const Duration(milliseconds: 300), () {
+      _performSearch(query, generation);
+    });
+  }
 
+  Future<void> _performSearch(String query, int generation) async {
     if (query.isEmpty) {
       kitchens.clear();
       foods.clear();
@@ -87,6 +109,7 @@ class SearchControllers extends GetxController
       logger.d('Current tab index: ${selectedTabIndex.value}');
 
       final response = await apiService.searchKitchens(params);
+      if (isClosed || generation != _searchGeneration) return;
 
       if (response != null && response.success!) {
         // Always fetch both kitchens and foods from API
@@ -136,6 +159,7 @@ class SearchControllers extends GetxController
         filteredFoods.clear();
       }
     } catch (e) {
+      if (isClosed || generation != _searchGeneration) return;
       NotificationHelper.show('Error', ApiService.getErrorMessage(e));
       logger.e('Error fetching search results: $e');
       kitchens.clear();
@@ -143,7 +167,9 @@ class SearchControllers extends GetxController
       filteredKitchens.clear();
       filteredFoods.clear();
     } finally {
-      isLoading.value = false;
+      if (!isClosed && generation == _searchGeneration) {
+        isLoading.value = false;
+      }
     }
   }
 
@@ -179,6 +205,8 @@ class SearchControllers extends GetxController
 
   @override
   void onClose() {
+    _searchDebounce?.cancel();
+    ++_searchGeneration;
     tabController.dispose();
     foodTabController.dispose();
     super.onClose();

@@ -43,7 +43,7 @@ class CustomOrderCard extends StatelessWidget {
                           ),
                         ),
                         TextSpan(
-                          text: "7397 7398 11/22",
+                          text: "9384778907",
                           style: TextStyle(
                             color: Color(0xffFFF5C3),
                             fontSize: 28,

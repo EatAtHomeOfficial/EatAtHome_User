@@ -10,10 +10,12 @@ import '../../../core/utils/currency_helper.dart';
 
 class FoodItemCard extends StatelessWidget {
   final dynamic kitchen;
+  final Future<String>? kitchenDistanceFuture;
 
   const FoodItemCard({
     key,
     required this.kitchen,
+    this.kitchenDistanceFuture,
   });
 
   @override
@@ -63,7 +65,11 @@ class FoodItemCard extends StatelessWidget {
                         topRight: Radius.circular(16),
                       ),
                       child: Image(
-                        image: CachedNetworkImageProvider(image),
+                        image: ResizeImage.resizeIfNeeded(
+                          (150 * MediaQuery.devicePixelRatioOf(context)).ceil(),
+                          null,
+                          CachedNetworkImageProvider(image),
+                        ),
                         width: double.infinity,
                         height: 100,
                         fit: BoxFit.cover,
@@ -77,7 +83,6 @@ class FoodItemCard extends StatelessWidget {
                         },
                       ),
                     ),
-
                   ],
                 ),
 

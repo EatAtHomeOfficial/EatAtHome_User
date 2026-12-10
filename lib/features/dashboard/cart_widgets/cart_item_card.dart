@@ -35,6 +35,7 @@ class CartItemCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(14),
             child: Image.network(
               foodImage,
+              cacheWidth: (72 * MediaQuery.devicePixelRatioOf(context)).ceil(),
               width: 72,
               height: 72,
               fit: BoxFit.cover,

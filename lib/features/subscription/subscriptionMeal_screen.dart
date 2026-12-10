@@ -793,8 +793,9 @@ class SubscriptionMealScreen extends StatelessWidget {
                         padding: const EdgeInsets.only(left: 16, right: 16),
                         scrollDirection: Axis.horizontal,
                         itemCount: filteredList.length,
-                        itemBuilder: (_, index) {
-                          return _weekMenuCard(filteredList[index], isPremium);
+                        itemBuilder: (context, index) {
+                          return _weekMenuCard(
+                              context, filteredList[index], isPremium);
                         },
                       ),
                     )
@@ -807,7 +808,7 @@ class SubscriptionMealScreen extends StatelessWidget {
     );
   }
 
-  Widget _weekMenuCard(Menu item, bool showImage) {
+  Widget _weekMenuCard(BuildContext context, Menu item, bool showImage) {
     return Container(
       width: 170,
       height: showImage ? 330 : 220,
@@ -925,6 +926,9 @@ class SubscriptionMealScreen extends StatelessWidget {
                 child: (item.image != null && item.image!.isNotEmpty)
                     ? Image.network(
                         item.image!,
+                        cacheWidth:
+                            (170 * MediaQuery.devicePixelRatioOf(context))
+                                .ceil(),
                         fit: BoxFit.cover,
                         errorBuilder: (_, __, ___) => Container(
                           color: Colors.grey.shade200,

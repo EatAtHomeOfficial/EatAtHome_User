@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
-import 'package:logger/web.dart';
 import '../../../core/controllers/dashboard_controller.dart';
 import '../../../core/controllers/home_controller.dart';
 import '../../../core/controllers/order_status_controller.dart';
@@ -44,6 +43,17 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _dashboardController = Get.find<DashboardController>();
     _scrollController = ScrollController()..addListener(_handleScroll);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (Get.isRegistered<HomeController>()) {
+        final controller = Get.find<HomeController>();
+        if (controller.initialTab != widget.initialIndex) {
+          controller.initialTab = widget.initialIndex;
+          controller.setInitialIndex(widget.initialIndex);
+        }
+      }
+    });
   }
 
   @override
@@ -80,7 +90,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _openEndDrawer() {
-    Logger().i("Opening end drawer");
     FocusManager.instance.primaryFocus?.unfocus();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -91,18 +100,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    //  final controller = Get.find<HomeController>();
-    Logger().i('Initial index received: ${widget.initialIndex}');
-
-    // Check if controller already exists, if so update the tab index, otherwise create it
     late HomeController controller;
     if (Get.isRegistered<HomeController>()) {
       controller = Get.find<HomeController>();
-      // Update the initial tab if it's different from current
-      if (controller.initialTab != widget.initialIndex) {
-        controller.initialTab = widget.initialIndex;
-        controller.setInitialIndex(widget.initialIndex);
-      }
     } else {
       controller = Get.put(HomeController(initialTab: widget.initialIndex),
           permanent: true);
@@ -111,12 +111,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final OrderStatusController orderStatusController =
         Get.find<OrderStatusController>();
     final LocationService locationService = Get.find<LocationService>();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (Get.isRegistered<HomeController>()) {
-        controller.fetchAddresses();
-      }
-    });
 
     // controller.changeTab(initialIndex);
     // Logger().i("current address in home screen : ${locationService.currentAddress.value}");
@@ -128,226 +122,238 @@ class _HomeScreenState extends State<HomeScreen> {
       body: Stack(
         children: [
           Positioned.fill(
-            child: Image.asset(
+            child: RepaintBoundary(
+                child: Image.asset(
               "assets/img/homescreen/home_backgroun.jpg",
               fit: BoxFit.cover,
               width: double.infinity,
               height: double.infinity,
-            ),
+            )),
           ),
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: SingleChildScrollView(
+              child: CustomScrollView(
                 controller: _scrollController,
                 physics: const BouncingScrollPhysics(),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Gap(10),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        DeliveryLocationCard(
-                          onTap: () => _showAddressModal(context),
-                          controller: controller,
-                          locationService: locationService,
-                        ),
-                        InkWell(
-                          onTap: () => _openEndDrawer(),
-                          child: CircleAvatar(
-                            radius: 20,
-                            backgroundColor: Colors.white,
-                            child: Center(
-                              child: Icon(
-                                Icons.person_2_outlined,
-                                color: Colors.black,
-                              ),
-                            ),
+                slivers: [
+                  SliverToBoxAdapter(
+                      child: RepaintBoundary(
+                          child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Gap(10),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          DeliveryLocationCard(
+                            onTap: () => _showAddressModal(context),
+                            controller: controller,
+                            locationService: locationService,
                           ),
-                        )
-                      ],
-                    ),
-                    HomeTitleTextArea(
-                      controller: controller,
-                    ),
-                    Gap(10),
-                    HomeFeaturesWidget(
-                      items: const [
-                        FeatureItem(
-                          icon: "assets/img/subscription/sub_feature_01.png",
-                          title: "Hygienic Kitchens",
-                        ),
-                        FeatureItem(
-                          icon: "assets/img/subscription/sub_feature_02.png",
-                          title: "On-time Delivery",
-                        ),
-                        FeatureItem(
-                          icon: "assets/img/subscription/sub_feature_03.png",
-                          title: "No Preservatives",
-                        ),
-                      ],
-                    ),
-                    Gap(20),
-                    SearchHeaderWidget(
-                      controller: controller,
-                      onSearchTap: () {
-                        Get.toNamed(AppRoutes.search);
-                      },
-                    ),
-                    Gap(10),
-                    OrderBookingWidget(
-                      controller: controller,
-                    ),
-                    Obx(
-                      () => Visibility(
-                        visible: !controller.isLoading.value &&
-                            controller.trendingKitchens.isNotEmpty,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                "Trendings 🔥",
-                                style: GoogleFonts.dmSerifDisplay(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w900,
-                                  color: const Color(0xFF2B2118),
-                                  height: 1,
+                          InkWell(
+                            onTap: () => _openEndDrawer(),
+                            child: CircleAvatar(
+                              radius: 20,
+                              backgroundColor: Colors.white,
+                              child: Center(
+                                child: Icon(
+                                  Icons.person_2_outlined,
+                                  color: Colors.black,
                                 ),
                               ),
                             ),
-                            Gap(10),
-                            SlideInAnimation(
-                              delay: const Duration(milliseconds: 200),
-                              beginOffset: const Offset(0, 0.1),
-                              child: SizedBox(
-                                height: 200,
-                                child: ListView.separated(
-                                  scrollDirection: Axis.horizontal,
-                                  padding: EdgeInsets.symmetric(vertical: 10),
-                                  itemCount: controller.trendingKitchens.length,
-                                  separatorBuilder: (_, __) => const Gap(10),
-                                  itemBuilder: (_, index) {
-                                    final item =
-                                        controller.trendingKitchens[index];
+                          )
+                        ],
+                      ),
+                      HomeTitleTextArea(
+                        controller: controller,
+                      ),
+                      Gap(10),
+                      HomeFeaturesWidget(
+                        items: const [
+                          FeatureItem(
+                            icon: "assets/img/subscription/sub_feature_01.png",
+                            title: "Hygienic Kitchens",
+                          ),
+                          FeatureItem(
+                            icon: "assets/img/subscription/sub_feature_02.png",
+                            title: "On-time Delivery",
+                          ),
+                          FeatureItem(
+                            icon: "assets/img/subscription/sub_feature_03.png",
+                            title: "No Preservatives",
+                          ),
+                        ],
+                      ),
+                      Gap(20),
+                      SearchHeaderWidget(
+                        controller: controller,
+                        onSearchTap: () {
+                          Get.toNamed(AppRoutes.search);
+                        },
+                      ),
+                      Gap(10),
+                      OrderBookingWidget(
+                        controller: controller,
+                      ),
+                      Obx(
+                        () => Visibility(
+                          visible: !controller.isLoading.value &&
+                              controller.trendingKitchens.isNotEmpty,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  "Trendings 🔥",
+                                  style: GoogleFonts.dmSerifDisplay(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w900,
+                                    color: const Color(0xFF2B2118),
+                                    height: 1,
+                                  ),
+                                ),
+                              ),
+                              Gap(10),
+                              SlideInAnimation(
+                                delay: const Duration(milliseconds: 200),
+                                beginOffset: const Offset(0, 0.1),
+                                child: SizedBox(
+                                  height: 200,
+                                  child: ListView.separated(
+                                    scrollDirection: Axis.horizontal,
+                                    padding: EdgeInsets.symmetric(vertical: 10),
+                                    itemCount:
+                                        controller.trendingKitchens.length,
+                                    separatorBuilder: (_, __) => const Gap(10),
+                                    itemBuilder: (_, index) {
+                                      final item =
+                                          controller.trendingKitchens[index];
 
-                                    return FoodItemCard(
-                                      kitchen: item,
-                                    );
-                                  },
+                                      return FoodItemCard(
+                                        kitchen: item,
+                                        kitchenDistanceFuture:
+                                            controller.calculateDisplayDistance(
+                                          item.restaurant!.latitude!,
+                                          item.restaurant!.longitude!,
+                                          item.restaurant!.name ?? '',
+                                        ),
+                                      );
+                                    },
+                                  ),
                                 ),
                               ),
-                            ),
-                            Gap(10),
-                          ],
+                              Gap(10),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                    Obx(
-                      () => controller.currentTabIndex.value == 0
-                          ? ExclusiveKitchensSection(controller: controller)
-                          : const SizedBox.shrink(),
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            "Top Home Kitchens near you",
-                            style: GoogleFonts.dmSerifDisplay(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w900,
-                              color: const Color(0xFF2B2118),
-                              height: 1,
+                      Obx(
+                        () => controller.currentTabIndex.value == 0
+                            ? ExclusiveKitchensSection(controller: controller)
+                            : const SizedBox.shrink(),
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        children: [
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              "Top Home Kitchens near you",
+                              style: GoogleFonts.dmSerifDisplay(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w900,
+                                color: const Color(0xFF2B2118),
+                                height: 1,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                    Obx(
-                      () {
-                        if (controller.isLoading.value) {
-                          return ListView.separated(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: 4,
-                            separatorBuilder: (_, __) => const Gap(18),
-                            itemBuilder: (_, __) {
-                              return const KitchenCardShimmer();
-                            },
-                          );
-                        }
-
-                        if (controller.popularKitchens.isEmpty) {
-                          return Center(
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 30),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.store_rounded,
-                                    size: 60,
-                                    color: AppColors.primary.withOpacity(0.6),
-                                  ),
-                                  const Gap(16),
-                                  Text(
-                                    "Home kitchens coming to\nyour locality soon!",
-                                    textAlign: TextAlign.center,
-                                    style: GoogleFonts.poppins(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w500,
-                                      color: const Color(0xFF2B2118),
-                                      height: 1.5,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        }
-
-                        return ListView.separated(
-                          shrinkWrap: true,
-                          padding: EdgeInsets.only(top: 10),
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemCount: controller.popularKitchens.length,
+                        ],
+                      ),
+                    ],
+                  ))),
+                  Obx(
+                    () {
+                      if (controller.isLoading.value) {
+                        return SliverList.separated(
+                          itemCount: 4,
                           separatorBuilder: (_, __) => const Gap(18),
-                          itemBuilder: (_, index) {
-                            final restaurant =
-                                controller.popularKitchens[index];
-
-                            return KitchenFoodCard(
-                              restaurant: restaurant,
-                              deliveryTimeLabel:
-                                  controller.currentTabIndex.value == 0
-                                      ? '60-75 mins'
-                                      : controller.selectedDay.value == 'Today'
-                                          ? '3 hrs'
-                                          : 'Next day',
-                              kitchenDistanceFuture:
-                                  controller.calculateDisplayDistance(
-                                restaurant.latitude!,
-                                restaurant.longitude!,
-                                restaurant.name ?? '',
-                              ),
-                            );
+                          itemBuilder: (_, __) {
+                            return const KitchenCardShimmer();
                           },
                         );
-                      },
-                    ),
-                    Obx(
-                      () => SizedBox(
-                        height: _shouldShowOrderStatus(orderStatusController)
-                            ? 108
-                            : 20,
-                      ),
-                    ),
-                  ],
-                ),
+                      }
+
+                      if (controller.popularKitchens.isEmpty) {
+                        return SliverToBoxAdapter(
+                            child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 30),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.store_rounded,
+                                  size: 60,
+                                  color: AppColors.primary.withOpacity(0.6),
+                                ),
+                                const Gap(16),
+                                Text(
+                                  "Home kitchens coming to\nyour locality soon!",
+                                  textAlign: TextAlign.center,
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                    color: const Color(0xFF2B2118),
+                                    height: 1.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ));
+                      }
+
+                      final kitchens = controller.popularKitchens.toList();
+                      final deliveryTimeLabel =
+                          controller.currentTabIndex.value == 0
+                              ? '3 hrs'
+                              : controller.selectedDay.value == 'Today'
+                                  ? '3 hrs'
+                                  : 'Next day';
+                      return SliverPadding(
+                          padding: const EdgeInsets.only(top: 10),
+                          sliver: SliverList.separated(
+                            itemCount: kitchens.length,
+                            separatorBuilder: (_, __) => const Gap(18),
+                            itemBuilder: (_, index) {
+                              final restaurant = kitchens[index];
+
+                              return KitchenFoodCard(
+                                restaurant: restaurant,
+                                deliveryTimeLabel: deliveryTimeLabel,
+                                kitchenDistanceFuture:
+                                    controller.calculateDisplayDistance(
+                                  restaurant.latitude!,
+                                  restaurant.longitude!,
+                                  restaurant.name ?? '',
+                                ),
+                              );
+                            },
+                          ));
+                    },
+                  ),
+                  Obx(
+                    () => SliverToBoxAdapter(
+                        child: SizedBox(
+                      height: _shouldShowOrderStatus(orderStatusController)
+                          ? 108
+                          : 20,
+                    )),
+                  ),
+                ],
               ),
             ),
           ),

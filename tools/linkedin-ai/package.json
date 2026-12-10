@@ -1,0 +1,26 @@
+{
+  "name": "linkedin-ai-approval",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "check": "npm run typecheck && npm test",
+    "oauth": "node --env-file-if-exists=.env scripts/linkedin-oauth.mjs",
+    "webhook": "node --env-file-if-exists=.env scripts/register-webhook.mjs",
+    "db:local": "wrangler d1 migrations apply linkedin-ai --local",
+    "db:remote": "wrangler d1 migrations apply linkedin-ai --remote"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261124.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.167.0"
+  }
+}

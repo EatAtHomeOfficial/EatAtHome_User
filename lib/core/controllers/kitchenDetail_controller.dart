@@ -191,13 +191,15 @@ class KitchenController extends GetxController
     }
   }
 
+  Worker? _quantityWorker;
+
   @override
   void onInit() {
     super.onInit();
     final int kitchenId =
         Get.arguments?['kitchen_id'] ?? 293; // Default to 293 if not provided
     fetchKitchenDetails(kitchenId).then((_) => loadCoupons(kitchenId));
-    ever(quantities, (_) {
+    _quantityWorker = ever(quantities, (_) {
       totalItems.value = quantities.values.fold(0, (sum, qty) => sum + qty);
     });
   }
@@ -527,8 +529,11 @@ class KitchenController extends GetxController
   }
 
   TimeOfDay parseTime(String timeStr) {
-    var parts = timeStr.split(':');
-    return TimeOfDay(hour: int.parse(parts[0]), minute: int.parse(parts[1]));
+    var parts = timeStr.trim().split(':');
+    return TimeOfDay(
+      hour: int.parse(parts[0].trim()),
+      minute: int.parse(parts[1].trim()),
+    );
   }
 
   Future<void> loadFoods(String categoryId, {bool forceRefresh = false}) async {
@@ -635,6 +640,14 @@ class KitchenController extends GetxController
     return now.isBefore(start);
   }
 
+  bool hasEnoughTimeForOrderNow(String timing) {
+    final endTime = parseTime(timing.split('-').last);
+    final now = DateTime.now();
+    final slotEnd =
+        DateTime(now.year, now.month, now.day, endTime.hour, endTime.minute);
+    return slotEnd.difference(now) > const Duration(hours: 3);
+  }
+
   Future<void> updateQuantity(
       int foodId, bool increase, String categoryId) async {
     // Disable quantity updates if outside delivery range
@@ -701,55 +714,21 @@ class KitchenController extends GetxController
     }
 
     if (!isPreOrderTab) {
-      // Apply timing restrictions only for 60 mins delivery tab
+      // Order Now needs three hours to complete delivery before the slot ends.
       final timing = tab['timing']!;
       final tabName = tab['name']!;
-      final parts = timing.split('-');
-      final startTime = parseTime(parts[0]);
-      final startTimeStr = DateFormat.jm()
-          .format(DateTime(2025, 1, 1, startTime.hour, startTime.minute));
 
-      if (!isTabActive(timing)) {
-        // Allow adding items for future meal slots.
-        if (hasSlotPassedForToday(timing)) {
-          final title = '$tabName slot has ended for today.';
-          final subtitle =
-              'Please order $tabName items for tomorrow after $startTimeStr.';
-
-          await Get.dialog(
-            AlertDialog(
-              backgroundColor: AppColors.splashBackground,
-              title: Text(
-                title,
-                style: GoogleFonts.poppins(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primaryColororange,
-                ),
-              ),
-              content: Text(
-                subtitle,
-                style: GoogleFonts.poppins(
-                  fontSize: 14,
-                  color: AppColors.greyColor,
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Get.back(),
-                  child: Text(
-                    'OK',
-                    style: GoogleFonts.poppins(
-                      fontSize: 14,
-                      color: AppColors.primaryColororange,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-          return;
+      if (!hasEnoughTimeForOrderNow(timing)) {
+        final shouldSwitch = await _showSlotCompletedDialog(
+          tabName,
+          timing,
+          fromOrderNow: true,
+        );
+        if (shouldSwitch == true) {
+          final int kitchenId = Get.arguments['kitchen_id'] ?? 293;
+          await _switchToPreorderTomorrow(kitchenId);
         }
+        return;
       }
     }
 
@@ -765,7 +744,11 @@ class KitchenController extends GetxController
   }
 
   // Show dialog when today's slot is completed
-  Future<bool?> _showSlotCompletedDialog(String tabName, String timing) async {
+  Future<bool?> _showSlotCompletedDialog(
+    String tabName,
+    String timing, {
+    bool fromOrderNow = false,
+  }) async {
     var parts = timing.split('-');
 
     return await Get.dialog<bool>(
@@ -773,7 +756,9 @@ class KitchenController extends GetxController
         backgroundColor: AppColors.splashBackground,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         title: Text(
-          "Today's slot is completed".tr,
+          fromOrderNow
+              ? "No Order Now slots available".tr
+              : "Today's slot is completed".tr,
           style: GoogleFonts.poppins(
             fontSize: 18,
             fontWeight: FontWeight.w600,
@@ -785,8 +770,11 @@ class KitchenController extends GetxController
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              "The $tabName slot (${parts[0]}-${parts[1]}) has already started or completed for today. Please order for tomorrow."
-                  .tr,
+              fromOrderNow
+                  ? "The $tabName slot cannot be delivered within the 3-hour Order Now window today. Please switch to preorder for tomorrow."
+                      .tr
+                  : "The $tabName slot (${parts[0]}-${parts[1]}) has already started or completed for today. Please order for tomorrow."
+                      .tr,
               style: GoogleFonts.poppins(
                 fontSize: 14,
                 fontWeight: FontWeight.w400,
@@ -795,7 +783,9 @@ class KitchenController extends GetxController
             ),
             const Gap(8),
             Text(
-              "Only future slots are available for today's orders.".tr,
+              fromOrderNow
+                  ? "Switch to preorder for tomorrow to continue.".tr
+                  : "Only future slots are available for today's orders.".tr,
               style: GoogleFonts.poppins(
                 fontSize: 12,
                 fontWeight: FontWeight.w400,
@@ -826,7 +816,7 @@ class KitchenController extends GetxController
               ),
             ),
             child: Text(
-              'OK'.tr,
+              fromOrderNow ? 'Switch to Tomorrow'.tr : 'OK'.tr,
               style: GoogleFonts.poppins(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
@@ -838,6 +828,12 @@ class KitchenController extends GetxController
       ),
       barrierDismissible: false,
     );
+  }
+
+  Future<void> _switchToPreorderTomorrow(int kitchenId) async {
+    _homeController.selectedDay.value = 'Tomorrow';
+    _homeController.changeTab(1);
+    await fetchKitchenDetails(kitchenId);
   }
 
   Future<void> navigateToCart() async {
@@ -888,6 +884,8 @@ class KitchenController extends GetxController
     final String? currentKitchenId = storageService.getCurrentKitchenId();
     int addedItems = 0;
     List<int> failedFoodIds = [];
+    String? failureMessage;
+    String? noSlotsCategoryId;
 
     // Store quantities before any operations
     final originalQuantities = Map<int, int>.from(quantities);
@@ -977,12 +975,19 @@ class KitchenController extends GetxController
       };
       Logger().d('Sending cart item: $cartItem');
 
-      final success = await apiService.addCartItem(cartItem);
-      if (success) {
+      final result = await apiService.addCartItem(cartItem);
+      if (result.success) {
         addedItems++;
         quantities.remove(foodId); // Remove only successful items
       } else {
         failedFoodIds.add(foodId);
+        final message = result.message?.trim();
+        if (failureMessage == null && message != null && message.isNotEmpty) {
+          failureMessage = message;
+        }
+        if (enjoy == 1 && message?.toLowerCase().contains('slot') == true) {
+          noSlotsCategoryId ??= categoryName ?? activeCategoryId;
+        }
       }
     }
 
@@ -999,21 +1004,53 @@ class KitchenController extends GetxController
       navigateToCart();
       return true;
     } else {
-      NotificationHelper.show(
-        'Error',
-        'Failed to add ${failedFoodIds.length} item${failedFoodIds.length == 1 ? '' : 's'} (ID${failedFoodIds.length == 1 ? '' : 's'}: ${failedFoodIds.join(', ')})',
-        duration: Duration(seconds: 5),
-        mainButton: TextButton(
-          onPressed: () => addToCart(),
-          child: Text(
-            'Retry',
-            style: GoogleFonts.poppins(
-              fontSize: 14,
-              color: AppColors.primaryColororange,
+      if (noSlotsCategoryId != null) {
+        final unavailableSlot = noSlotsCategoryId == curriesAndSidesCategoryId
+            ? {
+                'name': 'Curries & Sides',
+                'timing': getCurriesAndSidesTiming(),
+              }
+            : tabDataList.firstWhereOrNull(
+                (tab) => tab['categoryId'] == noSlotsCategoryId,
+              );
+
+        if (unavailableSlot != null) {
+          final shouldSwitch = await _showSlotCompletedDialog(
+            unavailableSlot['name']!,
+            unavailableSlot['timing']!,
+            fromOrderNow: true,
+          );
+          if (shouldSwitch == true) {
+            await _switchToPreorderTomorrow(kitchenId);
+          }
+          Logger().e('No Order Now slots available for $noSlotsCategoryId');
+          return false;
+        }
+      }
+
+      if (failureMessage != null) {
+        NotificationHelper.show(
+          'Error',
+          failureMessage,
+          duration: const Duration(seconds: 5),
+        );
+      } else {
+        NotificationHelper.show(
+          'Error',
+          'Failed to add ${failedFoodIds.length} item${failedFoodIds.length == 1 ? '' : 's'} (ID${failedFoodIds.length == 1 ? '' : 's'}: ${failedFoodIds.join(', ')})',
+          duration: const Duration(seconds: 5),
+          mainButton: TextButton(
+            onPressed: () => addToCart(),
+            child: Text(
+              'Retry',
+              style: GoogleFonts.poppins(
+                fontSize: 14,
+                color: AppColors.primaryColororange,
+              ),
             ),
           ),
-        ),
-      );
+        );
+      }
       Logger().e('Failed to add cart items: $failedFoodIds');
       return false;
     }
@@ -1132,6 +1169,7 @@ class KitchenController extends GetxController
 
   @override
   void onClose() {
+    _quantityWorker?.dispose();
     showGoToCart.value = false;
     addedItemsCount.value = 0;
     if (tabController != null) {

@@ -16,7 +16,9 @@ class KitchenListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Get.put(KitchenListController());
+    if (!Get.isRegistered<KitchenListController>()) {
+      Get.put(KitchenListController());
+    }
     HomeController homeController = Get.find<HomeController>();
     return Scaffold(
       backgroundColor: AppColors.background,

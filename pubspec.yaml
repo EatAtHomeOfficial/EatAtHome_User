@@ -11,9 +11,9 @@ description: food_delivery_app
 # In iOS, build-name is used as CFBundleShortVersionString while build-number used as CFBundleVersion.
 # Read more about iOS versioning at
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
-version: 1.0.0+79
-# android -> 1.0.0+78
-# ios -> 1.0.38
+version: 1.0.42
+# android -> 1.0.0+81
+# ios -> 1.0.39
 
 environment:
   sdk: ">=2.12.2 <4.0.0"

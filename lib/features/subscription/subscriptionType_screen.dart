@@ -14,7 +14,14 @@ import 'widgets/featured_icons.dart';
 import 'widgets/subscription_typeCard.dart';
 import 'widgets/whatsapp_banner.dart';
 
-class SubscriptionTypeScreen extends StatelessWidget {
+class SubscriptionTypeScreen extends StatefulWidget {
+  const SubscriptionTypeScreen({Key? key}) : super(key: key);
+
+  @override
+  State<SubscriptionTypeScreen> createState() => _SubscriptionTypeScreenState();
+}
+
+class _SubscriptionTypeScreenState extends State<SubscriptionTypeScreen> {
   final controller = Get.isRegistered<SubscriptionController>(
           tag: 'subscription')
       ? Get.find<SubscriptionController>(tag: 'subscription')
@@ -22,8 +29,13 @@ class SubscriptionTypeScreen extends StatelessWidget {
   // controller.fetchSubscriptionPlans();
 
   @override
-  Widget build(BuildContext context) {
+  void initState() {
+    super.initState();
     controller.fetchSubscriptionPlans();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     // controller.fetchBanners();
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -172,7 +184,7 @@ class SubscriptionTypeScreen extends StatelessWidget {
                       scaleAmount: 0.98,
                       onTap: () {
                         shareToWhatsApp("Hi I need a custom subscription plan",
-                            phoneNumber: "7397739811");
+                            phoneNumber: "9384778907");
                       },
                       child: CustomOrderCard(),
                     ),

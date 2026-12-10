@@ -32,8 +32,8 @@ class DashboardController extends GetxController {
     // // Lazily register all controllers with tags
     // Only register if not already registered (to avoid conflicts with initial_bindings)
     if (!Get.isRegistered<SubscriptionController>(tag: 'subscription')) {
-      Get.put<SubscriptionController>(SubscriptionController(),
-          tag: 'subscription', permanent: true);
+      Get.lazyPut<SubscriptionController>(() => SubscriptionController(),
+          tag: 'subscription', fenix: true);
     }
     // Get.lazyPut<HomeController>(() => HomeController(), tag: 'home');
     if (!Get.isRegistered<CartController>(tag: 'cart')) {
@@ -83,22 +83,6 @@ class DashboardController extends GetxController {
         Logger().e('CartController not found, initializing: $e');
         Get.put<CartController>(CartController(), tag: 'cart');
         Get.find<CartController>(tag: 'cart').fetchCart();
-      }
-    }
-
-    if (index == 0) {
-      // Ensure SubscriptionController is initialized before accessing
-      try {
-        Get.find<SubscriptionController>(tag: 'subscription')
-            .fetchSubscriptionPlans();
-        // else
-        //   Get.toNamed(AppRoutes.login);
-      } catch (e) {
-        Logger().e('SubscriptionController not found, initializing: $e');
-        Get.put<SubscriptionController>(SubscriptionController(),
-            tag: 'subscription');
-        Get.find<SubscriptionController>(tag: 'subscription')
-            .fetchSubscriptionPlans();
       }
     }
 

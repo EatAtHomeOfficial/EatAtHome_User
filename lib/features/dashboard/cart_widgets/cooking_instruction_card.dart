@@ -124,15 +124,8 @@ class _CookingInstructionSheetState extends State<_CookingInstructionSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final keyboardInset = MediaQuery.of(context).viewInsets.bottom;
-
     return Padding(
-      padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
-        top: 20,
-        bottom: keyboardInset + 20,
-      ),
+      padding: const EdgeInsets.all(20),
       child: SingleChildScrollView(
         child: SafeArea(
           top: false,

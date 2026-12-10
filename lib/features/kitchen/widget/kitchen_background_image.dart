@@ -37,6 +37,9 @@ class KitchenBackgroundImage extends StatelessWidget {
             tag: "kitchen_image_$kitchenId",
             child: CachedNetworkImage(
               imageUrl: mediaUrl,
+              memCacheWidth: (MediaQuery.sizeOf(context).width *
+                      MediaQuery.devicePixelRatioOf(context))
+                  .ceil(),
               fit: BoxFit.cover,
               errorWidget: (_, __, ___) {
                 return Container(

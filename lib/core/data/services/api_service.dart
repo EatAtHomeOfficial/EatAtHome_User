@@ -37,6 +37,13 @@ import 'connectivity_service.dart';
 import 'storage_service.dart';
 import '../../utils/notification_helper.dart';
 
+class CartItemAddResult {
+  const CartItemAddResult({required this.success, this.message});
+
+  final bool success;
+  final String? message;
+}
+
 class ApiService extends GetxService {
   final Dio _dio = Dio();
   final StorageService storageService =
@@ -771,7 +778,7 @@ class ApiService extends GetxService {
     }
   }
 
-  Future<bool> addCartItem(Map<String, dynamic> cartItem) async {
+  Future<CartItemAddResult> addCartItem(Map<String, dynamic> cartItem) async {
     try {
       final response = await _dio.post(
         '/carts',
@@ -779,17 +786,36 @@ class ApiService extends GetxService {
       );
       Logger().d(response.requestOptions.headers);
       Logger().d('Add cart item response: ${response.data}');
+
+      final responseData = response.data;
+      if (responseData is Map && responseData['success'] == false) {
+        final message = responseData['message'];
+        return CartItemAddResult(
+          success: false,
+          message: message is String ? message : null,
+        );
+      }
+
       if (response.statusCode == 200 || response.statusCode == 201) {
         Logger().i('Cart item added successfully: ${cartItem['food_id']}');
-        return true;
+        return const CartItemAddResult(success: true);
       }
       // CHANGE: Parse error response for detailed message
       Logger().e(
           'Failed to add cart item ${cartItem['food_id']}: ${response.statusCode}, Response: ${response.data}');
-      return false;
+      return const CartItemAddResult(success: false);
+    } on DioException catch (e) {
+      final responseData = e.response?.data;
+      final responseMessage =
+          responseData is Map ? responseData['message'] : null;
+      final message = responseMessage is String ? responseMessage : null;
+      Logger().e(
+        'Error adding cart item ${cartItem['food_id']}: $e',
+      );
+      return CartItemAddResult(success: false, message: message);
     } catch (e) {
       Logger().e('Error adding cart item ${cartItem['food_id']}: $e');
-      return false;
+      return const CartItemAddResult(success: false);
     }
   }
 

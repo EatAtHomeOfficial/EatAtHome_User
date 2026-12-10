@@ -1,0 +1,37 @@
+name: LinkedIn daily draft
+on:
+  schedule:
+    - cron: '30 2 * * *' # 08:00 Asia/Kolkata
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: linkedin-daily-draft
+  cancel-in-progress: false
+jobs:
+  request-draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Request today's draft (never publishes)
+        env:
+          WORKER_URL: ${{ secrets.LINKEDIN_WORKER_URL }}
+          ADMIN_SECRET: ${{ secrets.LINKEDIN_ADMIN_SECRET }}
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          const { WORKER_URL, ADMIN_SECRET } = process.env;
+          if (!WORKER_URL?.startsWith('https://') || !ADMIN_SECRET) throw new Error('Missing GitHub Secrets');
+          let ok = false;
+          for (let attempt = 0; attempt < 3; attempt++) {
+            try {
+              const response = await fetch(new URL('/admin/daily', WORKER_URL), {
+                method: 'POST', headers: { Authorization: `Bearer ${ADMIN_SECRET}` }, signal: AbortSignal.timeout(20000)
+              });
+              if (response.ok) { ok = true; break; }
+              if (response.status < 500 && response.status !== 429) break;
+            } catch {}
+            await new Promise(resolve => setTimeout(resolve, 5000 * (attempt + 1)));
+          }
+          if (!ok) throw new Error('Draft request failed; inspect Worker health and configuration.');
+          console.log('Daily draft request accepted. Publishing still requires Telegram approval.');
+          JS

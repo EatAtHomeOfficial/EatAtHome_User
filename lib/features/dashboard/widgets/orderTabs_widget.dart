@@ -21,8 +21,8 @@ class OrderBookingWidget extends StatelessWidget {
             children: [
               Expanded(
                 child: OrderTypeCard(
-                    title: "Express",
-                    subtitle: "Fresh meals\ndelivered in 60-75 mins",
+                    title: "Order Now",
+                    subtitle: "Fresh meals\ndelivered in 3 hrs",
                     buttonText: "Order Now",
                     image: "assets/img/homescreen/ordernow_bg.png",
                     isSelected: controller.currentTabIndex.value == 0,

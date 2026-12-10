@@ -23,12 +23,7 @@ class _SearchScreenState extends State<SearchScreen> {
   void initState() {
     super.initState();
     controller = Get.put<SearchControllers>(SearchControllers());
-    // Sync text field with search query
-    _searchController.addListener(() {
-      if (_searchController.text != controller.searchQuery.value) {
-        // Only update if different to avoid loops
-      }
-    });
+    _searchController.text = controller.searchQuery.value;
   }
 
   @override
@@ -42,7 +37,6 @@ class _SearchScreenState extends State<SearchScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: CustomScrollView(
-        shrinkWrap: true,
         slivers: [
           SliverAppBar(
             backgroundColor: AppColors.background,
@@ -82,12 +76,6 @@ class _SearchScreenState extends State<SearchScreen> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: Obx(() {
-                // Sync text field with search query
-                if (_searchController.text != controller.searchQuery.value) {
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    _searchController.text = controller.searchQuery.value;
-                  });
-                }
                 return TextField(
                   controller: _searchController,
                   onSubmitted: (value) {
@@ -295,6 +283,10 @@ class _SearchScreenState extends State<SearchScreen> {
                       child: kitchen.media?.isNotEmpty ?? false
                           ? CachedNetworkImage(
                               imageUrl: kitchen.media!.first.url!,
+                              memCacheWidth: (MediaQuery.sizeOf(context).width /
+                                      2 *
+                                      MediaQuery.devicePixelRatioOf(context))
+                                  .ceil(),
                               fit: BoxFit.cover,
                               width: double.infinity,
                               placeholder: (context, url) => Container(
@@ -392,6 +384,10 @@ class _SearchScreenState extends State<SearchScreen> {
                     child: food.media?.isNotEmpty ?? false
                         ? CachedNetworkImage(
                             imageUrl: food.media!.first.url!,
+                            memCacheWidth: (MediaQuery.sizeOf(context).width /
+                                    2 *
+                                    MediaQuery.devicePixelRatioOf(context))
+                                .ceil(),
                             fit: BoxFit.cover,
                             width: double.infinity,
                             placeholder: (context, url) => Container(

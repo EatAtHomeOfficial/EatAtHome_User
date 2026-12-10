@@ -1,0 +1,22 @@
+name = "linkedin-ai-approval"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+GEMINI_MODEL = "gemini-2.5-flash"
+LINKEDIN_API_VERSION = "202611"
+AUTHORIZED_TELEGRAM_USER_IDS = "REPLACE_WITH_NUMERIC_USER_ID"
+TELEGRAM_CHAT_ID = "REPLACE_WITH_PRIVATE_CHAT_ID"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "linkedin-ai"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[triggers]
+crons = ["* * * * *"]
+
+[observability]
+enabled = false

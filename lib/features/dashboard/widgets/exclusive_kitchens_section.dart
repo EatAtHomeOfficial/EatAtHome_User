@@ -63,14 +63,14 @@ class ExclusiveKitchensSection extends StatelessWidget {
                 .map((k) => k.id)
                 .join(',')),
             kitchens: controller.exclusiveKitchens.take(3).toList(),
-            cardBuilder: _kitchen,
+            cardBuilder: (kitchen) => _kitchen(context, kitchen),
           ),
         ]),
       );
     });
   }
 
-  Widget _kitchen(RestaurantElement kitchen) {
+  Widget _kitchen(BuildContext context, RestaurantElement kitchen) {
     final image = kitchen.media.firstOrNull?.url ?? '';
     final eta = '45 min';
     return Material(
@@ -84,6 +84,7 @@ class ExclusiveKitchensSection extends StatelessWidget {
             : () {
                 Get.toNamed(AppRoutes.kitchenDetail, arguments: {
                   'kitchen_id': kitchen.id,
+                  'is_exclusive': true,
                   if (kitchen.latitude != null && kitchen.longitude != null)
                     'kitchen_distance_future':
                         controller.calculateDisplayDistance(kitchen.latitude!,
@@ -107,6 +108,9 @@ class ExclusiveKitchensSection extends StatelessWidget {
                 child: Stack(fit: StackFit.expand, children: [
               CachedNetworkImage(
                   imageUrl: image,
+                  memCacheWidth: (MediaQuery.sizeOf(context).width *
+                          MediaQuery.devicePixelRatioOf(context))
+                      .ceil(),
                   fit: BoxFit.cover,
                   // placeholder: (_, __) =>
                   //     Container(color: const Color(0xFFDDE4D9)),

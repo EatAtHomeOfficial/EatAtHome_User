@@ -19,19 +19,21 @@ class LoginScreen extends StatelessWidget {
     final _formKey = GlobalKey<FormState>();
 
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       body: Stack(
         children: [
-          Image.asset(
-            "assets/img/food_back.png",
-            fit: BoxFit.cover,
-            width: double.infinity,
-            height: double.infinity,
+          Positioned.fill(
+            child: RepaintBoundary(
+              child: Image.asset(
+                "assets/img/food_back.png",
+                fit: BoxFit.cover,
+                alignment: Alignment.topCenter,
+              ),
+            ),
           ),
-          Positioned(
-            top: 0,
-            right: 0,
-            left: 0,
-            child: Padding(
+          SafeArea(
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Form(
                 key: _formKey,
@@ -39,7 +41,7 @@ class LoginScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Gap(100),
+                    const Gap(60),
                     Center(
                       child: Image.asset(
                         'assets/img/HOME-FOOD-LOGO1.png',
@@ -48,13 +50,13 @@ class LoginScreen extends StatelessWidget {
                         fit: BoxFit.contain,
                       ),
                     ),
-                    Gap(100),
+                    const Gap(60),
                     Text(
                       "${"OTP Verification".tr}",
                       style: GoogleFonts.poppins(
                           fontSize: 18, fontWeight: FontWeight.w700),
                     ),
-                    Gap(10),
+                    const Gap(10),
                     Text(
                       "${"Enter your phone number to receive a one-time password(OTP)".tr}",
                       style: GoogleFonts.poppins(
@@ -62,24 +64,25 @@ class LoginScreen extends StatelessWidget {
                           fontSize: 14,
                           fontWeight: FontWeight.w500),
                     ),
-                    Gap(10),
+                    const Gap(10),
                     Text(
                       "${"Phone Number".tr}",
                       style: GoogleFonts.poppins(
                           fontSize: 14, fontWeight: FontWeight.w500),
                     ),
-                    Gap(5),
+                    const Gap(5),
                     CustomTextFormField(
                       controller: authController.phoneController,
                       hintText: '${"Mobile Number".tr}',
                       prefixIcon: Icon(Icons.phone_android,
                           color: AppColors.primaryColororange),
                       keyboardType: TextInputType.phone,
+                      textInputAction: TextInputAction.done,
                       validator: (value) =>
                           authController.validatePhoneNumber(value),
                       maxLength: 10,
                     ),
-                    Gap(60),
+                    const Gap(60),
                     Obx(() => CustomButton(
                           text: authController.isLoading.value
                               ? '${"Loading...".tr}'
@@ -92,7 +95,7 @@ class LoginScreen extends StatelessWidget {
                                   }
                                 },
                         )),
-                    Gap(20),
+                    const Gap(20),
                     Align(
                       alignment: Alignment.bottomCenter,
                       child: InkWell(

@@ -309,6 +309,8 @@ class _MyOrderScreenState extends State<MyOrderScreen> {
             borderRadius: BorderRadius.circular(9),
             child: CachedNetworkImage(
               imageUrl: image,
+              memCacheWidth:
+                  (62 * MediaQuery.devicePixelRatioOf(context)).ceil(),
               width: 62,
               height: 62,
               fit: BoxFit.cover,

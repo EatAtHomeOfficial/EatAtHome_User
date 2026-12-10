@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -24,6 +26,7 @@ class FadeInAnimation extends StatefulWidget {
 
 class _FadeInAnimationState extends State<FadeInAnimation>
     with SingleTickerProviderStateMixin {
+  Timer? _delayTimer;
   late AnimationController _controller;
   late Animation<double> _animation;
 
@@ -41,7 +44,7 @@ class _FadeInAnimationState extends State<FadeInAnimation>
     if (Get.testMode) {
       _controller.forward();
     } else {
-      Future.delayed(widget.delay, () {
+      _delayTimer = Timer(widget.delay, () {
         if (mounted) {
           _controller.forward();
         }
@@ -51,6 +54,7 @@ class _FadeInAnimationState extends State<FadeInAnimation>
 
   @override
   void dispose() {
+    _delayTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -89,6 +93,7 @@ class SlideInAnimation extends StatefulWidget {
 
 class _SlideInAnimationState extends State<SlideInAnimation>
     with SingleTickerProviderStateMixin {
+  Timer? _delayTimer;
   late AnimationController _controller;
   late Animation<Offset> _slideAnimation;
   late Animation<double> _fadeAnimation;
@@ -113,7 +118,7 @@ class _SlideInAnimationState extends State<SlideInAnimation>
     if (Get.testMode) {
       _controller.forward();
     } else {
-      Future.delayed(widget.delay, () {
+      _delayTimer = Timer(widget.delay, () {
         if (mounted) {
           _controller.forward();
         }
@@ -123,6 +128,7 @@ class _SlideInAnimationState extends State<SlideInAnimation>
 
   @override
   void dispose() {
+    _delayTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -162,6 +168,7 @@ class ScaleInAnimation extends StatefulWidget {
 
 class _ScaleInAnimationState extends State<ScaleInAnimation>
     with SingleTickerProviderStateMixin {
+  Timer? _delayTimer;
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
   late Animation<double> _fadeAnimation;
@@ -186,7 +193,7 @@ class _ScaleInAnimationState extends State<ScaleInAnimation>
     if (Get.testMode) {
       _controller.forward();
     } else {
-      Future.delayed(widget.delay, () {
+      _delayTimer = Timer(widget.delay, () {
         if (mounted) {
           _controller.forward();
         }
@@ -196,6 +203,7 @@ class _ScaleInAnimationState extends State<ScaleInAnimation>
 
   @override
   void dispose() {
+    _delayTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
@@ -229,15 +237,12 @@ class StaggeredAnimation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FadeInAnimation(
+    // SlideInAnimation already fades its child with the same controller.
+    return SlideInAnimation(
       duration: baseDuration,
-      delay: staggerDelay * index,
-      child: SlideInAnimation(
-        duration: baseDuration,
-        delay: staggerDelay * index,
-        beginOffset: const Offset(0.0, 0.2),
-        child: child,
-      ),
+      delay: staggerDelay * index.clamp(0, 5),
+      beginOffset: const Offset(0.0, 0.2),
+      child: child,
     );
   }
 }

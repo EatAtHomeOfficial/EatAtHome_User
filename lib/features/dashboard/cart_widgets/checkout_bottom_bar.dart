@@ -93,10 +93,7 @@ class CheckoutBottomBar extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      controller.enjoy.value == 2 &&
-                              controller.selectedPreOrderTime.value.isNotEmpty
-                          ? controller.selectedPreOrderTime.value
-                          : "60 to 75 Mins",
+                      controller.estimatedDeliveryLabel,
                       style: GoogleFonts.poppins(
                         fontSize: 10,
                         fontWeight: FontWeight.w700,

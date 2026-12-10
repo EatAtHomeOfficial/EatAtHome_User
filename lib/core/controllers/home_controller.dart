@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -39,12 +40,15 @@ class HomeController extends GetxController
   final RxString bannerUrl = ''.obs; // Banner URL from fetchKitchens response
   final Logger logger = Logger();
   bool _bannerPopupInProgress = false;
+  Timer? _bannerAutoCloseTimer;
+  bool _bannerImageLoaded = false;
   final LocationService _locationService = Get.find<LocationService>();
   final ApiService _apiService = Get.find<ApiService>();
   final RxInt vegPreference = 0.obs;
   final RxInt userId = 0.obs; // Replace with dynamic user ID
   RxString? userName = "".obs;
   Worker? _locationWorker;
+  Future<void>? _addressFetch;
   // NEW: Track if user has manually selected an address (to prevent auto-override)
   bool _isUserAddressManuallySelected = false;
 
@@ -218,7 +222,25 @@ class HomeController extends GetxController
       );
 
       trendingKitchens.value = response.trending?.data ?? [];
-      popularKitchens.value = response.popular?.data ?? [];
+      final fetchedPopularKitchens = response.popular?.data ?? [];
+      final popularKitchenDistances = await Future.wait<String?>(
+        fetchedPopularKitchens.map((kitchen) async {
+          final latitude = kitchen.latitude;
+          final longitude = kitchen.longitude;
+          if (latitude == null || longitude == null) return null;
+
+          return calculateDisplayDistance(
+            latitude,
+            longitude,
+            kitchen.name,
+          );
+        }),
+      );
+      popularKitchens.value = [
+        for (var index = 0; index < fetchedPopularKitchens.length; index++)
+          if (popularKitchenDistances[index] != 'Out of delivery range')
+            fetchedPopularKitchens[index],
+      ];
       exclusiveKitchens.value = response.exclusive?.data ?? [];
       // Replace "Spots" with "Kitchens" in nearbyText
       final rawNearbyText = response.nearbyText ?? 'Nearby Snacks Spots';
@@ -246,6 +268,19 @@ class HomeController extends GetxController
   }
 
   Future<void> fetchAddresses() async {
+    if (_addressFetch != null) {
+      return _addressFetch!;
+    }
+
+    _addressFetch = _fetchAddresses();
+    try {
+      await _addressFetch;
+    } finally {
+      _addressFetch = null;
+    }
+  }
+
+  Future<void> _fetchAddresses() async {
     try {
       final userId = _apiService.storageService.getUserId();
       if (userId == null) {
@@ -947,6 +982,9 @@ class HomeController extends GetxController
 
   // Show the home banner in a bottom sheet only for the first time.
   void showBannerPopup() {
+    _bannerAutoCloseTimer?.cancel();
+    _bannerImageLoaded = false;
+
     if (_apiService.storageService.getHasShownBannerPopup()) {
       _bannerPopupInProgress = false;
       return;
@@ -960,19 +998,17 @@ class HomeController extends GetxController
     void markClosed() {
       if (hasClosed) return;
       hasClosed = true;
+      _bannerAutoCloseTimer?.cancel();
       _apiService.storageService.saveHasShownBannerPopup(true);
       _bannerPopupInProgress = false;
     }
 
     void closeBannerPopup() {
       if (hasClosed) return;
+      _bannerAutoCloseTimer?.cancel();
       markClosed();
       if (Get.isBottomSheetOpen ?? false) Get.back();
     }
-
-    Future.delayed(const Duration(seconds: 5), () {
-      if (!hasClosed && (Get.isBottomSheetOpen ?? false)) closeBannerPopup();
-    });
 
     Get.bottomSheet<void>(
       SizedBox(
@@ -988,13 +1024,35 @@ class HomeController extends GetxController
                 child: CachedNetworkImage(
                   imageUrl: bannerUrl.value,
                   fit: BoxFit.cover,
+                  imageBuilder: (context, imageProvider) {
+                    if (!_bannerImageLoaded) {
+                      _bannerImageLoaded = true;
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (hasClosed ||
+                            _bannerAutoCloseTimer?.isActive == true) {
+                          return;
+                        }
+                        _bannerAutoCloseTimer =
+                            Timer(const Duration(seconds: 3), () {
+                          if (!hasClosed && (Get.isBottomSheetOpen ?? false)) {
+                            closeBannerPopup();
+                          }
+                        });
+                      });
+                    }
+                    return Image(
+                      image: imageProvider,
+                      fit: BoxFit.cover,
+                    );
+                  },
                   placeholder: (context, url) => Container(
                     color: AppColors.greyColor.withAlpha(51),
                     child: const Center(child: CircularProgressIndicator()),
                   ),
                   errorWidget: (context, url, error) => Container(
                     color: AppColors.greyColor.withAlpha(51),
-                    child: Icon(Icons.broken_image, size: 50, color: AppColors.greyColor),
+                    child: Icon(Icons.broken_image,
+                        size: 50, color: AppColors.greyColor),
                   ),
                 ),
               ),
@@ -1007,7 +1065,8 @@ class HomeController extends GetxController
                   child: IconButton(
                     tooltip: 'Close'.tr,
                     onPressed: closeBannerPopup,
-                    icon: const Icon(Icons.close, color: Colors.white, size: 20),
+                    icon:
+                        const Icon(Icons.close, color: Colors.white, size: 20),
                   ),
                 ),
               ),
@@ -1024,6 +1083,7 @@ class HomeController extends GetxController
 
   @override
   void onClose() {
+    _bannerAutoCloseTimer?.cancel();
     _locationWorker?.dispose();
     tabController.dispose();
     // Clear cache on close

@@ -61,6 +61,10 @@ class CustomGridContainer extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                     child: CachedNetworkImage(
                       imageUrl: kitchenImg,
+                      memCacheWidth: (MediaQuery.sizeOf(context).width /
+                              2 *
+                              MediaQuery.devicePixelRatioOf(context))
+                          .ceil(),
                       height: 75,
                       width: width,
                       fit: BoxFit.cover,

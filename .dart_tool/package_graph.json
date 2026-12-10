@@ -5,7 +5,7 @@
   "packages": [
     {
       "name": "food_delivery_app",
-      "version": "1.0.0+79",
+      "version": "1.0.42",
       "dependencies": [
         "app_links",
         "cached_network_image",

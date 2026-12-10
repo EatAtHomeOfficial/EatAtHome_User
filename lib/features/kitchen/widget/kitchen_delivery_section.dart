@@ -21,6 +21,11 @@ class KitchenDeliverySection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Obx(() {
       final timing = controller.getCurriesAndSidesTiming();
+      final isExclusiveKitchen = Get.arguments?['is_exclusive'] == true;
+      final deliveryTime = controller.order_preorder.value == 1 &&
+              !isExclusiveKitchen
+          ? "3 hrs"
+          : "60 to 75 Mins";
 
       return Column(
         mainAxisAlignment: MainAxisAlignment.start,
@@ -41,7 +46,7 @@ class KitchenDeliverySection extends StatelessWidget {
                     width: 35,
                     height: 35,
                   ),
-                  title: "60 to 75 Mins",
+                  title: deliveryTime,
                   subtitle: "Delivery Time",
                 ),
               ),

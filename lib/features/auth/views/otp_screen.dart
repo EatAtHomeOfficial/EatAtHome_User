@@ -7,8 +7,27 @@ import '../../../core/controllers/auth_controller.dart';
 import '../../../core/utils/constants/app_color_constants.dart';
 import '../../../core/utils/widgets/custom_buttons.dart';
 
-class OtpScreen extends StatelessWidget {
+class OtpScreen extends StatefulWidget {
   const OtpScreen({Key? key}) : super(key: key);
+
+  @override
+  State<OtpScreen> createState() => _OtpScreenState();
+}
+
+class _OtpScreenState extends State<OtpScreen> {
+  final AuthController _authController = Get.find<AuthController>();
+
+  @override
+  void initState() {
+    super.initState();
+    _authController.startTimer();
+  }
+
+  @override
+  void dispose() {
+    _authController.stopTimer();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

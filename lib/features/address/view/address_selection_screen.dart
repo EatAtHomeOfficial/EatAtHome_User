@@ -10,9 +10,14 @@ import '../../../core/data/services/storage_service.dart';
 import '../../../core/utils/constants/app_color_constants.dart';
 import '../../../core/utils/notification_helper.dart';
 
-class AddAddressScreen extends StatelessWidget {
+class AddAddressScreen extends StatefulWidget {
   const AddAddressScreen({Key? key}) : super(key: key);
 
+  @override
+  State<AddAddressScreen> createState() => _AddAddressScreenState();
+}
+
+class _AddAddressScreenState extends State<AddAddressScreen> {
   void _showAddressConfirmationModal(
       BuildContext context,
       HomeController controller,
@@ -39,19 +44,24 @@ class AddAddressScreen extends StatelessWidget {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final HomeController controller = Get.find<HomeController>();
-    final LocationService locationService = Get.find<LocationService>();
-    final Map<String, dynamic>? addressToEdit = Get.arguments?['address'];
-    final String googleApiKey = 'AIzaSyBGUohy_OtC6wVf-66IBM849onQsalqqfc';
-    final TextEditingController addressController = TextEditingController();
-    final Rx<LatLng> selectedPosition =
-        Rx<LatLng>(const LatLng(13.0827, 80.2707));
-    final RxString selectedAddress = RxString('Select an address');
-    final RxString selectedLocality = RxString('Unknown');
-    GoogleMapController? mapController;
+  final HomeController controller = Get.find<HomeController>();
+  final LocationService locationService = Get.find<LocationService>();
+  final Map<String, dynamic>? addressToEdit = Get.arguments?['address'];
+  final String googleApiKey = 'AIzaSyBGUohy_OtC6wVf-66IBM849onQsalqqfc';
+  final TextEditingController addressController = TextEditingController();
+  final Rx<LatLng> selectedPosition =
+      Rx<LatLng>(const LatLng(13.0827, 80.2707));
+  final RxString selectedAddress = RxString('Select an address');
+  final RxString selectedLocality = RxString('Unknown');
+  GoogleMapController? mapController;
 
+  LatLng _cameraPosition = const LatLng(13.0827, 80.2707);
+  int _lookupGeneration = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    final addressToEdit = this.addressToEdit;
     if (addressToEdit != null) {
       selectedPosition.value = LatLng(addressToEdit['latitude'] ?? 13.0827,
           addressToEdit['longitude'] ?? 80.2707);
@@ -79,6 +89,19 @@ class AddAddressScreen extends StatelessWidget {
       addressController.text = selectedAddress.value;
     }
 
+    _cameraPosition = selectedPosition.value;
+  }
+
+  @override
+  void dispose() {
+    ++_lookupGeneration;
+    addressController.dispose();
+    mapController?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -120,18 +143,22 @@ class AddAddressScreen extends StatelessWidget {
                 },
                 onCameraMove: (CameraPosition position) {
                   // Update selected position as map moves
-                  selectedPosition.value = position.target;
+                  _cameraPosition = position.target;
+                  ++_lookupGeneration;
                 },
                 // myLocationEnabled: true,
                 // myLocationButtonEnabled: true,
                 onCameraIdle: () async {
-                  // Fetch address when map stops moving
+                  // Publish the final camera position once per gesture.
+                  selectedPosition.value = _cameraPosition;
+                  final generation = ++_lookupGeneration;
                   final addressData =
                       await locationService.getAddressFromLatLng(
                     selectedPosition.value.latitude,
                     selectedPosition.value.longitude,
                   );
 
+                  if (!mounted || generation != _lookupGeneration) return;
                   selectedAddress.value = addressData['fullAddress']!;
                   selectedLocality.value = addressData['locality']!;
                   addressController.text = selectedAddress.value;
@@ -187,6 +214,7 @@ class AddAddressScreen extends StatelessWidget {
               },
               onPlaceDetailsWithCoordinatesReceived: (prediction) async {
                 if (prediction.lat != null && prediction.lng != null) {
+                  final generation = ++_lookupGeneration;
                   selectedPosition.value = LatLng(double.parse(prediction.lat!),
                       double.parse(prediction.lng!));
                   final addressData =
@@ -194,6 +222,7 @@ class AddAddressScreen extends StatelessWidget {
                     double.parse(prediction.lat!),
                     double.parse(prediction.lng!),
                   );
+                  if (!mounted || generation != _lookupGeneration) return;
                   selectedAddress.value =
                       prediction.description ?? 'Select an address';
                   selectedLocality.value = addressData['locality']!;
@@ -283,7 +312,8 @@ class AddAddressScreen extends StatelessWidget {
                     addressToEdit,
                   );
                 } else {
-                  NotificationHelper.show('Error', 'Please select a valid address',
+                  NotificationHelper.show(
+                      'Error', 'Please select a valid address',
                       isError: true);
                 }
               },

@@ -36,8 +36,13 @@ class BottomSheetContent extends StatelessWidget {
               borderRadius: BorderRadius.circular(10),
               image: DecorationImage(
                 image: item.media.isNotEmpty
-                    ? NetworkImage(item.media.first.url ??
-                        'https://via.placeholder.com/100')
+                    ? ResizeImage.resizeIfNeeded(
+                        (MediaQuery.sizeOf(context).width *
+                                MediaQuery.devicePixelRatioOf(context))
+                            .ceil(),
+                        null,
+                        NetworkImage(item.media.first.url ??
+                            'https://via.placeholder.com/100'))
                     : const AssetImage('assets/img/food.png') as ImageProvider,
                 fit: BoxFit.cover,
               ),

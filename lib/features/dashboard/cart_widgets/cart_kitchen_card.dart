@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/controllers/cart_controller.dart';
@@ -17,9 +18,10 @@ class CartKitchenCard extends StatelessWidget {
         ? controller.cartItems.first.food?.restaurant
         : null;
     final restaurantMedia = restaurant?.media;
-    final restaurantImage = restaurantMedia != null && restaurantMedia.isNotEmpty
-        ? restaurantMedia.first.url ?? ""
-        : "";
+    final restaurantImage =
+        restaurantMedia != null && restaurantMedia.isNotEmpty
+            ? restaurantMedia.first.url ?? ""
+            : "";
 
     return SliverToBoxAdapter(
       child: Padding(
@@ -45,6 +47,8 @@ class CartKitchenCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(40),
                     child: Image.network(
                       restaurantImage,
+                      cacheWidth:
+                          (60 * MediaQuery.devicePixelRatioOf(context)).ceil(),
                       width: 60,
                       height: 60,
                       fit: BoxFit.cover,
@@ -149,11 +153,13 @@ class CartKitchenCard extends StatelessWidget {
                               ),
                             ),
                             //${controller.averagePreparationTime.value}
-                            Text(
-                              "60 to 75 Mins",
-                              style: GoogleFonts.poppins(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
+                            Obx(
+                              () => Text(
+                                controller.estimatedDeliveryLabel,
+                                style: GoogleFonts.poppins(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                           ],

@@ -14,32 +14,46 @@ import '../../../core/utils/widgets/custom_buttons.dart';
 import 'package:get/get.dart';
 import '../../../core/utils/notification_helper.dart';
 
-class DeleteAccount extends StatelessWidget {
-   DeleteAccount({Key? key}) : super(key: key);
-    final TextEditingController _emailController = TextEditingController();
+class DeleteAccount extends StatefulWidget {
+  const DeleteAccount({Key? key}) : super(key: key);
+
+  @override
+  State<DeleteAccount> createState() => _DeleteAccountState();
+}
+
+class _DeleteAccountState extends State<DeleteAccount> {
+  final TextEditingController _emailController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   final logger = Logger();
 
   @override
+  void dispose() {
+    _emailController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-        final apiService = Get.find<ApiService>();
+    final apiService = Get.find<ApiService>();
     final storageService = Get.find<StorageService>();
-        // Email validation regex
+    // Email validation regex
     String? validateEmail(String? value) {
       if (value == null || value.isEmpty) {
         return 'Please enter your email';
       }
-      final emailRegex = RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
+      final emailRegex =
+          RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
       if (!emailRegex.hasMatch(value)) {
         return 'Please enter a valid email address';
       }
       return null;
     }
 
-           // Handle API call and response
+    // Handle API call and response
     Future<void> deleteAccount() async {
       try {
-        final response = await apiService.deleteAccount(email: _emailController.text);
+        final response =
+            await apiService.deleteAccount(email: _emailController.text);
         if (response != null && (response['success'] == true)) {
           // Clear user data
           await storageService.removeUserToken();
@@ -48,26 +62,30 @@ class DeleteAccount extends StatelessWidget {
           await storageService.removeUserProfile();
           // Reset Freshchat user
           Freshchat.resetUser();
-          logger.i('Account deleted successfully for email: ${_emailController.text}');
+          logger.i(
+              'Account deleted successfully for email: ${_emailController.text}');
           Get.offAllNamed(AppRoutes.dashboard);
         } else {
-          final errorMessage = response?['message'] ?? 'Failed to delete account';
+          final errorMessage =
+              response?['message'] ?? 'Failed to delete account';
           logger.e('Failed to delete account: $errorMessage');
           NotificationHelper.show('Error', errorMessage);
         }
       } catch (e) {
         logger.e('Error deleting account: $e');
-        NotificationHelper.show('Error', 'An error occurred while deleting the account');
+        NotificationHelper.show(
+            'Error', 'An error occurred while deleting the account');
       }
     }
 
-        // Show confirmation dialog
+    // Show confirmation dialog
     void showConfirmationDialog() {
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
           backgroundColor: AppColors.splashBackground,
-          title: Text('Confirm Delete', style: GoogleFonts.poppins(fontSize: 18)),
+          title:
+              Text('Confirm Delete', style: GoogleFonts.poppins(fontSize: 18)),
           content: Text(
             'Are you sure you want to delete your account? This action cannot be undone.',
             style: GoogleFonts.poppins(fontSize: 14),
@@ -75,21 +93,22 @@ class DeleteAccount extends StatelessWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text('Cancel', style: GoogleFonts.poppins(color: AppColors.primary)),
+              child: Text('Cancel',
+                  style: GoogleFonts.poppins(color: AppColors.primary)),
             ),
             TextButton(
               onPressed: () async {
                 Navigator.pop(context);
                 await deleteAccount();
               },
-              child: Text('Confirm', style: GoogleFonts.poppins(color: Colors.red)),
+              child: Text('Confirm',
+                  style: GoogleFonts.poppins(color: Colors.red)),
             ),
           ],
         ),
       );
     }
 
- 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
@@ -129,20 +148,21 @@ class DeleteAccount extends StatelessWidget {
                       color: AppColors.textColor),
                 ),
                 Gap(20),
-                 CustomTextFormField(
+                CustomTextFormField(
                   hintText: "Enter your email",
                   controller: _emailController,
                   prefixIcon: const Icon(Icons.email),
                   keyboardType: TextInputType.emailAddress,
                   validator: validateEmail,
                 ),
-                 Gap(30),
-                 CustomButton(text: "Delete Account", onPressed: (){
-                    if (_formKey.currentState!.validate()) {
-                      showConfirmationDialog();
-                    }
-            
-                 })
+                Gap(30),
+                CustomButton(
+                    text: "Delete Account",
+                    onPressed: () {
+                      if (_formKey.currentState!.validate()) {
+                        showConfirmationDialog();
+                      }
+                    })
               ],
             ),
           ),
@@ -150,5 +170,4 @@ class DeleteAccount extends StatelessWidget {
       ),
     );
   }
-  
 }

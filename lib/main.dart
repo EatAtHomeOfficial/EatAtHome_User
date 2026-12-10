@@ -110,7 +110,7 @@ class _MyAppState extends State<MyApp> {
 
     return Obx(() => GetMaterialApp(
           debugShowCheckedModeBanner: false,
-          title: 'app_name'.tr,
+          title: 'Home Food India'.tr,
           // Translations
           translations: AppTranslations(),
           locale: languageController.currentLocale.value,
@@ -133,6 +133,15 @@ class _MyAppState extends State<MyApp> {
               elevation: 8,
             ),
           ),
+          builder: (context, child) => Actions(
+            actions: <Type, Action<Intent>>{
+              EditableTextTapOutsideIntent:
+                  CallbackAction<EditableTextTapOutsideIntent>(
+                onInvoke: (intent) => intent.focusNode.unfocus(),
+              ),
+            },
+            child: child ?? const SizedBox.shrink(),
+          ),
           navigatorObservers: <NavigatorObserver>[_firebaseObserver],
           // Localization support
           supportedLocales: languageController.supportedLanguages
@@ -147,7 +156,6 @@ class _MyAppState extends State<MyApp> {
           ],
           defaultTransition: Transition.fadeIn,
           transitionDuration: const Duration(milliseconds: 300),
-          initialBinding: InitialBinding(),
           initialRoute: AppRoutes.splash,
           getPages: AppRoutes.routes,
         ));

@@ -66,6 +66,9 @@ class KitchenFoodItemCard extends StatelessWidget {
                       ),
                       child: CachedNetworkImage(
                         imageUrl: image,
+                        memCacheWidth:
+                            (150 * MediaQuery.devicePixelRatioOf(context))
+                                .ceil(),
                         width: double.infinity,
                         height: 120,
                         fit: BoxFit.cover,

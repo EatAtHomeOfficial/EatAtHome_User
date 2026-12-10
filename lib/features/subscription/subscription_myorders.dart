@@ -9,20 +9,30 @@ import '../../core/utils/constants/app_color_constants.dart';
 import '../../core/utils/currency_helper.dart';
 import '../../core/utils/widgets/animation_helpers.dart';
 
-class SubscriptionMyorders extends StatelessWidget {
+class SubscriptionMyorders extends StatefulWidget {
   const SubscriptionMyorders({Key? key}) : super(key: key);
 
   @override
-  Widget build(BuildContext context) {
-    final controller =
-        Get.isRegistered<SubscriptionController>(tag: 'subscription')
-            ? Get.find<SubscriptionController>(tag: 'subscription')
-            : Get.put(SubscriptionController(),
-                tag: 'subscription', permanent: true);
+  State<SubscriptionMyorders> createState() => _SubscriptionMyordersState();
+}
+
+class _SubscriptionMyordersState extends State<SubscriptionMyorders> {
+  late final SubscriptionController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = Get.isRegistered<SubscriptionController>(tag: 'subscription')
+        ? Get.find<SubscriptionController>(tag: 'subscription')
+        : Get.put(SubscriptionController(),
+            tag: 'subscription', permanent: true);
 
     // Fetch orders when screen loads
     controller.fetchMySubscriptionOrders();
+  }
 
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(

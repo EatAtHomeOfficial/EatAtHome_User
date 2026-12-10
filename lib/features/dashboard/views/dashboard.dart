@@ -46,9 +46,6 @@ class DashboardScreen extends StatelessWidget {
     }
 
     final int initialIndex = routeInitialIndex;
-    debugPrint(
-        '[BackDebug] build() called. defaultTargetPlatform=$defaultTargetPlatform');
-
     void triggerBack() {
       debugPrint('[BackDebug] triggerBack() called');
       controller.handleBackPress().then((shouldExit) {
@@ -64,12 +61,12 @@ class DashboardScreen extends StatelessWidget {
     final double iconSize = (screenWidth * 0.07).clamp(20.0, 28.0).toDouble();
     const double bottomBarHeight = 60.0; // Match BottomAppBar height
 
-    final List<Widget> pages = [
-      SubscriptionTypeScreen(), // index 0
-      HomeScreen(
-        initialIndex: initialIndex,
-      ), // index 1 - Home (FAB center)
-      CartScreen(), // index 2 - Cart (bottom right)
+    final List<Widget Function()> pages = [
+      () => SubscriptionTypeScreen(), // index 0
+      () => HomeScreen(
+            initialIndex: initialIndex,
+          ), // index 1 - Home (FAB center)
+      () => const CartScreen(), // index 2 - Cart (bottom right)
     ];
 
     return PopScope<Object?>(
@@ -84,7 +81,8 @@ class DashboardScreen extends StatelessWidget {
         children: [
           Obx(() => Scaffold(
                 extendBody: true, // Allow body to extend behind BottomAppBar
-                body: pages[controller.currentIndex.value],
+                body: RepaintBoundary(
+                    child: pages[controller.currentIndex.value]()),
                 bottomNavigationBar: Obx(() => AnimatedContainer(
                       duration: const Duration(milliseconds: 300),
                       color: AppColors.background,
@@ -171,30 +169,8 @@ class DashboardScreen extends StatelessWidget {
                         opacity:
                             controller.isBottomBarVisible.value ? 1.0 : 0.0,
                         duration: const Duration(milliseconds: 200),
-                        child: SizedBox(
-                          width: 60.0,
-                          height: 60.0,
-                          child: FloatingActionButton(
-                            onPressed: () => controller.changeIndex(1),
-                            backgroundColor: Colors.transparent,
-                            elevation: 0,
-                            child: Container(
-                              width: 80.0,
-                              height: 80.0,
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Colors.white,
-                                  border: Border.all(
-                                      color: AppColors.primaryColororange,
-                                      width: 1.5)
-                                  //  color: Colors.amber,
-                                  ),
-                              child: Lottie.asset(
-                                  'assets/animation/updated_home_tab.json',
-                                  fit: BoxFit.cover),
-                            ),
-                          ),
+                        child: _HomeTabButton(
+                          onPressed: () => controller.changeIndex(1),
                         ),
                       ),
                     )),
@@ -235,6 +211,71 @@ class DashboardScreen extends StatelessWidget {
               }),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _HomeTabButton extends StatefulWidget {
+  const _HomeTabButton({
+    required this.onPressed,
+  });
+
+  final VoidCallback onPressed;
+
+  @override
+  State<_HomeTabButton> createState() => _HomeTabButtonState();
+}
+
+class _HomeTabButtonState extends State<_HomeTabButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _animationController;
+
+  @override
+  void initState() {
+    super.initState();
+    _animationController = AnimationController(vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 60.0,
+      height: 60.0,
+      child: FloatingActionButton(
+        onPressed: widget.onPressed,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        child: Container(
+          width: 80.0,
+          height: 80.0,
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.white,
+            border: Border.all(
+              color: AppColors.primaryColororange,
+              width: 1.5,
+            ),
+          ),
+          child: RepaintBoundary(
+            child: Lottie.asset(
+              'assets/animation/updated_home_tab.json',
+              controller: _animationController,
+              onLoaded: (composition) {
+                _animationController.duration = composition.duration;
+                _animationController.repeat();
+              },
+              fit: BoxFit.cover,
+            ),
+          ),
+        ),
       ),
     );
   }

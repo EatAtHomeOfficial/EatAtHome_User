@@ -43,10 +43,9 @@ class AuthController extends GetxController {
   Timer? _timer;
   final GetStorage _storage = GetStorage();
 
-  @override
-  void onInit() {
-    super.onInit();
-    startTimer();
+  void stopTimer() {
+    _timer?.cancel();
+    _timer = null;
   }
 
   String getFormattedTimer() {
@@ -175,7 +174,8 @@ class AuthController extends GetxController {
                 arguments: {'initialIndex': 0});
           }
         } else {
-          NotificationHelper.show('Error', otpResponse.message ?? 'Failed to verify OTP');
+          NotificationHelper.show(
+              'Error', otpResponse.message ?? 'Failed to verify OTP');
           Logger().e(
               "OTP verification failed: success=${otpResponse.success}, apiToken=${otpResponse.data?.apiToken}");
         }

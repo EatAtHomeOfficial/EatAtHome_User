@@ -1,0 +1,24 @@
+name: LinkedIn automation checks
+on:
+  push:
+    paths: ['tools/linkedin-ai/**', '.github/workflows/linkedin-*.yml']
+  pull_request:
+    paths: ['tools/linkedin-ai/**', '.github/workflows/linkedin-*.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tools/linkedin-ai
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: tools/linkedin-ai/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npx wrangler deploy --dry-run

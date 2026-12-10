@@ -13,7 +13,9 @@ class FavouritesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final FavouritesController controller =
-        Get.put<FavouritesController>(FavouritesController());
+        Get.isRegistered<FavouritesController>()
+            ? Get.find<FavouritesController>()
+            : Get.put<FavouritesController>(FavouritesController());
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -106,15 +108,16 @@ class FavouritesScreen extends StatelessWidget {
                 )
               : SliverFillRemaining(
                   child: controller.selectedTabIndex.value == 0
-                      ? _buildKitchenGrid(controller)
-                      : _buildFoodGrid(controller),
+                      ? _buildKitchenGrid(context, controller)
+                      : _buildFoodGrid(context, controller),
                 )),
         ],
       ),
     );
   }
 
-  Widget _buildKitchenGrid(FavouritesController controller) {
+  Widget _buildKitchenGrid(
+      BuildContext context, FavouritesController controller) {
     return Obx(() {
       if (controller.filteredKitchens.isEmpty) {
         return Center(
@@ -164,6 +167,12 @@ class FavouritesScreen extends StatelessWidget {
                           child: kitchen.image != null
                               ? Image.network(
                                   kitchen.image!,
+                                  cacheWidth:
+                                      (MediaQuery.sizeOf(context).width /
+                                              2 *
+                                              MediaQuery.devicePixelRatioOf(
+                                                  context))
+                                          .ceil(),
                                   fit: BoxFit.cover,
                                   width: double.infinity,
                                   errorBuilder: (context, error, stackTrace) =>
@@ -252,7 +261,7 @@ class FavouritesScreen extends StatelessWidget {
     });
   }
 
-  Widget _buildFoodGrid(FavouritesController controller) {
+  Widget _buildFoodGrid(BuildContext context, FavouritesController controller) {
     return Obx(() {
       if (controller.filteredFoods.isEmpty) {
         return Center(
@@ -303,6 +312,12 @@ class FavouritesScreen extends StatelessWidget {
                           child: food.image != null
                               ? Image.network(
                                   food.image!,
+                                  cacheWidth:
+                                      (MediaQuery.sizeOf(context).width /
+                                              2 *
+                                              MediaQuery.devicePixelRatioOf(
+                                                  context))
+                                          .ceil(),
                                   fit: BoxFit.cover,
                                   width: double.infinity,
                                   errorBuilder: (context, error, stackTrace) =>

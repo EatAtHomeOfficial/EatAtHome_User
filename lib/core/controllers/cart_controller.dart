@@ -67,6 +67,23 @@ class CartController extends GetxController {
   final rewardError = ''.obs;
   final rewardsNeedRefresh = false.obs;
   double get rewardDiscount => rewardSummary.value?.rewardDiscountAmount ?? 0;
+  bool get isExclusiveKitchenCart {
+    if (cartItems.isEmpty) return false;
+
+    final restaurantId = cartItems.first.food?.restaurant?.id;
+    return restaurantId != null &&
+        _homeController.exclusiveKitchens
+            .any((kitchen) => kitchen.id == restaurantId);
+  }
+  String get estimatedDeliveryLabel {
+    if (selectedPreOrderTime.value.isNotEmpty) {
+      return selectedPreOrderTime.value;
+    }
+
+    return enjoy.value == 1 && !isExclusiveKitchenCart
+        ? '3 hrs'
+        : '60 to 75 Mins';
+  }
 
   Future<void> setRewardsApplied(bool apply) async {
     if (isUpdatingRewards.value || isLoading.value) return;

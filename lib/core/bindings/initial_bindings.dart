@@ -20,7 +20,7 @@ class InitialBinding extends Bindings {
   void dependencies() {
     Get.put(ApiService(), permanent: true);
     Get.put<SettingsService>(SettingsService(), permanent: true);
-    Get.put<LocationService>(LocationService(), permanent: true);
+    Get.lazyPut<LocationService>(() => LocationService());
     Get.put<LanguageController>(LanguageController(), permanent: true);
     Get.lazyPut(() => AppColors());
 

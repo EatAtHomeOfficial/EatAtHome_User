@@ -18,6 +18,11 @@ class KitchenBottomCart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
+      final isExclusiveKitchen = Get.arguments?['is_exclusive'] == true;
+      final deliveryTime = controller.order_preorder.value == 1 &&
+              !isExclusiveKitchen
+          ? "3 hrs"
+          : "60 to 75 Mins";
       final bool shouldShow = controller.totalItems.value > 0 ||
           controller.isAddingToCart.value ||
           controller.showGoToCart.value;
@@ -147,7 +152,7 @@ class KitchenBottomCart extends StatelessWidget {
                             const Gap(4),
                             Expanded(
                               child: Text(
-                                "60 to 75 Mins",
+                                deliveryTime,
                                 overflow: TextOverflow.ellipsis,
                                 style: GoogleFonts.poppins(
                                   fontWeight: FontWeight.w700,

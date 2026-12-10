@@ -123,7 +123,7 @@ class ActionOptionsRow extends StatelessWidget {
           child: ActionOptionCard(
             title: "Express",
             titleColor: const Color(0xffF76B1C),
-            description: "Fresh meals delivered in 60 mins",
+            description: "Fresh meals delivered in 3 hrs",
             imagePath: "assets/img/introduction/order_now_scooter.png",
             backgroundColor: const Color(0xFFFDEDE0),
             buttonColor: const Color(0xffF76B1C),

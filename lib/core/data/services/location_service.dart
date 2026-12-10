@@ -8,6 +8,7 @@ class LocationService extends GetxService {
   final RxString currentAddress = 'Current Location'.obs;
   final RxString currentLocality = 'Loading...'.obs;
   final logger = Logger();
+  Future<void>? _locationRequest;
 
   @override
   void onInit() {
@@ -16,7 +17,16 @@ class LocationService extends GetxService {
   }
 
   Future<void> initLocation() async {
-    await _loadCurrentLocation();
+    // Startup and screen initialization can request the same GPS fix together.
+    // Share that work, while allowing a later explicit refresh to get a new fix.
+    if (_locationRequest != null) return _locationRequest!;
+    final request = _loadCurrentLocation();
+    _locationRequest = request;
+    try {
+      await request;
+    } finally {
+      _locationRequest = null;
+    }
   }
 
   Future<void> _loadCurrentLocation() async {
